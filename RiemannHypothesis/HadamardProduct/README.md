@@ -40,22 +40,30 @@ layer records that discipline. Fully proved: no `sorry`/`admit`/`axiom`. Namespa
 - `HadamardFiniteExhaustion`, `HadamardFiniteDerivativeLimitData`, `HadamardProductLocallyUniformLimitData` — finite-truncation convergence interfaces.
 - `HadamardFiniteDerivativeLimitData.logDeriv_eq_tsum_at` — the LUC log-derivative interchange `Λ[P] = Σ`.
 
-**`CompletedXi.lean`** — Ξ-facing Hadamard log-derivative *sources* (imports `ComplexAnalysis.LogDerivative`, `Xi.{Definitions, Pullback}`). A source bundles a zero-contribution function with the identity `logDerivativeResponse = zeroContribution` away from zeros.
+**`CompletedXi.lean`** — Ξ-facing Hadamard log-derivative *sources* and the full completed-ξ factorization (imports `ComplexAnalysis.LogDerivative`, `Xi.{Definitions, Pullback}`, `LogDerivative`/`EntireXi` above, `GammaCancellation.EntireXiBridge`). A source bundles a zero-contribution function with the identity `logDerivativeResponse = zeroContribution` away from zeros.
 - `XiPullback.HadamardLogDerivSource`, `…AwayFromZeros` (+ `.of_unguarded`) — z-plane sources; `CompletedXi.LogDerivSourceAwayFromZeros` — ξ-side (s-plane) source.
 - `pullbackZeroContribution`, `XiPullback.HadamardLogDerivSourceAwayFromZeros.of_completedXi` — pull the ξ-side contribution to the z-plane via the chain rule `Λ[Ξ] = I·Λ[ξ]`.
-- `CompletedXi.HadamardProductData` + `.of_hadamardProductData` — the Hadamard-product identification supplying a ξ-side source.
+- `CompletedXi.HadamardProductData` + `.of_hadamardProductData`, `CompletedXi.LogDerivSourceAwayFromZeros.of_entireXi`, `canonicalCompletedXiLogDerivativeSourceAwayFromZeros` — the Hadamard-product identification and the canonical ξ-side source obtained from the entire-ξ source through the Γ-cancellation bridge.
+- `CompletedXiHadamardProductWithZeros` + `.of_factorization_luc_invSq`, `CompletedXiHadamardFactorizationData`, `CompletedXiHadamardPrefactorData`, `ConcreteCompletedXiZeroSystem`, `CompletedXiZeroInvSqDistribution` — the factorization `ξ = prefactor·∏ E₁(·/ρ)` assembled from inverse-square zero data, the LUC log-derivative interchange, and away-from-zeros prefactor properties.
+- `HadamardProductLUCOnXiNonzeroData.{toLUCLogDerivData, of_finiteDerivativeLimitData}` — completed-ξ-nonzero LUC data, built from finite-derivative convergence with the no-collision and product-nonvanishing guards discharged by the factorization.
 
-**`EntireXi.lean`** — Hadamard data for the genuine entire ξ (imports `LogDerivative` above, `Xi.Definitions`).
+**`EntireXi.lean`** — Hadamard data for the genuine entire ξ (imports `LogDerivative` above, `Xi.{Definitions, FunctionalEquation}`, `GammaCancellation.EntireXiBridge`).
 - `EntireXiLogDerivativeSourceAwayFromZeros`, `ConcreteEntireXiZeroSystem`, `EntireXiNonzeroZeroIndex` — the away-from-zeros source, the concrete nonzero zero system, and the canonical nonzero-zero subtype.
-- `EntireXiHadamardPrefactor`, `HadamardProductLUCOnEntireXiNonzeroData` — exp-affine prefactor properties and locally-uniform-convergence log-derivative data on the entire-ξ nonzero locus.
+- `EntireXiHadamardPrefactor` (+ `.exp_affine`), `HadamardProductLUCOnEntireXiNonzeroData` (+ `.toLUCLogDerivData`) — exp-affine prefactor properties and locally-uniform-convergence log-derivative data on the entire-ξ nonzero locus.
+- `EntireXiHadamardFactorization`, `EntireXiZeroInvSqDistribution` (+ `.toHadamardZeroInvSqSummability`, `.infiniteProduct_ne_zero`), `EntireXiClassicalHadamardTheorem` — the factorization identity, the RvM-style inverse-square zero distribution (giving genus-one product nonvanishing off the zero set), and the publication-level Hadamard theorem bundle for entire ξ.
 
 ## Architecture & imports
 
 ```text
 ComplexAnalysis ─→ GenusOne ─→ InfiniteProducts ─→ LogDerivative ←─ Xi.Definitions
+GammaCancellation.EntireXiBridge ─→ EntireXi, CompletedXi
 ```
 
-- **May import:** `ComplexAnalysis`, `Xi`; generic analytic Mathlib files.
+The generic product chain (`GenusOne → InfiniteProducts → LogDerivative`) is self-contained;
+the Ξ-facing files `EntireXi`/`CompletedXi` sit above it and additionally consume the
+Γ-cancellation bridge to transport the entire-ξ log-derivative source to the completed ξ.
+
+- **May import:** `ComplexAnalysis`, `Xi`, `GammaCancellation.EntireXiBridge`; generic analytic Mathlib files.
 - **Must not import:** `ZeroCounting.Backlund`, `ZeroCounting.Turing`, `Reduction`.
 
 ## Public names

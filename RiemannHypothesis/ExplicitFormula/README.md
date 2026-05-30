@@ -18,7 +18,8 @@ integral itself. Namespace: `OverflowResidueRH`.
 - `StieltjesTailIdentity` — the abstract identity `error = tail` on a region.
 - `ZeroCountingFluctuationBound`, `XiZeroCountingFluctuationFamily` (+ `.toXiAdaptiveErrorMarginHypothesis`) — the atomic per-window error/model margin, its adaptive family over regions `gammaCutoffRegion (γ_{M(n)}) 2`, and the proved bridge to `XiAdaptiveErrorMarginHypothesis`.
 - `DzeroStartsAfter`, `LowFirstZeroGapNoAtoms`, `TuringStyleSBound` — zero-placement predicates (all ordinates above `γ`; none in `[11,14]`) and the Turing-style external bound `|S(u)| ≤ C·log u + D`.
-- `firstTenRiemannZeroOrdinates`, `riemannZeroOrdinatesExt`, `unitMultiplicity`, `canonicalXiPullbackZeroContribution` — concrete numerical inputs and `Λ[Ξ]` as a named zero contribution.
+- `closedFormSErrorBound`, `finiteFluctuationPrimitive` — the integration-by-parts S-error bound `(y/T²)·((17/2)·log T + 9/4)` and the finite primitive `N(X) − S_smooth(X)` over `[T,X]`.
+- `firstTenRiemannZeroOrdinates`, `riemannZeroOrdinatesExt`, `unitMultiplicity`, `firstTenRiemannZerosFluctuationData`, `canonicalXiPullbackZeroContribution` — concrete numerical inputs, the first-ten-zeros fluctuation instance against `smoothZeroCountingN0`, and `Λ[Ξ]` as a named zero contribution.
 
 `Definitions.lean` and `Stieltjes2.lean` are placeholder stubs.
 
