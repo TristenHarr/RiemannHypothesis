@@ -42,11 +42,13 @@ improper integration. Fully proved: no `sorry`/`admit`/`axiom`. Namespace:
 **`Residual.lean`** — the smooth density-tail model data and finite building blocks of the `Λ[Ξ] = model + error` residual (imports `ComplexAnalysis.AntiHerglotz`, `ZeroCounting.SmoothMainTerm`, Mathlib interval integration).
 - `cloudModel`, `pairedFiniteCloudFromZeros`, `pairedCauchyComplexKernelTrue`, `complexDensityTailPartial`, `smoothDensityTailModelPartial` — the finite cloud sums `∑ 1/(z−γ)+1/(z+γ)` (over a real zero list), the derivative kernel `1/(z−u)²−1/(z+u)²`, and the finite tail integrals.
 - `SmoothDensityTailModelData`, `SmoothDensityTailFiniteAntiData` — the anti-Herglotz tail-model bundle and its finite-window form.
-- `SmoothDensityTailModelConvergesUHP`, `SmoothDensityTailMajorantDataUHP` — UHP-restricted convergence and majorant data (quantified over `0 < z.im` to avoid the real-axis pole).
+- `SmoothDensityTailModelConvergesUHP`, `SmoothDensityTailMajorantDataUHP` (+ `smoothDensityTailModel_converges_at_UHP`) — UHP-restricted convergence and majorant data (quantified over `0 < z.im` to avoid the real-axis pole), with convergence proved from the majorant bundle.
 - `CloudDensityTailModelDecomposition` (+ `.model`) — the `cloud + densityTail` split whose `−Im` is bounded below by the rational lower bound `smoothTailRationalLowerBoundAbs` on the canonical adaptive `A = 2` region.
-- `cloudModel_im_nonpos`, `smoothDensityTail_integrand_im_nonpos` — the cloud sum is anti-Herglotz on `ℍ` (list induction over the paired kernel), and for `ρ ≥ 0` the smooth-density integrand has `Im ≤ 0`; `linearDensityTail100` is a trivial massive-margin density tail.
+- `cloudModel_im_nonpos`, `pairedFiniteCloudFromZeros_antiHerglotz`, `smoothDensityTail_integrand_im_nonpos`, `smoothDensityTailModelPartial_im_nonpos` — the cloud sum and the finite cloud are anti-Herglotz on `ℍ` (list induction over the paired kernel), and for `ρ ≥ 0` the smooth-density integrand and its finite partial have `Im ≤ 0`; `linearDensityTail100` (+ `_neg_im`, giving `−Im = 100·z.im`) is a trivial massive-margin density tail.
 
-**`ErrorBounds.lean`** — migration stub (not yet ported): the region-wise residual bound statements the reduction consumes.
+**`ErrorBounds.lean`** — the residual-error side of `Λ[Ξ] = model + error` (imports `Residual`, `Model`). Identity content only.
+- `xiResidualError` — the canonical residual `Λ[Ξ] − model` for a `CloudDensityTailModelDecomposition`.
+- `errorMargin_at_XiPullback_zero_of_decomp` — the per-point margin inequality `|Im(error)| ≤ −Im(model)` at a UHP zero of `XiPullback`, where totalization forces `Λ[Ξ] = 0` (lets the analytic hypotheses skip the zero case).
 
 ## Architecture & imports
 

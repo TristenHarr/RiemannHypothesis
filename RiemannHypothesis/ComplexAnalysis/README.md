@@ -34,6 +34,7 @@ Write `Λ[f] := f'/f`.
 - `antiHerglotz_iff_no_positiveUpperEscape`, `positive_escape_kills_antiHerglotz`.
 - `complex_real_root_residue_imag_nonpos` — the atom `Im(1/(z−r)) ≤ 0`.
 - `real_residue_cloud_antiHerglotz_list`, `real_weighted_residue_cloud_antiHerglotz_list`.
+- `AntiHerglotzUHP.of_eventual_pointwise_tendsto_UHP` — UHP-restricted limit closure: an eventually-anti-Herglotz family converging pointwise on `ℍ` has an anti-Herglotz limit.
 
 **`LogDerivative.lean`** — the response field `Λ[f]`, totalization soundness, and the analytic-helper library (imports `AntiHerglotz`, Mathlib arctan/log/`PSeries`/interval-integration).
 - `logDerivativeResponse f` ≝ `z ↦ deriv f z / f z`.
@@ -42,6 +43,7 @@ Write `Λ[f] := f'/f`.
 - `antiHerglotz_iff_antiHerglotz_away_from_zeros` — law ≡ its restriction to `{f ≠ 0}`.
 - *Real/complex analysis atoms* feeding the Cauchy-kernel and zero-counting layers: `Real.secant_le_log` (log concavity secant bound), `im_inv_sq_complex` (`Im(1/(a+ib)²)`), `arctan_shift_deriv_algebra`, `tendsto_arctan_shift_atTop`, `hasDerivAt_arctan_minus_div_one_add_sq`, `pi_div_two_sub_arctan_eq_arctan_inv`, `complex_{sub,add}_real_ne_zero_of_im_pos`, `norm_inv_sq_le_four_div_sq_of_norm_ge_half`, `log_div_id_atTop_tendsto_zero`, `kernel_factor_den_le_aux`, `list_sum_le_sum_of_pointwise`.
 - *Convergence engines:* `intervalIntegrable_ofReal`, `cauchy_one_side_intervalIntegrable`, `improperComplexIntegralConverges_of_normMajorant` (complex improper convergence from a real norm-majorant), `summable_of_nonneg_fiber_tsum_le` (finite-fiber regrouping for nonnegative series), `summable_log_natCast_mul_pred_sq_inv` (the `log n/(n−1)²` summability behind the Riemann–von Mangoldt inverse-square mass).
+- *Arctan rational bounds + `log(T/2π)` endpoint estimates* for the Backlund–Turing layer: `hasDerivAt_arctan_shift_div`, `div_one_add_sq_le_arctan` (`s/(1+s²) ≤ arctan s` via FTC), `pi_div_two_sub_arctan_shift_eq_arctan_div`; the explicit numeric bounds `log_{10,12,13,14,19,32,36,48,80}_div_2pi_ge_*` (`log(N/2π) ≥ c` by `add_one_le_exp` + a `π` bound), `one_div_two_pi_ge_{seven_fortyfour,three_nineteenths}`, and the Padé pair `pade_log_5_div_pi` (`2(5−π)/(5+π) ≤ log(5/π)`), `pade_rational_lb_at_5_div_pi`.
 
 **`PoleProbe.lean`** — the probe engine (imports `AntiHerglotz`).
 - `escape_exceeds_bounded_background`, `residual_escape_positive` — `ε < m/K ⟹ m/ε > K`.
