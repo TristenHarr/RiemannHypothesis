@@ -28,7 +28,11 @@ With `N₀(u) = (u/2π)·log(u/2π) − u/2π + 7/8` and density `ρ(u) = N₀'(
 - `deriv_smoothZeroCountingN0` — `deriv N₀ u = ρ(u)` for `u > 0`.
 - `ZeroCountingDensityTailModel`, `SmoothDensityPairedTail` — abstract density-tail model skeletons.
 
-**`Backlund.lean`, `Fluctuation.lean`, `Turing.lean`, `ZetaZeros.lean`, `FiniteVerification.lean`** — migration stubs (not yet ported): the `S = N − N₀` fluctuation API, Backlund/Turing estimates, zero-height predicates, and finite-band certificate interfaces.
+**`FiniteVerification.lean`** — finite-band certificate data for the first-zero window (imports Mathlib trig).
+- `FirstZeroBandCertificate` — per-probe domination `errorBound z.im T ≤ −Im(model z)` on a band `[Tmin, Tmax] ⊆ [2π, γ₁]`.
+- `FirstZeroBandCertInputs` — the four sub-slab certificates over `[2π,7]`, `[7,8]`, `[8,9]`, `[9,10]` that assemble into one.
+
+**`Backlund.lean`, `Fluctuation.lean`, `Turing.lean`, `ZetaZeros.lean`** — migration stubs (not yet ported): the `S = N − N₀` fluctuation API, Backlund/Turing estimates, and zero-height predicates.
 
 ## Architecture & imports
 

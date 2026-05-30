@@ -1,15 +1,19 @@
 # `scripts/`
 
-Small helper scripts for local Lean development and agent discipline.
+Small helper scripts for local Lean development and migration bookkeeping.
 
-## Expected scripts
+## Files
+
+- `no-bad-placeholders.sh` — fails if any tracked `.lean` file contains an executable
+  `sorry`/`admit` or a newly introduced `axiom`. Run before every commit (see `CLAUDE.md`).
+- `depgraph.py` — extracts the `OverflowResidueRH` declaration dependency graph from Lean's
+  own environment, computes the migration spine (AND-OR minimal derivation of the capstone)
+  and remaining-work waves, then writes `docs/depgraph.json` and regenerates `docs/spine.txt`.
 
 ```bash
-./scripts/check-one.sh RiemannHypothesis/Foundation/Engine.lean
 ./scripts/no-bad-placeholders.sh
-./scripts/list-imports.sh
-./scripts/list-decls.sh
-./scripts/changed-lean-files.sh
+python3 scripts/depgraph.py            # build + extract + analyze
+python3 scripts/depgraph.py --skip-build --skip-lean   # re-analyze cached data
 ```
 
 ## Rules

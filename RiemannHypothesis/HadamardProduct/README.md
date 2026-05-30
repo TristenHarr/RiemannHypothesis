@@ -40,7 +40,14 @@ layer records that discipline. Fully proved: no `sorry`/`admit`/`axiom`. Namespa
 - `HadamardFiniteExhaustion`, `HadamardFiniteDerivativeLimitData`, `HadamardProductLocallyUniformLimitData` — finite-truncation convergence interfaces.
 - `HadamardFiniteDerivativeLimitData.logDeriv_eq_tsum_at` — the LUC log-derivative interchange `Λ[P] = Σ`.
 
-**`CompletedXi.lean`, `EntireXi.lean`, `ExponentialPrefactor.lean`** — migration stubs (not yet ported): the Ξ-facing Hadamard data and exp-affine prefactor APIs.
+**`CompletedXi.lean`** — Ξ-facing Hadamard log-derivative *sources* (imports `ComplexAnalysis.LogDerivative`, `Xi.{Definitions, Pullback}`). A source bundles a zero-contribution function with the identity `logDerivativeResponse = zeroContribution` away from zeros.
+- `XiPullback.HadamardLogDerivSource`, `…AwayFromZeros` (+ `.of_unguarded`) — z-plane sources; `CompletedXi.LogDerivSourceAwayFromZeros` — ξ-side (s-plane) source.
+- `pullbackZeroContribution`, `XiPullback.HadamardLogDerivSourceAwayFromZeros.of_completedXi` — pull the ξ-side contribution to the z-plane via the chain rule `Λ[Ξ] = I·Λ[ξ]`.
+- `CompletedXi.HadamardProductData` + `.of_hadamardProductData` — the Hadamard-product identification supplying a ξ-side source.
+
+**`EntireXi.lean`** — Hadamard data for the genuine entire ξ (imports `LogDerivative` above, `Xi.Definitions`).
+- `EntireXiLogDerivativeSourceAwayFromZeros`, `ConcreteEntireXiZeroSystem`, `EntireXiNonzeroZeroIndex` — the away-from-zeros source, the concrete nonzero zero system, and the canonical nonzero-zero subtype.
+- `EntireXiHadamardPrefactor`, `HadamardProductLUCOnEntireXiNonzeroData` — exp-affine prefactor properties and locally-uniform-convergence log-derivative data on the entire-ξ nonzero locus.
 
 ## Architecture & imports
 

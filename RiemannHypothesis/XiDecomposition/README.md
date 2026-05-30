@@ -39,7 +39,12 @@ improper integration. Fully proved: no `sorry`/`admit`/`axiom`. Namespace:
 - *Limit transfer:* `antiHerglotz_of_pointwise_limit`, `antiHerglotz_of_finitePositivePairedTail_limit`, `PositivePairedTailLimit` + `.antiHerglotz`, `marginDomination_of_pointwise_limit`, `errorImDomination_of_pointwise_limit`, `MarginDominationLimit`/`ErrorImDominationLimit` + their inequality projections.
 - *Concrete model:* `FiniteCloudPlusDensityLimitModel` + `.antiHerglotz`, `XiKnownZerosDensityModel` + `.modelAnti`, `XiZeroCountingErrorMarginPackage` + `.implies_xiAntiHerglotzSign`.
 
-**`Residual.lean`, `ErrorBounds.lean`** — migration stubs (not yet ported): the definitional residual and the region-wise residual bound statements the reduction consumes.
+**`Residual.lean`** — the smooth density-tail model data and finite building blocks of the `Λ[Ξ] = model + error` residual (imports `ComplexAnalysis.AntiHerglotz`, Mathlib interval integration).
+- `cloudModel`, `pairedCauchyComplexKernelTrue`, `complexDensityTailPartial`, `smoothDensityTailModelPartial` — the finite cloud sum `∑ 1/(z−γ)+1/(z+γ)`, the derivative kernel `1/(z−u)²−1/(z+u)²`, and the finite tail integrals.
+- `SmoothDensityTailModelData`, `SmoothDensityTailFiniteAntiData` — the anti-Herglotz tail-model bundle and its finite-window form.
+- `SmoothDensityTailModelConvergesUHP`, `SmoothDensityTailMajorantDataUHP` — UHP-restricted convergence and majorant data (quantified over `0 < z.im` to avoid the real-axis pole).
+
+**`ErrorBounds.lean`** — migration stub (not yet ported): the region-wise residual bound statements the reduction consumes.
 
 ## Architecture & imports
 
