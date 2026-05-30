@@ -175,4 +175,14 @@ noncomputable alias canonicalEntireXiLogDerivativeSourceAFZ :=
 noncomputable alias Phase1IBP.discreteCountingPrimitive :=
   _root_.OverflowResidueRH.discreteCountingPrimitive
 
+-- Wave 2. `AFZ` jargon expanded; the banned `Phase1IBP` namespace de-namespaced.
+
+/-- DEPRECATED: use `canonicalCompletedXiLogDerivativeSourceAwayFromZeros`. -/
+noncomputable alias canonicalCompletedXiLogDerivativeSourceAFZ :=
+  _root_.OverflowResidueRH.canonicalCompletedXiLogDerivativeSourceAwayFromZeros
+
+/-- DEPRECATED: use `finiteFluctuationPrimitive` (the `Phase1IBP` namespace is a banned name). -/
+noncomputable alias Phase1IBP.finiteFluctuationPrimitive :=
+  _root_.OverflowResidueRH.finiteFluctuationPrimitive
+
 end OverflowResidueRH

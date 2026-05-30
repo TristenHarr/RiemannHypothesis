@@ -7,6 +7,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Topology.Order.Basic
 import RiemannHypothesis.ComplexAnalysis.AntiHerglotz
+import RiemannHypothesis.ZeroCounting.SmoothMainTerm
 
 /-!
 # XiDecomposition.Residual
@@ -111,5 +112,25 @@ noncomputable def pairedFiniteCloudFromZeros
   fun z : ℂ =>
     (us.map (fun u : ℝ =>
       (1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ)))).sum
+
+/-- **Cloud + density-tail model decomposition.** Pairs a concrete
+finite cloud (`zeros` list) with an abstract `densityTail : ℂ → ℂ`
+whose `-Im` is dominated by the CLV rational lower bound on the
+canonical adaptive `A = 2` region.
+
+The combined model `model z = cloudModel zeros z + densityTail z` has
+`-Im(model z) ≥ cloudImNegSum zeros z.re z.im + smoothTailRationalLowerBoundAbs z.re z.im T`,
+which is the SDP target for each slab. -/
+structure CloudDensityTailModelDecomposition where
+  zeros : List ℝ
+  densityTail : ℂ → ℂ
+  /-- The density tail's `-Im` is bounded below by the CLV rational
+  expression on the adaptive region. Discharged in Lean by CLV's
+  `smoothTailRationalLowerBoundAbs_ge_22_15` chain once a concrete
+  `densityTail` is plugged in (or assumed for the SDP step). -/
+  densityTailRationalLB :
+    ∀ z : ℂ, ∀ T : ℝ, 2 * Real.pi ≤ T → 0 < z.im →
+      2 * (1 + |z.re| + z.im) ≤ T →
+        smoothTailRationalLowerBoundAbs z.re z.im T ≤ -(densityTail z).im
 
 end OverflowResidueRH

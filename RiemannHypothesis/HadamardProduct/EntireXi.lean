@@ -177,4 +177,36 @@ noncomputable def canonicalEntireXiLogDerivativeSourceAwayFromZeros :
     differentiable_at := fun s _hs => entireRiemannXi_differentiableAt s
     xi_logDeriv_eq := fun _s _hs => rfl }
 
+/-- ⭐ **PROVED — convert to `HadamardZeroInvSqSummability`.** -/
+theorem EntireXiZeroInvSqDistribution.toHadamardZeroInvSqSummability
+    {ι : Type} {HZ : ConcreteEntireXiZeroSystem ι}
+    (H : EntireXiZeroInvSqDistribution HZ) :
+    HadamardZeroInvSqSummability HZ.zeroLoc :=
+  { zero_ne := HZ.zeroLoc_ne_zero
+    inv_sq_summable := H.inv_sq_summable
+    eventually_large := H.eventually_large }
+
+/-- 🌟🌟🌟 **PROVED — entire-ξ inverse-square zero distribution gives
+nonvanishing of the genus-one product off the indexed zero set.** -/
+theorem EntireXiZeroInvSqDistribution.infiniteProduct_ne_zero
+    {ι : Type} {HZ : ConcreteEntireXiZeroSystem ι}
+    (H : EntireXiZeroInvSqDistribution HZ)
+    {s : ℂ} (hs_ne : ∀ i : ι, s ≠ HZ.zeroLoc i) :
+    infiniteHadamardProduct HZ.zeroLoc s ≠ 0 :=
+  H.toHadamardZeroInvSqSummability.infiniteProduct_ne_zero hs_ne
+
+/-- 📦 **`EntireXiClassicalHadamardTheorem`** — publication-level
+Hadamard theorem for entire ξ. -/
+structure EntireXiClassicalHadamardTheorem (ι : Type) : Type where
+  zeroSystem : ConcreteEntireXiZeroSystem ι
+  prefactor : ℂ → ℂ
+  zeroDistribution : EntireXiZeroInvSqDistribution zeroSystem
+  luc : HadamardProductLUCLogDerivData zeroSystem.zeroLoc
+  region :
+    ∀ s : ℂ, entireRiemannXi s ≠ 0 → s ∈ luc.region
+  factorization :
+    EntireXiHadamardFactorization zeroSystem prefactor
+  prefactorData :
+    EntireXiHadamardPrefactor prefactor
+
 end OverflowResidueRH

@@ -198,4 +198,29 @@ structure TuringStyleSBound where
   lower : ℝ
   bound : ∀ u : ℝ, lower ≤ u → |S u| ≤ C * Real.log u + D
 
+/-- **Closed-form S-error bound** at `(y, T)`:
+  `closedFormSErrorBound y T := (y / T²) · ((17/2)·log T + 9/4)`.
+
+This is the `(C = 1/2, D = 18)` specialization of the integration-by-parts
+estimate
+  `8C·y·log T / T² + DC·y · (log T / (2T²) + 1 / (4T²))`,
+collapsed to a single closed form via
+  `8·C = 4`, `D·C = 9`, then collecting log and constant terms. -/
+noncomputable def closedFormSErrorBound (y T : ℝ) : ℝ :=
+  (y / T^2) * ((17 / 2) * Real.log T + 9 / 4)
+
+/-- **Finite fluctuation primitive**:
+  `S(T, X) := N(X) − S_smooth(X)` (discrete count minus smooth integral). -/
+noncomputable def finiteFluctuationPrimitive
+    (D : OrderedFluctuationMeasureData) (T X : ℝ) : ℝ :=
+  discreteCountingPrimitive D.toFluctuationMeasureData T X
+    - smoothCountingPrimitive T X
+
+/-- ⭐ **PROVED — concrete xi-facing `FluctuationMeasureData`** for the
+first 10 Riemann zeros (multiplicity 1) against the §13 smooth model
+`smoothZeroCountingN0`. -/
+noncomputable def firstTenRiemannZerosFluctuationData : FluctuationMeasureData :=
+  FluctuationMeasureData.ofXiSmooth
+    riemannZeroOrdinatesExt unitMultiplicity 10
+
 end OverflowResidueRH

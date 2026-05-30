@@ -234,4 +234,180 @@ noncomputable def CompletedXi.LogDerivSourceAwayFromZeros.of_entireXi
       _ = Hsrc.xiZeroContribution s :=
           Hsrc.xi_logDeriv_eq s hs_entire
 
+/-- **Zero contribution from a Hadamard-with-zeros bundle**:
+`logDeriv prefactor + tsum regularized`. -/
+noncomputable def xiZeroContributionFromHadamard
+    {ι : Type} (H : CompletedXiHadamardProductWithZeros ι) : ℂ → ℂ :=
+  fun s =>
+    logDerivativeResponse H.prefactor s
+      + hadamardRegularizedLogDerivSeries H.zeroLoc s
+
+/-- 🌟🌟🌟🌟 **PROVED — final Hadamard assembly.**
+
+```
+HadamardZeroInvSqSummability (Σ 1/‖ρ‖² + escape)
++ HadamardProductLUCLogDerivData (LUC log-deriv interchange)
++ ξ Hadamard factorization (prefactor · ∏ E₁)
++ prefactor AFZ (differentiable + non-vanishing)
+⟹ CompletedXiHadamardProductWithZeros ι
+``` -/
+noncomputable def CompletedXiHadamardProductWithZeros.of_factorization_luc_invSq
+    {ι : Type} {zeroLoc : ι → ℂ}
+    {prefactor : ℂ → ℂ}
+    (Hinv : HadamardZeroInvSqSummability zeroLoc)
+    (Hluc : HadamardProductLUCLogDerivData zeroLoc)
+    (Hregion : ∀ s : ℂ, completedXiFunction s ≠ 0 → s ∈ Hluc.region)
+    (HnonzeroRegion : ∀ s ∈ Hluc.region, ∀ i, s ≠ zeroLoc i)
+    (Hfact :
+      ∀ s : ℂ,
+        completedXiFunction s = prefactor s * infiniteHadamardProduct zeroLoc s)
+    (Hpref_diff :
+      ∀ s : ℂ,
+        completedXiFunction s ≠ 0 → DifferentiableAt ℂ prefactor s)
+    (Hpref_ne :
+      ∀ s : ℂ,
+        completedXiFunction s ≠ 0 → prefactor s ≠ 0) :
+    CompletedXiHadamardProductWithZeros ι := by
+  refine
+    { zeroLoc := zeroLoc
+      prefactor := prefactor
+      prefactor_differentiable_at := Hpref_diff
+      prefactor_ne_zero := Hpref_ne
+      xi_eq_product := Hfact
+      product_data := ?_ }
+  exact
+    HadamardLocallyUniformProductData.of_logDerivLimitData
+      Hinv.product_multipliable
+      (HadamardLogDerivLimitData.of_productLUC_and_invSq
+        Hluc Hinv HnonzeroRegion)
+      Hregion
+
+/-- 🌟🌟🌟 **PROVED — `ClassicalPathBAnalyticInputs` from the
+Hadamard packages.** Assembles the bundled inputs from the
+separately-developed Hadamard components. -/
+noncomputable def ClassicalPathBAnalyticInputs.of_hadamard_packages
+    {ι : Type} {zeroLoc : ι → ℂ} {prefactor : ℂ → ℂ}
+    (Hinv : HadamardZeroInvSqSummability zeroLoc)
+    (Hluc : HadamardProductLUCLogDerivData zeroLoc)
+    (Hregion : ∀ s : ℂ, completedXiFunction s ≠ 0 → s ∈ Hluc.region)
+    (HnonzeroRegion : ∀ s ∈ Hluc.region, ∀ i, s ≠ zeroLoc i)
+    (Hfact : CompletedXiHadamardFactorizationData zeroLoc prefactor)
+    (Hpref : CompletedXiHadamardPrefactorData prefactor) :
+    ClassicalPathBAnalyticInputs ι :=
+  { zeroLoc := zeroLoc
+    prefactor := prefactor
+    Hinv := Hinv
+    Hluc := Hluc
+    Hregion := Hregion
+    HnonzeroRegion := HnonzeroRegion
+    Hfact := Hfact.factorization
+    Hpref_diff := Hpref.differentiable_at_nonzero
+    Hpref_ne := Hpref.nonzero_at_nonzero }
+
+/-- 📦 **`ConcreteCompletedXiHadamardFactorization`** — Hadamard
+product identity for the chosen zero system + prefactor. -/
+structure ConcreteCompletedXiHadamardFactorization
+    {ι : Type}
+    (HZ : ConcreteCompletedXiZeroSystem ι)
+    (prefactor : ℂ → ℂ) : Prop where
+  factorization :
+    ∀ s : ℂ,
+      completedXiFunction s
+        = prefactor s * infiniteHadamardProduct HZ.zeroLoc s
+
+/-- 📦 **`CompletedXiZeroInvSqDistribution`** — RvM-style
+zero-distribution input. -/
+structure CompletedXiZeroInvSqDistribution
+    {ι : Type} (HZ : ConcreteCompletedXiZeroSystem ι) : Prop where
+  inv_sq_summable :
+    Summable fun i : ι => (‖HZ.zeroLoc i‖ ^ 2)⁻¹
+  eventually_large :
+    ∀ s : ℂ,
+      ∀ᶠ i in Filter.cofinite, 2 * ‖s‖ ≤ ‖HZ.zeroLoc i‖
+
+/-- ⭐ **PROVED — convert to `CompletedXiHadamardPrefactorData`.** -/
+theorem ConcreteCompletedXiHadamardPrefactor.toPrefactorData
+    {prefactor : ℂ → ℂ}
+    (H : ConcreteCompletedXiHadamardPrefactor prefactor) :
+    CompletedXiHadamardPrefactorData prefactor :=
+  { differentiable_at_nonzero := H.differentiable_at_nonzero
+    nonzero_at_nonzero := H.nonzero_at_nonzero }
+
+/-- **Canonical completed-ξ source obtained from the canonical entire-ξ
+log-derivative source and the proved Γ-cancellation bridge.** -/
+noncomputable def canonicalCompletedXiLogDerivativeSourceAwayFromZeros :
+    CompletedXi.LogDerivSourceAwayFromZeros :=
+  CompletedXi.LogDerivSourceAwayFromZeros.of_entireXi
+    entireXiToCompletedXiLogDerivBridge
+    canonicalEntireXiLogDerivativeSourceAwayFromZeros
+
+/-- 🌟🌟 **PROVED — convert ξ-nonzero-region LUC data to the general
+`HadamardProductLUCLogDerivData` interface.** -/
+noncomputable def HadamardProductLUCOnXiNonzeroData.toLUCLogDerivData
+    {ι : Type*} {zeroLoc : ι → ℂ}
+    (H : HadamardProductLUCOnXiNonzeroData zeroLoc) :
+    HadamardProductLUCLogDerivData zeroLoc :=
+  { region := {s : ℂ | completedXiFunction s ≠ 0}
+    locally_uniform_product := H.locally_uniform_product
+    infinite_differentiable_at := by
+      intro s hs
+      exact H.infinite_differentiable_at s hs
+    logDeriv_eq_tsum := by
+      intro s hs
+      exact H.logDeriv_eq_tsum s hs }
+
+/-- 🌟🌟🌟🌟 **PROVED — ξ-nonzero LUC/log-derivative data from finite
+derivative convergence and the actual Hadamard factorization.**
+
+This removes two artificial guards from the Hadamard interchange step:
+no-collision follows from the zero-system equation
+`completedXiFunction (zeroLoc i) = 0`, and nonvanishing of the infinite
+product follows from the factorization at every point where
+`completedXiFunction s ≠ 0`. -/
+noncomputable def HadamardProductLUCOnXiNonzeroData.of_finiteDerivativeLimitData
+    {ι : Type*} {zeroLoc : ι → ℂ} {prefactor : ℂ → ℂ}
+    {Hex : HadamardFiniteExhaustion zeroLoc}
+    (Hinv : HadamardZeroInvSqSummability zeroLoc)
+    (Hderiv : HadamardFiniteDerivativeLimitData zeroLoc Hex)
+    (Hregion :
+      ∀ s : ℂ, completedXiFunction s ≠ 0 → s ∈ Hderiv.region)
+    (HlucProduct :
+      TendstoLocallyUniformlyOn
+        (fun F : Finset ι => fun s : ℂ =>
+          indexedFiniteHadamardProduct zeroLoc F s)
+        (infiniteHadamardProduct zeroLoc)
+        Filter.atTop
+        Hderiv.region)
+    (Hdiff :
+      ∀ s ∈ Hderiv.region,
+        DifferentiableAt ℂ (infiniteHadamardProduct zeroLoc) s)
+    (Hzero : ∀ i : ι, completedXiFunction (zeroLoc i) = 0)
+    (Hfact : CompletedXiHadamardFactorizationData zeroLoc prefactor) :
+    HadamardProductLUCOnXiNonzeroData zeroLoc :=
+  { locally_uniform_product := by
+      exact HlucProduct.mono (by
+        intro s hs
+        exact Hregion s hs)
+    infinite_differentiable_at := by
+      intro s hs
+      exact Hdiff s (Hregion s hs)
+    logDeriv_eq_tsum := by
+      intro s hs
+      have hs_ne : ∀ i : ι, s ≠ zeroLoc i := by
+        intro i hsi
+        apply hs
+        rw [hsi]
+        exact Hzero i
+      have hprod_ne : infiniteHadamardProduct zeroLoc s ≠ 0 := by
+        intro hprod
+        apply hs
+        rw [Hfact.factorization s, hprod, mul_zero]
+      exact
+        HadamardFiniteDerivativeLimitData.logDeriv_eq_tsum_at
+          Hderiv
+          (Hregion s hs)
+          Hinv.zero_ne
+          hs_ne
+          hprod_ne }
+
 end OverflowResidueRH
