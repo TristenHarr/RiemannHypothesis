@@ -43,7 +43,8 @@ improper integration. Fully proved: no `sorry`/`admit`/`axiom`. Namespace:
 - `cloudModel`, `pairedFiniteCloudFromZeros`, `pairedCauchyComplexKernelTrue`, `complexDensityTailPartial`, `smoothDensityTailModelPartial` — the finite cloud sums `∑ 1/(z−γ)+1/(z+γ)` (over a real zero list), the derivative kernel `1/(z−u)²−1/(z+u)²`, and the finite tail integrals.
 - `SmoothDensityTailModelData`, `SmoothDensityTailFiniteAntiData` — the anti-Herglotz tail-model bundle and its finite-window form.
 - `SmoothDensityTailModelConvergesUHP`, `SmoothDensityTailMajorantDataUHP` — UHP-restricted convergence and majorant data (quantified over `0 < z.im` to avoid the real-axis pole).
-- `CloudDensityTailModelDecomposition` — the `cloud + densityTail` split whose `−Im` is bounded below by the CLV rational lower bound `smoothTailRationalLowerBoundAbs` on the canonical adaptive `A = 2` region.
+- `CloudDensityTailModelDecomposition` (+ `.model`) — the `cloud + densityTail` split whose `−Im` is bounded below by the rational lower bound `smoothTailRationalLowerBoundAbs` on the canonical adaptive `A = 2` region.
+- `cloudModel_im_nonpos`, `smoothDensityTail_integrand_im_nonpos` — the cloud sum is anti-Herglotz on `ℍ` (list induction over the paired kernel), and for `ρ ≥ 0` the smooth-density integrand has `Im ≤ 0`; `linearDensityTail100` is a trivial massive-margin density tail.
 
 **`ErrorBounds.lean`** — migration stub (not yet ported): the region-wise residual bound statements the reduction consumes.
 

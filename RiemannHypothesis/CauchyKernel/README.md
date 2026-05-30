@@ -35,7 +35,9 @@ For `z = x + i·y`, `y > 0`, real node `u`:
 - `CloudTailDecomposition` + `.antiHerglotz`; `XiRealCloudTailPackage`, `XiPositiveCloudTailPackage` + `.implies_xiAntiHerglotzSign` — the split and its Ξ discharge.
 - `pairedCauchyImKernel` + `…_nonpos`, `pairedCauchyImKernelDeriv` + `deriv_pairedCauchyImKernel`, `ImaginaryStieltjesTailIBPBound`, `abs_pairedCauchyImKernelDeriv_le_{triangle,sep,split}` — the imaginary kernel and its derivative envelopes.
 
-**`FiniteCloud.lean`, `LowerBounds.lean`, `SmoothTail.lean`** — migration stubs (not yet ported).
+**`SmoothTail.lean`** — the elementary tail bump `smoothTail T = log(1+T)/(1+T)` (for `T > 0`, else `0`) used in the integration-by-parts estimate, with its defining identity `smoothTail_eq`, nonnegativity `smoothTail_nonneg`, and the bound `smoothTail_le : smoothTail T ≤ log(1+T)` for `T ≥ 1` (imports `ZeroCounting.SmoothMainTerm`, Mathlib log).
+
+**`FiniteCloud.lean`, `LowerBounds.lean`** — migration stubs (not yet ported).
 
 ## Architecture & imports
 

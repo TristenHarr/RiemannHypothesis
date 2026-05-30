@@ -24,8 +24,10 @@ With `N₀(u) = (u/2π)·log(u/2π) − u/2π + 7/8` and density `ρ(u) = N₀'(
 
 **`SmoothMainTerm.lean`** — the smooth main term, density, and model skeletons (imports `ComplexAnalysis.AntiHerglotz`, Mathlib log/deriv).
 - `zeroDensityRho`, `smoothZeroCountingN0` — density `ρ` and smooth count `N₀`.
-- `zeroDensityRho_nonneg_of_ge_two_pi` — `ρ ≥ 0` on `[2π, ∞)`.
-- `deriv_smoothZeroCountingN0` — `deriv N₀ u = ρ(u)` for `u > 0`.
+- `zeroDensityRho_nonneg_of_ge_two_pi`, `zeroDensityRho_le_T`, `zeroDensityRho_abs_le_log_div_two_pi_of_ge_two_pi`, `zeroDensityRho_mono_on_tail` — on `[2π, ∞)`: `ρ ≥ 0`, `ρ(T) ≤ T`, `|ρ(u)| ≤ (1/2π)·log u`, and monotonicity of `ρ`.
+- `deriv_smoothZeroCountingN0`, `hasDerivAt_smoothZeroCountingN0` — `N₀′ = ρ` for `u > 0`, in `deriv` and `HasDerivAt` form.
+- `smoothZeroCountingN0_monotoneOn_Ici_two_pi`, `smoothZeroCountingN0_at_two_pi` (`= −1/8`), `smoothZeroCountingN0_at_10_le_half`/`_at_10_ge_neg_one_twentieth`, `smoothZeroCountingN0_at_14_le_half`/`_at_14_le_nine_twentieth` — monotonicity of `N₀` on `[2π, ∞)` and the sharp endpoint evaluations/bounds at `u = 2π, 10, 14`.
+- `smoothTailRationalLowerBoundAbs` — the elementary rational lower bound for `−Im` of the density tail at probe `(x, y)` with cutoff `T`.
 - `ZeroCountingDensityTailModel`, `SmoothDensityPairedTail` — abstract density-tail model skeletons.
 
 **`FiniteVerification.lean`** — finite-band certificate data for the first-zero window (imports Mathlib trig).

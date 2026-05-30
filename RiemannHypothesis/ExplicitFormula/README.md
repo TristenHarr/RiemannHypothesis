@@ -21,7 +21,16 @@ integral itself. Namespace: `OverflowResidueRH`.
 - `closedFormSErrorBound`, `finiteFluctuationPrimitive` — the integration-by-parts S-error bound `(y/T²)·((17/2)·log T + 9/4)` and the finite primitive `N(X) − S_smooth(X)` over `[T,X]`.
 - `firstTenRiemannZeroOrdinates`, `riemannZeroOrdinatesExt`, `unitMultiplicity`, `firstTenRiemannZerosFluctuationData`, `canonicalXiPullbackZeroContribution` — concrete numerical inputs, the first-ten-zeros fluctuation instance against `smoothZeroCountingN0`, and `Λ[Ξ]` as a named zero contribution.
 
-`Definitions.lean` and `Stieltjes2.lean` are placeholder stubs.
+**`IntegrationByParts.lean`** — algebraic/analytic scaffolding for the integration-by-parts S-error estimate (imports Mathlib interval integration, special functions).
+- `tailGap_pos_of_abs_lt`, `tailGap_sq_le_sub_sq`, `tailGap_sq_le_add_sq`, `reciprocal_quadratic_sum_nonneg` — the tail gap `X − |x| > 0` and its squared comparisons, plus nonnegativity of the paired reciprocal Cauchy sum.
+- `eventually_log_le_self`, `const_div_tendsto_zero_atTop` — `log X ≤ X` eventually and `A/X → 0`.
+- `derivativeSideMajorant`, `derivativeSideMajorantPrimitive`, `intervalIntegral_abs_le_intervalIntegral_majorant`, `integral_eighteen_y_D_over_u3` — the named majorant `(C·log u + D)·18y/u³`, its explicit primitive, the `|∫ f| ≤ ∫ g` comparison, and the closed form of `∫_T^X 18·y·D/u³`.
+- `closedFormSErrorBoundCD` (+ `closedFormFirstZeroErrorBound`, `closedFormSErrorBoundHalf4920`, `closedFormSErrorBoundHalfOne`, `closedFormSErrorBoundHalfPlusHalf`) — the S-error bound in general `(C, D)` form and at the standard parameter specializations.
+
+**`StieltjesIntegral.lean`** — the Stieltjes limit-identity step (imports Mathlib `Topology.Order`).
+- `stieltjes_limit_identity_of_finite_decompositions` — if the error integral agrees with a finite decomposition on every truncation `[T, X]` and both sides converge as `X → ∞`, their limits agree.
+
+`FluctuationKernel.lean`, `HighHeightRegion.lean`, `MidHeightRegion.lean`, `LowHeightRegion.lean`, `TailLimits.lean` are placeholder stubs.
 
 ## Architecture & imports
 
