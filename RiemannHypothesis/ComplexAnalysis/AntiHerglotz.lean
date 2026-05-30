@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tristen Harr
 -/
 import Mathlib.Data.Complex.Basic
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Topology.Order.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Push
 
@@ -27,7 +29,7 @@ zeta, Xi, zero-counting, and all explicit-formula machinery.
 
 namespace OverflowResidueRH
 
-open Complex
+open Complex Filter Topology
 
 -- =====================================================================
 -- §1. Sign laws
@@ -132,5 +134,27 @@ theorem real_weighted_residue_cloud_antiHerglotz_list
       exact mul_nonpos_of_nonneg_of_nonpos ha_weight h_residue
     have h_tail := ih hrest
     linarith
+
+-- =====================================================================
+-- §3. Limit closure
+-- =====================================================================
+
+/-- **UHP-restricted closure for `AntiHerglotzUHP`.**
+If `F X` is eventually anti-Herglotz and `F X z → f z` pointwise *only
+on UHP*, then `f` is anti-Herglotz. -/
+theorem AntiHerglotzUHP.of_eventual_pointwise_tendsto_UHP
+    {F : ℝ → ℂ → ℂ} {f : ℂ → ℂ}
+    (hF : ∀ᶠ X in Filter.atTop, AntiHerglotzUHP (F X))
+    (hlim : ∀ z, 0 < z.im →
+      Tendsto (fun X => F X z) Filter.atTop (𝓝 (f z))) :
+    AntiHerglotzUHP f := by
+  intro z hz
+  have him_tendsto :
+      Tendsto (fun X => (F X z).im) Filter.atTop (𝓝 (f z).im) :=
+    (Complex.continuous_im.tendsto _).comp (hlim z hz)
+  have hF_im_le : ∀ᶠ X in Filter.atTop, (F X z).im ≤ 0 := by
+    filter_upwards [hF] with X hFX
+    exact hFX z hz
+  exact le_of_tendsto him_tendsto hF_im_le
 
 end OverflowResidueRH

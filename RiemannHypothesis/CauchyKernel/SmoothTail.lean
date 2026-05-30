@@ -3,6 +3,7 @@ Copyright (c) 2025 ...
 -/
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import RiemannHypothesis.ComplexAnalysis.LogDerivative
 import RiemannHypothesis.ZeroCounting.SmoothMainTerm
 
 namespace OverflowResidueRH
@@ -252,5 +253,157 @@ theorem smoothTailRationalLowerBoundAbs_ge_22_15
     field_simp
   rw [h_eq]
   exact h_mul
+
+/-- ⭐ **PROVED — `positiveSmoothKernel` is nonneg for `y > 0`.** -/
+lemma positiveSmoothKernel_nonneg
+    {x y u : ℝ} (hy : 0 < y) :
+    0 ≤ positiveSmoothKernel x y u := by
+  unfold positiveSmoothKernel
+  have h1 : (0 : ℝ) < (x - u)^2 + y^2 := by positivity
+  have h2 : (0 : ℝ) < (x + u)^2 + y^2 := by positivity
+  have hy' : (0 : ℝ) ≤ y := le_of_lt hy
+  positivity
+
+/-- ⭐ **PROVED — paired positive kernel as sum of two one-sided pieces.**
+Aligns with the one-sided lemma by taking `a := x` and `a := -x`. -/
+lemma positiveSmoothKernel_eq_sum_one_sides
+    (x y u : ℝ) :
+    positiveSmoothKernel x y u
+      = y / ((u - x) ^ 2 + y ^ 2)
+        + y / ((u - (-x)) ^ 2 + y ^ 2) := by
+  unfold positiveSmoothKernel
+  have h1 : (x - u) ^ 2 = (u - x) ^ 2 := by ring
+  have h2 : (x + u) ^ 2 = (u - (-x)) ^ 2 := by ring
+  rw [h1, h2]
+  ring
+
+/-- ⭐ **PROVED — `positiveSmoothKernel` is continuous in `u` for `y ≠ 0`.**
+Denominators `(x ± u)² + y² ≥ y² > 0` are nonvanishing. -/
+lemma positiveSmoothKernel_continuous {x y : ℝ} (hy : y ≠ 0) :
+    Continuous (fun u : ℝ => positiveSmoothKernel x y u) := by
+  have hy2 : (0 : ℝ) < y ^ 2 := by positivity
+  unfold positiveSmoothKernel
+  refine continuous_const.mul ?_
+  refine Continuous.add ?_ ?_
+  · refine continuous_const.div ?_ ?_
+    · exact ((continuous_const.sub continuous_id).pow 2).add continuous_const
+    · intro u
+      have h : (0 : ℝ) ≤ (x - u) ^ 2 := sq_nonneg _
+      linarith
+  · refine continuous_const.div ?_ ?_
+    · exact ((continuous_const.add continuous_id).pow 2).add continuous_const
+    · intro u
+      have h : (0 : ℝ) ≤ (x + u) ^ 2 := sq_nonneg _
+      linarith
+
+/-- ⭐ **PROVED — `smoothTailRationalLowerBoundAbs` y-factorization.** -/
+lemma smoothTailRationalLowerBoundAbs_eq_y_mul_norm (x y T : ℝ) :
+    smoothTailRationalLowerBoundAbs x y T
+      = y * smoothTailRationalLowerBoundAbsNorm x y T := by
+  unfold smoothTailRationalLowerBoundAbs smoothTailRationalLowerBoundAbsNorm
+  ring
+
+/-- 🌟 **PROVED — kernel factor uniform LB `5/29`** on the box. -/
+theorem smoothKernelNormFactor_ge_five_div_twentyNine
+    {x y : ℝ} (hy : 0 < y) (hbox : x ^ 2 + y ^ 2 ≤ 16) :
+    (5 / 29 : ℝ)
+      ≤ (10 - |x|) / ((10 - |x|) ^ 2 + y ^ 2)
+        + (10 + |x|) / ((10 + |x|) ^ 2 + y ^ 2) := by
+  set a := |x| with ha_def
+  have ha_nn : (0 : ℝ) ≤ a := abs_nonneg x
+  have ha_sq : a ^ 2 = x ^ 2 := sq_abs x
+  have ha_box : a ^ 2 + y ^ 2 ≤ 16 := by rw [ha_sq]; exact hbox
+  have ha_sq_le_16 : a ^ 2 ≤ 16 := by
+    have := sq_nonneg y; linarith
+  have ha_le_4 : a ≤ 4 := by
+    nlinarith [sq_nonneg (a - 4), ha_sq_le_16, ha_nn]
+  have h_10_sub_a_pos : (0 : ℝ) < 10 - a := by linarith
+  have h_10_add_a_pos : (0 : ℝ) < 10 + a := by linarith
+  have h_A_pos : (0 : ℝ) < (10 - a) ^ 2 + y ^ 2 := by positivity
+  have h_B_pos : (0 : ℝ) < (10 + a) ^ 2 + y ^ 2 := by positivity
+  have h_D_pos : (0 : ℝ) <
+      ((10 - a) ^ 2 + y ^ 2) * ((10 + a) ^ 2 + y ^ 2) :=
+    mul_pos h_A_pos h_B_pos
+  have h_N_pos : (0 : ℝ) < 100 - a ^ 2 + y ^ 2 := by
+    have := sq_nonneg y; linarith
+  have h_identity :
+      (10 - a) / ((10 - a) ^ 2 + y ^ 2)
+        + (10 + a) / ((10 + a) ^ 2 + y ^ 2)
+        = 20 * (100 - a ^ 2 + y ^ 2)
+          / (((10 - a) ^ 2 + y ^ 2) * ((10 + a) ^ 2 + y ^ 2)) := by
+    field_simp
+    ring
+  rw [h_identity]
+  have h_den_le :
+      ((10 - a) ^ 2 + y ^ 2) * ((10 + a) ^ 2 + y ^ 2)
+        ≤ 116 * (100 - a ^ 2 + y ^ 2) :=
+    kernel_factor_den_le_aux ha_nn ha_box
+  rw [le_div_iff₀ h_D_pos]
+  nlinarith [h_den_le, h_N_pos]
+
+/-- ⭐ **PROVED — Crude smooth-tail upper bound on the adaptive region.**
+`smoothTail ≤ ρ(T)·5y/T ≤ T·5y/T = 5y ≤ 100·y`. -/
+lemma smoothTailRationalLowerBoundAbs_le_100y
+    {x y T : ℝ}
+    (hT2pi : 2 * Real.pi ≤ T)
+    (hy : 0 < y)
+    (hreg : 2 * (1 + |x| + y) ≤ T) :
+    smoothTailRationalLowerBoundAbs x y T ≤ 100 * y := by
+  unfold smoothTailRationalLowerBoundAbs
+  have h_pi_pos : 0 < Real.pi := Real.pi_pos
+  have hT_pos : 0 < T := by linarith
+  have hy_nn : 0 ≤ y := le_of_lt hy
+  have h_rho_le : zeroDensityRho T ≤ T := zeroDensityRho_le_T hT2pi
+  have h_rho_nn : 0 ≤ zeroDensityRho T := by
+    unfold zeroDensityRho
+    have h_2pi_pos : 0 < 2 * Real.pi := by linarith
+    have hT_2pi_ge_one : (1 : ℝ) ≤ T / (2 * Real.pi) := by
+      rw [le_div_iff₀ h_2pi_pos]; linarith
+    have h_log_nn : 0 ≤ Real.log (T / (2 * Real.pi)) := Real.log_nonneg hT_2pi_ge_one
+    positivity
+  have h_kernel : (y * (T - |x|) / ((T - |x|)^2 + y^2)
+                    + y * (T + |x|) / ((T + |x|)^2 + y^2))
+                    ≤ 5 * y / T :=
+    smoothTail_kernel_le_five_y_div_T hy hreg
+  have h_kernel_nn :
+      0 ≤ y * (T - |x|) / ((T - |x|)^2 + y^2)
+            + y * (T + |x|) / ((T + |x|)^2 + y^2) := by
+    have h_absx_nn : 0 ≤ |x| := abs_nonneg _
+    have hT_ge : T ≥ 2 := by linarith
+    have h_T_minus_x_pos : 0 < T - |x| := by linarith
+    have h_T_plus_x_pos : 0 < T + |x| := by linarith
+    have h1 : 0 ≤ y * (T - |x|) / ((T - |x|)^2 + y^2) := by
+      apply div_nonneg
+      · exact mul_nonneg hy_nn (le_of_lt h_T_minus_x_pos)
+      · positivity
+    have h2 : 0 ≤ y * (T + |x|) / ((T + |x|)^2 + y^2) := by
+      apply div_nonneg
+      · exact mul_nonneg hy_nn (le_of_lt h_T_plus_x_pos)
+      · positivity
+    linarith
+  have h_combine :
+      zeroDensityRho T * (y * (T - |x|) / ((T - |x|)^2 + y^2)
+        + y * (T + |x|) / ((T + |x|)^2 + y^2))
+        ≤ T * (5 * y / T) := by
+    apply mul_le_mul h_rho_le h_kernel h_kernel_nn (by linarith)
+  have h_T5y : T * (5 * y / T) = 5 * y := by
+    field_simp
+  have h_5y_le : 5 * y ≤ 100 * y := by linarith
+  linarith
+
+/-- ⭐ **PROVED — `tailK32_rat` is anti-monotone in `T`.** -/
+lemma tailK32_rat_antitone_T {T₁ T₂ : ℝ}
+    (hT₁_pos : 0 < T₁) (h_T_le : T₁ ≤ T₂) :
+    tailK32_rat T₂ ≤ tailK32_rat T₁ := by
+  unfold tailK32_rat
+  have hT₂_pos : 0 < T₂ := by linarith
+  have hinv : 1 / T₂ ≤ 1 / T₁ := one_div_le_one_div_of_le hT₁_pos h_T_le
+  have h_pos_factor : (0 : ℝ) ≤ (22 / 15) * (8 / 5) * (7 / 44) := by norm_num
+  have h_form₁ : (22 / 15 : ℝ) * (8/5) * (7/44) / T₁
+                  = (22 / 15) * (8/5) * (7/44) * (1/T₁) := by ring
+  have h_form₂ : (22 / 15 : ℝ) * (8/5) * (7/44) / T₂
+                  = (22 / 15) * (8/5) * (7/44) * (1/T₂) := by ring
+  rw [h_form₁, h_form₂]
+  exact mul_le_mul_of_nonneg_left hinv h_pos_factor
 
 end OverflowResidueRH

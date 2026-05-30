@@ -1,3 +1,88 @@
--- Migration stub. Content to be ported from the monolith (namespace `OverflowResidueRH`).
--- See this directory's README.md for the intended scope. Imports and declarations are
--- intentionally omitted until Deprecated/Monolith.lean lands and can be verified.
+/-
+Copyright (c) 2026 Tristen Harr. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Tristen Harr
+-/
+import RiemannHypothesis.HadamardProduct.CompletedXi
+import RiemannHypothesis.HadamardProduct.EntireXi
+import RiemannHypothesis.ExplicitFormula.Stieltjes
+
+/-!
+# Reduction.StieltjesIdentities
+
+Canonical Stieltjes/shell-mass helpers and the source-to-direct pullback bridge at the
+reduction (leaf) layer.
+
+## Main declarations
+
+* `canonicalAdaptiveT` — deterministic adaptive cutoff `z ↦ T` in the band `10 ≤ T ≤ 140`.
+* `canonicalShellCard` — the count of canonical nonzero entire-ξ zeros in a norm-ceiling shell.
+* `canonicalShellInvSqMass` — the inverse-square mass carried by a norm-ceiling shell.
+* `pullbackZeroContribution_eq_canonicalXiPullbackZeroContribution` — any completed-ξ source
+  pulls back to the direct pullback log derivative away from zeros.
+-/
+
+namespace OverflowResidueRH
+
+/-- **Canonical adaptive cutoff at `z`.** A deterministic choice of `T`
+satisfying the adaptive band condition `10 ≤ T ≤ 140` and
+`2(1 + |z.re| + z.im) ≤ T`, via `Classical.choose` inside a `dite`.
+Outside the adaptive region (i.e. when no such `T` exists), returns
+the sentinel `10`. -/
+noncomputable def canonicalAdaptiveT (z : ℂ) : ℝ :=
+  letI : Decidable
+      (∃ T : ℝ, 10 ≤ T ∧ T ≤ 140 ∧ 2 * (1 + |z.re| + z.im) ≤ T) :=
+    Classical.propDecidable _
+  if h : ∃ T : ℝ, 10 ≤ T ∧ T ≤ 140 ∧ 2 * (1 + |z.re| + z.im) ≤ T then
+    Classical.choose h
+  else
+    10
+
+/-- The number of canonical nonzero entire-ξ zeros in the norm-ceiling shell
+`Nat.ceil ‖ρ‖ = n`. -/
+noncomputable def canonicalShellCard (n : ℕ) : ℕ :=
+  Nat.card {i : EntireXiNonzeroZeroIndex //
+    Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n}
+
+/-- The inverse-square mass carried by the norm-ceiling shell
+`Nat.ceil ‖ρ‖ = n`.  This is exactly the per-shell term of the canonical
+inverse-square ξ-zero series. -/
+noncomputable def canonicalShellInvSqMass (n : ℕ) : ℝ :=
+  ∑' i : {i : EntireXiNonzeroZeroIndex //
+      Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n},
+    (‖concreteEntireXiZeroSystem.zeroLoc i‖ ^ 2)⁻¹
+
+/-- 🌟🌟🌟 **PROVED — any completed-ξ source pulls back to the direct
+pullback log derivative away from zeros.**
+
+This is the generic form of the source-to-direct bridge: once a
+`CompletedXi.LogDerivSourceAwayFromZeros` identifies the completed-ξ log
+derivative off zeros, the pullback chain rule identifies its pulled-back
+zero contribution with `logDerivativeResponse XiPullback`. -/
+theorem pullbackZeroContribution_eq_canonicalXiPullbackZeroContribution
+    (Hsrc : CompletedXi.LogDerivSourceAwayFromZeros)
+    {z : ℂ} (hne : XiPullback z ≠ 0) :
+    pullbackZeroContribution Hsrc z = canonicalXiPullbackZeroContribution z := by
+  let s : ℂ := (1 / 2 : ℂ) + Complex.I * z
+  have hs_ne : completedXiFunction s ≠ 0 := by
+    change completedXiFunction ((1 / 2 : ℂ) + Complex.I * z) ≠ 0
+    simpa [XiPullback] using hne
+  have hdiff : DifferentiableAt ℂ completedXiFunction s :=
+    Hsrc.xi_diff_at s hs_ne
+  have hchain :
+      logDerivativeResponse XiPullback z =
+        Complex.I *
+          (deriv completedXiFunction s / completedXiFunction s) := by
+    simpa [s] using XiPullback_logDeriv_chain_rule (z := z) hdiff
+  have hlog :
+      deriv completedXiFunction s / completedXiFunction s =
+        Hsrc.xiZeroContribution s := by
+    simpa [logDerivativeResponse] using Hsrc.xi_logDeriv_eq s hs_ne
+  unfold pullbackZeroContribution
+  change Complex.I * Hsrc.xiZeroContribution s =
+    canonicalXiPullbackZeroContribution z
+  unfold canonicalXiPullbackZeroContribution
+  rw [hchain]
+  rw [hlog]
+
+end OverflowResidueRH

@@ -28,6 +28,8 @@ the entire-ξ nonzero locus. Identity content only.
   data on the entire-ξ nonzero locus.
 -/
 
+open Topology
+
 namespace OverflowResidueRH
 
 /-- 📦 **`EntireXiLogDerivativeSourceAwayFromZeros`** — away-from-zeros log-derivative
@@ -269,5 +271,306 @@ structure EntireXiHadamardQuotientFactorization
       (∀ i : ι, s ≠ HZ.zeroLoc i) →
         entireRiemannXi s / infiniteHadamardProduct HZ.zeroLoc s
           = prefactor s
+
+/-- 📦 **Canonical entire-ξ zero norm-properness.** This is the
+finite-in-bounded-disks form of the classical zero discreteness input for
+Mathlib's `entireRiemannXi`. -/
+abbrev EntireXiCanonicalZeroNormProper : Prop :=
+  HadamardZeroNormProper concreteEntireXiZeroSystem.zeroLoc
+
+/-- ⭐ **PROVED — `entireRiemannXi` is not locally identically zero.**
+
+If it vanished on a neighborhood of any point, the identity theorem on
+the connected plane would force it to vanish at `0`, contradicting
+`entireRiemannXi_zero`. -/
+theorem entireRiemannXi_not_eventuallyEq_zero (p : ℂ) :
+    ¬ entireRiemannXi =ᶠ[𝓝 p] 0 := by
+  intro hlocal
+  have h_on : AnalyticOnNhd ℂ entireRiemannXi Set.univ :=
+    fun z _hz => entireRiemannXi_differentiable.analyticAt z
+  have heq : Set.EqOn entireRiemannXi 0 Set.univ :=
+    h_on.eqOn_zero_of_preconnected_of_eventuallyEq_zero
+      isPreconnected_univ
+      (Set.mem_univ p)
+      hlocal
+  have hzero_at_zero : entireRiemannXi 0 = 0 :=
+    heq (Set.mem_univ (0 : ℂ))
+  norm_num [entireRiemannXi_zero] at hzero_at_zero
+
+/-- 🌟 **PROVED — build nonzero-locus LUC data from a region-based
+`HadamardProductLUCLogDerivData` whose region contains the entire-ξ
+nonzero locus.** -/
+noncomputable def HadamardProductLUCOnEntireXiNonzeroData.of_LUCLogDerivData
+    {ι : Type*} {zeroLoc : ι → ℂ}
+    (H : HadamardProductLUCLogDerivData zeroLoc)
+    (hregion :
+      ∀ s : ℂ, entireRiemannXi s ≠ 0 → s ∈ H.region) :
+    HadamardProductLUCOnEntireXiNonzeroData zeroLoc := by
+  refine
+    { locally_uniform_product := ?_
+      infinite_differentiable_at := ?_
+      logDeriv_eq_tsum := ?_ }
+  · exact H.locally_uniform_product.mono (fun s hs => hregion s hs)
+  · intro s hs
+    exact H.infinite_differentiable_at s (hregion s hs)
+  · intro s hs
+    exact H.logDeriv_eq_tsum s (hregion s hs)
+
+/-- ⭐ **PROVED — zeros of `entireRiemannXi` are locally finite.**
+
+At nonzeros, continuity gives a zero-free neighborhood. At zeros,
+Mathlib's isolated-zero theorem gives a punctured neighborhood with no
+other zeros, and nontriviality is supplied by
+`entireRiemannXi_not_eventuallyEq_zero`. -/
+theorem entireRiemannXi_zeroSet_locallyFinite (p : ℂ) :
+    ∃ U ∈ 𝓝 p, (U ∩ {s : ℂ | entireRiemannXi s = 0}).Finite := by
+  by_cases hp : entireRiemannXi p = 0
+  · have hAn : AnalyticAt ℂ entireRiemannXi p :=
+      entireRiemannXi_differentiable.analyticAt p
+    rcases hAn.eventually_eq_zero_or_eventually_ne_zero with hlocal | hpunct
+    · exact absurd hlocal (entireRiemannXi_not_eventuallyEq_zero p)
+    · rw [eventually_nhdsWithin_iff] at hpunct
+      refine
+        ⟨{z : ℂ | z ∈ ({p}ᶜ : Set ℂ) → entireRiemannXi z ≠ 0},
+          hpunct, ?_⟩
+      apply Set.Finite.subset (Set.finite_singleton p)
+      rintro z ⟨hzU, hzzero⟩
+      by_cases hzp : z = p
+      · simp [hzp]
+      · have hzmem : z ∈ ({p}ᶜ : Set ℂ) := hzp
+        exact absurd hzzero (hzU hzmem)
+  · have hcont : ContinuousAt entireRiemannXi p :=
+      (entireRiemannXi_differentiable.analyticAt p).continuousAt
+    have hEventually_ne :
+        ∀ᶠ z in 𝓝 p, entireRiemannXi z ≠ 0 :=
+      hcont.eventually_ne hp
+    refine ⟨{z : ℂ | entireRiemannXi z ≠ 0}, hEventually_ne, ?_⟩
+    have hempty :
+        {z : ℂ | entireRiemannXi z ≠ 0}
+            ∩ {s : ℂ | entireRiemannXi s = 0}
+          = ∅ := by
+      ext z
+      constructor
+      · rintro ⟨hz_ne, hz_zero⟩
+        exact (hz_ne hz_zero).elim
+      · intro hz
+        exact absurd hz (Set.notMem_empty z)
+    rw [hempty]
+    exact Set.finite_empty
+
+/-- ⭐ **PROVED — zeros of `entireRiemannXi` are finite in every closed
+norm disk.** -/
+theorem entireRiemannXi_zeroSet_finite_in_closedBall (R : ℝ) :
+    {s : ℂ |
+      s ∈ Metric.closedBall (0 : ℂ) R ∧ entireRiemannXi s = 0}.Finite := by
+  classical
+  let Z : Set ℂ :=
+    {s : ℂ |
+      s ∈ Metric.closedBall (0 : ℂ) R ∧ entireRiemannXi s = 0}
+  let K : Set ℂ := Metric.closedBall (0 : ℂ) R
+  have hK : IsCompact K := ProperSpace.isCompact_closedBall (0 : ℂ) R
+  have hZK : Z ⊆ K := by
+    intro z hz
+    exact hz.1
+  have hlocal :
+      ∀ p ∈ K, ∃ U ∈ 𝓝 p, (U ∩ Z).Finite := by
+    intro p _hp
+    obtain ⟨U, hU, hfin⟩ := entireRiemannXi_zeroSet_locallyFinite p
+    refine ⟨U, hU, ?_⟩
+    exact hfin.subset (by
+      rintro z ⟨hzU, hz⟩
+      exact ⟨hzU, hz.2⟩)
+  choose! V hV_nhds hV_finite using hlocal
+  obtain ⟨t, ht_sub, ht_cover⟩ := hK.elim_nhds_subcover V hV_nhds
+  have hZsubset : Z ⊆ ⋃ p ∈ t, V p ∩ Z := by
+    intro z hz
+    have hzK : z ∈ K := hZK hz
+    obtain ⟨p, hpt, hzVp⟩ := Set.mem_iUnion₂.mp (ht_cover hzK)
+    exact Set.mem_iUnion₂.mpr ⟨p, hpt, hzVp, hz⟩
+  have hZfinite : Z.Finite := by
+    refine Set.Finite.subset ?_ hZsubset
+    refine Set.Finite.biUnion t.finite_toSet ?_
+    intro p hp
+    exact hV_finite p (ht_sub p hp)
+  simpa [Z] using hZfinite
+
+/-- 🌟🌟🌟 **PROVED — canonical entire-ξ zero norm-properness.**
+
+The canonical index type is a subtype of the actual nonzero zero set.
+Local isolated-zero theory proves finite-in-disks for the zero values,
+and subtype injectivity transfers that finiteness to the index set. -/
+theorem entireXiCanonicalZeroNormProper :
+    EntireXiCanonicalZeroNormProper := by
+  refine ⟨?_, ?_⟩
+  · intro i
+    exact concreteEntireXiZeroSystem.zeroLoc_ne_zero i
+  · intro R
+    let S : Set EntireXiNonzeroZeroIndex :=
+      {i : EntireXiNonzeroZeroIndex |
+        ‖concreteEntireXiZeroSystem.zeroLoc i‖ ≤ R}
+    let Z : Set ℂ :=
+      {s : ℂ |
+        s ∈ Metric.closedBall (0 : ℂ) R ∧ entireRiemannXi s = 0}
+    have hZfinite : Z.Finite :=
+      entireRiemannXi_zeroSet_finite_in_closedBall R
+    have himage_sub :
+        (fun i : EntireXiNonzeroZeroIndex =>
+            concreteEntireXiZeroSystem.zeroLoc i) '' S ⊆ Z := by
+      rintro s ⟨i, hi, rfl⟩
+      refine ⟨?_, concreteEntireXiZeroSystem.zeroLoc_is_zero i⟩
+      rw [Metric.mem_closedBall, dist_eq_norm, sub_zero]
+      exact hi
+    have himage_finite :
+        ((fun i : EntireXiNonzeroZeroIndex =>
+            concreteEntireXiZeroSystem.zeroLoc i) '' S).Finite :=
+      hZfinite.subset himage_sub
+    exact
+      Set.Finite.of_finite_image himage_finite (by
+        intro i _hi j _hj hij
+        exact Subtype.ext hij)
+
+/-- The canonical norm-ceiling fiber of nonzero entire-ξ zeros is finite. -/
+theorem entireXiCanonicalZeroNormCeilFiberFinite (n : ℕ) :
+    {i : EntireXiNonzeroZeroIndex |
+      Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n}.Finite := by
+  exact (entireXiCanonicalZeroNormProper.finite_norm_le (n : ℝ)).subset (by
+    intro i hi
+    have hceil :
+        Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ ≤ n := by
+      rw [hi]
+    exact Nat.le_of_ceil_le hceil)
+
+/-- 🌟🌟 **PROVED — lower radius bound for a canonical zero in a
+norm-ceiling shell.**
+
+If `ρ` lies in shell `ceil ‖ρ‖ = n`, then its norm is strictly larger
+than the previous integer radius.  This is the pointwise estimate used to
+convert shell zero counts into inverse-square mass bounds. -/
+theorem entireXiCanonicalZeroNormCeilFiber_pred_lt_norm
+    {i : EntireXiNonzeroZeroIndex} {n : ℕ}
+    (hn : 1 ≤ n)
+    (hi : Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n) :
+    ((n - 1 : ℕ) : ℝ) < ‖concreteEntireXiZeroSystem.zeroLoc i‖ := by
+  have hpred_lt_ceil :
+      n - 1 < Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ := by
+    rw [hi]
+    omega
+  exact Nat.lt_ceil.mp hpred_lt_ceil
+
+/-- 📦 **Canonical norm-ceiling majorant for inverse-square ξ-zero
+summability.**
+
+This is the RvM-facing A1 input: it is enough to dominate the
+inverse-square mass in each finite norm-ceiling shell by a summable
+sequence. -/
+structure EntireXiCanonicalZeroCeilFiberInvSqMajorant : Type where
+  majorant : ℕ → ℝ
+  majorant_summable : Summable majorant
+  fiber_tsum_le :
+    ∀ n : ℕ,
+      (∑' i :
+        {i : EntireXiNonzeroZeroIndex //
+          Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n},
+        (‖concreteEntireXiZeroSystem.zeroLoc i‖ ^ 2)⁻¹)
+        ≤ majorant n
+
+/-- 🌟🌟🌟🌟 **PROVED — entire-ξ product factorization from the
+quotient-form Hadamard data.**
+
+This removes the removable-singularity bookkeeping from later interfaces:
+once the quotient has been identified off the zeros and the product has
+the right zero set, the ordinary factorization field follows pointwise. -/
+theorem EntireXiHadamardFactorization.of_quotientFactorization
+    {ι : Type} {HZ : ConcreteEntireXiZeroSystem ι}
+    {prefactor : ℂ → ℂ}
+    (H : EntireXiHadamardQuotientFactorization HZ prefactor) :
+    EntireXiHadamardFactorization HZ prefactor := by
+  refine ⟨?_⟩
+  intro s
+  by_cases hhit : ∃ i : ι, HZ.zeroLoc i = s
+  · rcases hhit with ⟨i, hi⟩
+    have hxi : entireRiemannXi s = 0 := by
+      rw [← hi]
+      exact HZ.zeroLoc_is_zero i
+    have hprod :
+        infiniteHadamardProduct HZ.zeroLoc s = 0 := by
+      rw [← hi]
+      exact H.product_vanishes_at_zeroLoc i
+    simp [hxi, hprod]
+  · have hno : ∀ i : ι, s ≠ HZ.zeroLoc i := by
+      intro i hsi
+      exact hhit ⟨i, hsi.symm⟩
+    have hprod_ne :
+        infiniteHadamardProduct HZ.zeroLoc s ≠ 0 :=
+      H.product_nonzero_off_zeroLoc s hno
+    have hq := H.quotient_eq_prefactor s hno
+    rw [div_eq_iff hprod_ne] at hq
+    exact hq
+
+/-- 🌟🌟🌟🌟 **PROVED — entire-ξ nonzero-locus LUC/log-derivative data
+from finite derivative convergence with the no-collision and product
+nonvanishing guards discharged by the inverse-square zero
+distribution.** -/
+noncomputable def
+    HadamardProductLUCOnEntireXiNonzeroData.of_finiteDerivativeLimitData_invSq
+    {ι : Type}
+    (HZ : ConcreteEntireXiZeroSystem ι)
+    (Hdist : EntireXiZeroInvSqDistribution HZ)
+    {Hex : HadamardFiniteExhaustion HZ.zeroLoc}
+    (Hderiv : HadamardFiniteDerivativeLimitData HZ.zeroLoc Hex)
+    (Hregion :
+      ∀ s : ℂ, entireRiemannXi s ≠ 0 → s ∈ Hderiv.region)
+    (HlucProduct :
+      TendstoLocallyUniformlyOn
+        (fun F : Finset ι => fun s : ℂ =>
+          indexedFiniteHadamardProduct HZ.zeroLoc F s)
+        (infiniteHadamardProduct HZ.zeroLoc)
+        Filter.atTop
+        Hderiv.region)
+    (Hdiff :
+      ∀ s ∈ Hderiv.region,
+        DifferentiableAt ℂ (infiniteHadamardProduct HZ.zeroLoc) s) :
+    HadamardProductLUCOnEntireXiNonzeroData HZ.zeroLoc :=
+  { locally_uniform_product := by
+      exact HlucProduct.mono (by
+        intro s hs
+        exact Hregion s hs)
+    infinite_differentiable_at := by
+      intro s hs
+      exact Hdiff s (Hregion s hs)
+    logDeriv_eq_tsum := by
+      intro s hs
+      have hs_ne : ∀ i : ι, s ≠ HZ.zeroLoc i :=
+        HZ.nonzero_no_collision hs
+      have hprod_ne :
+          infiniteHadamardProduct HZ.zeroLoc s ≠ 0 :=
+        Hdist.infiniteProduct_ne_zero hs_ne
+      exact
+        HadamardFiniteDerivativeLimitData.logDeriv_eq_tsum_at
+          Hderiv
+          (Hregion s hs)
+          Hdist.toHadamardZeroInvSqSummability.zero_ne
+          hs_ne
+          hprod_ne }
+
+/-- 🌟🌟🌟 **PROVED — nonzero-locus LUC data gives the Hadamard
+log-derivative limit data.**
+
+This is an internal Hadamard reduction, not a new front door: the
+no-collision hypothesis required by `HadamardLogDerivLimitData` is
+discharged from the concrete entire-ξ zero system. If
+`entireRiemannXi s ≠ 0`, then `s` cannot be one of the indexed zeros. -/
+noncomputable def HadamardProductLUCOnEntireXiNonzeroData.toLogDerivLimitData
+    {ι : Type}
+    (HZ : ConcreteEntireXiZeroSystem ι)
+    (Hdist : EntireXiZeroInvSqDistribution HZ)
+    (Hluc : HadamardProductLUCOnEntireXiNonzeroData HZ.zeroLoc) :
+    HadamardLogDerivLimitData HZ.zeroLoc :=
+  HadamardLogDerivLimitData.of_productLUC_and_invSq
+    Hluc.toLUCLogDerivData
+    Hdist.toHadamardZeroInvSqSummability
+    (by
+      intro s hs
+      exact HZ.nonzero_no_collision hs)
 
 end OverflowResidueRH

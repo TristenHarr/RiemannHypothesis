@@ -443,4 +443,24 @@ structure ConcreteCompletedXiHadamardInputs (ι : Type) : Type where
   prefactorData :
     ConcreteCompletedXiHadamardPrefactor prefactor
 
+/-- 🌟🌟🌟 **PROVED — extract the classical analytic inputs from the
+concrete completed-ξ Hadamard input package.** -/
+noncomputable def ConcreteCompletedXiHadamardInputs.toClassicalAnalyticInputs
+    {ι : Type} (H : ConcreteCompletedXiHadamardInputs ι) :
+    ClassicalPathBAnalyticInputs ι := by
+  refine
+    { zeroLoc := H.zeroSystem.zeroLoc
+      prefactor := H.prefactor
+      Hinv := ?_
+      Hluc := H.luc
+      Hregion := H.region
+      HnonzeroRegion := H.nonzeroRegion
+      Hfact := ?_
+      Hpref_diff := ?_
+      Hpref_ne := ?_ }
+  · exact H.zeroDistribution.toHadamardZeroInvSqSummability
+  · exact H.factorization.factorization
+  · exact H.prefactorData.differentiable_at_nonzero
+  · exact H.prefactorData.nonzero_at_nonzero
+
 end OverflowResidueRH

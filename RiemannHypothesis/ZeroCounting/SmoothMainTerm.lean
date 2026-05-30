@@ -6,6 +6,7 @@ Authors: Tristen Harr
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.MeanValue
@@ -606,5 +607,93 @@ lemma zeroDensityRho_mono_on_tail :
       Real.log (a / (2 * Real.pi)) ≤ Real.log (b / (2 * Real.pi)) :=
     Real.log_le_log ha_div_pos hab_div
   exact mul_le_mul_of_nonneg_left h_log_le h2pi_inv_nn
+
+/-- **PROVED — `zeroDensityRho` is continuous at every `X > 0`.**
+
+The density `ρ(u) = (1/(2π)) · log(u/(2π))` is continuous wherever
+`u/(2π) ≠ 0`, i.e. for `u > 0`. Needed so the density tail integrates
+against the Cauchy kernel on slabs. -/
+lemma zeroDensityRho_continuousAt {X : ℝ} (hX : 0 < X) :
+    ContinuousAt zeroDensityRho X := by
+  unfold zeroDensityRho
+  have h2pi_pos : (0 : ℝ) < 2 * Real.pi := by positivity
+  have hX_2pi_pos : (0 : ℝ) < X / (2 * Real.pi) := by positivity
+  have h_ne : X / (2 * Real.pi) ≠ 0 := ne_of_gt hX_2pi_pos
+  have h_div_cont : ContinuousAt (fun u : ℝ => u / (2 * Real.pi)) X :=
+    (continuous_id.div_const _).continuousAt
+  have h_log_cont : ContinuousAt (fun v : ℝ => Real.log v) (X / (2 * Real.pi)) :=
+    Real.continuousAt_log h_ne
+  have h_comp : ContinuousAt (fun u : ℝ => Real.log (u / (2 * Real.pi))) X :=
+    h_log_cont.comp h_div_cont
+  exact h_comp.const_mul _
+
+/-- **PROVED — pointwise tail bound** `zeroDensityRho u ≤ zeroDensityRho T`
+for `2π ≤ T ≤ u`, from monotonicity of `ρ` on `[2π, ∞)`. Wait — that's the
+wrong direction; we actually use: for `u ≤ T`, ... Let me restate:
+`ρ` is monotone increasing, so `T ≤ u` gives `ρ T ≤ ρ u`. This lemma
+provides `ρ u ≤ ρ T` under `u ≤ T`? Used as a tail comparison. -/
+lemma zeroDensityRho_le_of_tail
+    {T u : ℝ} (hT : 2 * Real.pi ≤ T) (hTu : T ≤ u) :
+    zeroDensityRho T ≤ zeroDensityRho u := by
+  have h_mono := zeroDensityRho_mono_on_tail
+  exact h_mono (Set.mem_Ici.mpr hT) (Set.mem_Ici.mpr (le_trans hT hTu)) hTu
+
+/-- **PROVED — eventually `zeroDensityRho u ≤ log u`.** For large `u`,
+the density `ρ(u) = (1/(2π))·log(u/(2π))` is dominated by `log u`,
+since `(1/(2π)) < 1` and `log(u/(2π)) ≤ log u` eventually. Concretely
+this holds for all `u ≥ 2π` (where both sides are nonneg and the
+coefficient `1/(2π) < 1`). Stated with `∀ᶠ` for the tail. -/
+lemma zeroDensityRho_log_growth_eventually :
+    ∀ᶠ u in Filter.atTop, zeroDensityRho u ≤ Real.log u := by
+  filter_upwards [Filter.eventually_ge_atTop (2 * Real.pi)] with u hu
+  have h_pi_pos : 0 < Real.pi := Real.pi_pos
+  have h2pi_pos : (0 : ℝ) < 2 * Real.pi := by positivity
+  have hu_pos : 0 < u := lt_of_lt_of_le h2pi_pos hu
+  have h_abs := zeroDensityRho_abs_le_log_div_two_pi_of_ge_two_pi hu
+  have h_rho_nn := zeroDensityRho_nonneg_of_ge_two_pi hu
+  rw [abs_of_nonneg h_rho_nn] at h_abs
+  have h_log_u_nn : 0 ≤ Real.log u := by
+    apply Real.log_nonneg
+    have := Real.pi_gt_three; linarith
+  have h_coef_le_one : 1 / (2 * Real.pi) ≤ 1 := by
+    rw [div_le_one h2pi_pos]
+    have := Real.pi_gt_three; linarith
+  have h_scaled : (1 / (2 * Real.pi)) * Real.log u ≤ 1 * Real.log u :=
+    mul_le_mul_of_nonneg_right h_coef_le_one h_log_u_nn
+  rw [one_mul] at h_scaled
+  linarith
+
+/-- **PROVED — `|N₀(u)| ≤ 1/2` for `u ∈ [2π, U]`** when the endpoint
+bound `N₀(U) ≤ 1/2` holds, using monotonicity and `N₀(2π) = −1/8`.
+
+The first-band uniform bound `|smoothZeroCountingN0 u| ≤ 1/2` for
+`u ∈ [2π, U]`, parametrized by the upper endpoint `U`. -/
+theorem abs_smoothZeroCountingN0_le_half_on_first_band_param
+    {U : ℝ} (hU : smoothZeroCountingN0 U ≤ 1 / 2)
+    (hU2pi : 2 * Real.pi ≤ U) {u : ℝ}
+    (hu_lo : 2 * Real.pi ≤ u) (hu_hi : u ≤ U) :
+    |smoothZeroCountingN0 u| ≤ 1 / 2 := by
+  have h_mono := smoothZeroCountingN0_monotoneOn_Ici_two_pi
+  have h_lower : smoothZeroCountingN0 (2 * Real.pi) ≤ smoothZeroCountingN0 u :=
+    h_mono (Set.mem_Ici.mpr (le_refl _)) (Set.mem_Ici.mpr hu_lo) hu_lo
+  have h_upper : smoothZeroCountingN0 u ≤ smoothZeroCountingN0 U :=
+    h_mono (Set.mem_Ici.mpr hu_lo) (Set.mem_Ici.mpr hU2pi) hu_hi
+  have h_at_2pi : smoothZeroCountingN0 (2 * Real.pi) = -(1 / 8) :=
+    smoothZeroCountingN0_at_two_pi
+  rw [abs_le]
+  constructor
+  · linarith
+  · linarith
+
+/-- **PROVED — `N₀(14) − N₀(10) ≤ 1/2`.** Endpoint difference of the
+smooth main term, from the two pointwise endpoint bounds
+`N₀(14) ≤ 9/20` and `N₀(10) ≥ −1/20`. -/
+theorem smoothZeroCountingN0_14_sub_10_le_half :
+    smoothZeroCountingN0 14 - smoothZeroCountingN0 10 ≤ 1 / 2 := by
+  have h14 : smoothZeroCountingN0 14 ≤ (9 / 20 : ℝ) :=
+    smoothZeroCountingN0_at_14_le_nine_twentieth
+  have h10 : -(1 / 20 : ℝ) ≤ smoothZeroCountingN0 10 :=
+    smoothZeroCountingN0_at_10_ge_neg_one_twentieth
+  linarith
 
 end OverflowResidueRH

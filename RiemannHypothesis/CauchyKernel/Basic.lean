@@ -634,4 +634,172 @@ theorem abs_pairedCauchyImKernelDeriv_le_split
       _ = 2 * y * (1 / (u - |x|)^3 + 1 / (u + |x|)^3) := by
           rw [h_abs]; ring
 
+-- =====================================================================
+-- Adaptive `18y/u³` envelope, continuity, and complex kernel wrapper
+-- =====================================================================
+
+/-- **Complex paired-Cauchy kernel derivative (wrapper).**
+The lift `pairedCauchyImKernelDeriv z.re z.im u · I`. Its imaginary part
+at the upper-half-plane probe point recovers `pairedCauchyImKernelDeriv`,
+which is what the Stieltjes bridge requires. -/
+noncomputable def pairedCauchyComplexKernelDeriv (u : ℝ) (z : ℂ) : ℂ :=
+  (pairedCauchyImKernelDeriv z.re z.im u : ℂ) * Complex.I
+
+/-- ⭐ **PROVED — `pairedCauchyImKernelDeriv x y` is continuous on `ℝ`
+for `y > 0`.** Used to discharge the integrability hypothesis of IBP. -/
+lemma pairedCauchyImKernelDeriv_continuous
+    {y : ℝ} (hy : 0 < y) (x : ℝ) :
+    Continuous (fun u : ℝ => pairedCauchyImKernelDeriv x y u) := by
+  unfold pairedCauchyImKernelDeriv
+  have h_plus_sq : Continuous (fun u : ℝ => ((x + u)^2 + y^2)^2) := by
+    have h : Continuous (fun u : ℝ => (x + u)^2 + y^2) :=
+      ((continuous_const.add continuous_id).pow 2).add continuous_const
+    exact h.pow 2
+  have h_minus_sq : Continuous (fun u : ℝ => ((x - u)^2 + y^2)^2) := by
+    have h : Continuous (fun u : ℝ => (x - u)^2 + y^2) :=
+      ((continuous_const.sub continuous_id).pow 2).add continuous_const
+    exact h.pow 2
+  have hne_plus : ∀ u : ℝ, ((x + u)^2 + y^2)^2 ≠ 0 := fun u => by
+    have : 0 < ((x + u)^2 + y^2)^2 := by positivity
+    exact ne_of_gt this
+  have hne_minus : ∀ u : ℝ, ((x - u)^2 + y^2)^2 ≠ 0 := fun u => by
+    have : 0 < ((x - u)^2 + y^2)^2 := by positivity
+    exact ne_of_gt this
+  have h_div_plus : Continuous (fun u : ℝ => (x + u) / ((x + u)^2 + y^2)^2) :=
+    (continuous_const.add continuous_id).div h_plus_sq hne_plus
+  have h_div_minus : Continuous (fun u : ℝ => (x - u) / ((x - u)^2 + y^2)^2) :=
+    (continuous_const.sub continuous_id).div h_minus_sq hne_minus
+  exact continuous_const.mul (h_div_plus.sub h_div_minus)
+
+/-- ⭐ **PROVED — adaptive `18y/u³` bound on the derivative kernel.**
+On the canonical adaptive region `2(1+|x|+y) ≤ T ≤ u`,
+  `|k_z'(u)| ≤ 18 · y / u³`. -/
+theorem abs_pairedCauchyImKernelDeriv_le_adaptive_18
+    {x y T u : ℝ}
+    (hy : 0 ≤ y)
+    (hT : 2 * (1 + |x| + y) ≤ T)
+    (hu : T ≤ u) :
+    |pairedCauchyImKernelDeriv x y u| ≤ 18 * y / u^3 := by
+  have hx_nn : 0 ≤ |x| := abs_nonneg x
+  -- u is large
+  have hu_pos : 0 < u := by linarith
+  have hu_pow_pos : (0 : ℝ) < u^3 := by positivity
+  -- |x| ≤ u/2 (with strict slack)
+  have h_x_le : |x| ≤ u / 2 := by linarith
+  have h_x_lt_u : |x| < u := by linarith
+  have h_sep_ge : u / 2 ≤ u - |x| := by linarith
+  have h_add_ge : u ≤ u + |x| := by linarith
+  have h_sep_pos : 0 < u - |x| := by linarith
+  have h_add_pos : 0 < u + |x| := by linarith
+  -- 1/(u − |x|)³ ≤ 8/u³
+  have h_inv1 : 1 / (u - |x|)^3 ≤ 8 / u^3 := by
+    have h_sep_pow_pos : (0 : ℝ) < (u - |x|)^3 := by positivity
+    rw [div_le_div_iff₀ h_sep_pow_pos hu_pow_pos]
+    have h_half_pos : (0 : ℝ) ≤ u / 2 := by linarith
+    have h_pow_ge : (u / 2)^3 ≤ (u - |x|)^3 :=
+      pow_le_pow_left₀ h_half_pos h_sep_ge 3
+    nlinarith [h_pow_ge]
+  -- 1/(u + |x|)³ ≤ 1/u³
+  have h_inv2 : 1 / (u + |x|)^3 ≤ 1 / u^3 := by
+    have h_add_pow_pos : (0 : ℝ) < (u + |x|)^3 := by positivity
+    rw [div_le_div_iff₀ h_add_pow_pos hu_pow_pos]
+    have h_pow_ge : u^3 ≤ (u + |x|)^3 :=
+      pow_le_pow_left₀ (le_of_lt hu_pos) h_add_ge 3
+    linarith
+  -- Combine via the split envelope
+  have h_split := abs_pairedCauchyImKernelDeriv_le_split hy h_x_lt_u
+  have h_2y_nn : (0 : ℝ) ≤ 2 * y := by linarith
+  calc |pairedCauchyImKernelDeriv x y u|
+      ≤ 2 * y * (1 / (u - |x|)^3 + 1 / (u + |x|)^3) := h_split
+    _ ≤ 2 * y * (8 / u^3 + 1 / u^3) :=
+        mul_le_mul_of_nonneg_left (add_le_add h_inv1 h_inv2) h_2y_nn
+    _ = 18 * y / u^3 := by
+        have hu_pow_ne : u^3 ≠ 0 := ne_of_gt hu_pow_pos
+        field_simp
+        ring
+
+/-- ⭐ **PROVED — pointwise identity for `-pairedCauchyImKernel`.**
+Writes `-pairedCauchyImKernel x y u` as the explicit positive
+combination `y · (1/((x-u)²+y²) + 1/((x+u)²+y²))`. -/
+lemma neg_pairedCauchyImKernel_eq (x y u : ℝ) :
+    -pairedCauchyImKernel x y u
+      = y * (1 / ((x - u)^2 + y^2) + 1 / ((x + u)^2 + y^2)) := by
+  unfold pairedCauchyImKernel
+  ring
+
+/-- 🌟🌟 **PROVED — paired Cauchy kernel continuous in `u` for UHP `z`.**
+For `0 < z.im`, the map `u ↦ 1/(z - u) + 1/(z + u)` is continuous on ℝ,
+since both denominators are non-vanishing. -/
+lemma continuous_pairedCauchyKernel_u_of_im_pos
+    {z : ℂ} (hz : 0 < z.im) :
+    Continuous fun u : ℝ =>
+      (1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ)) := by
+  refine Continuous.add ?_ ?_
+  · apply Continuous.div₀ continuous_const
+    · exact continuous_const.sub Complex.continuous_ofReal
+    · intro u
+      exact complex_sub_real_ne_zero_of_im_pos hz u
+  · apply Continuous.div₀ continuous_const
+    · exact continuous_const.add Complex.continuous_ofReal
+    · intro u
+      exact complex_add_real_ne_zero_of_im_pos hz u
+
+/-- 🌟🌟 **PROVED — paired Cauchy kernel norm `1/u²` decay.** For each
+fixed `z`, eventually `‖1/(z-u) + 1/(z+u)‖ ≤ 4(‖z‖+1)/u²`. Proof: use
+the cancellation identity `1/(z-u) + 1/(z+u) = 2z/(z²-u²)`
+(`pairedCauchyKernel_eq_two_mul`), bound `‖z² - u²‖ ≥ u²/2` for `u`
+large via reverse triangle, and conclude. -/
+lemma norm_pairedCauchyKernel_le_const_div_sq_eventually
+    (z : ℂ) :
+    ∀ᶠ u : ℝ in Filter.atTop,
+      ‖(1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ))‖
+        ≤ 4 * (‖z‖ + 1) / u^2 := by
+  filter_upwards
+    [Filter.eventually_ge_atTop (2 * (‖z‖ + 1)),
+     Filter.eventually_gt_atTop (0 : ℝ)]
+    with u hu_large hu_pos
+  have h_z_nn : 0 ≤ ‖z‖ := norm_nonneg z
+  have h_u_pos_sq : 0 < u^2 := by positivity
+  have h_2_zp1_nn : (0 : ℝ) ≤ 2 * (‖z‖ + 1) := by linarith
+  have h_u_sq_ge : (2 * (‖z‖ + 1))^2 ≤ u^2 := by
+    have := mul_self_le_mul_self h_2_zp1_nn hu_large
+    nlinarith [this]
+  have h_diff_bound : u^2 / 2 ≤ u^2 - ‖z‖^2 := by
+    nlinarith [h_u_sq_ge, h_z_nn]
+  have h_norm_u_sq : ‖((u : ℂ))^2‖ = u^2 := by
+    have h_pow : ((u : ℂ))^2 = ((u^2 : ℝ) : ℂ) := by push_cast; ring
+    rw [h_pow, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (sq_nonneg u)]
+  have h_norm_z_sq : ‖z^2‖ = ‖z‖^2 := by
+    rw [pow_two, pow_two, norm_mul]
+  have h_rev_tri : u^2 - ‖z‖^2 ≤ ‖z^2 - (u : ℂ)^2‖ := by
+    have h := norm_sub_norm_le ((u : ℂ)^2) (z^2)
+    rw [h_norm_u_sq, h_norm_z_sq, ← norm_sub_rev] at h
+    exact h
+  have h_diff_lower : u^2 / 2 ≤ ‖z^2 - (u : ℂ)^2‖ :=
+    le_trans h_diff_bound h_rev_tri
+  have h_u_half_pos : 0 < u^2 / 2 := by linarith
+  have h_diff_norm_pos : 0 < ‖z^2 - (u : ℂ)^2‖ :=
+    lt_of_lt_of_le h_u_half_pos h_diff_lower
+  have h_diff_ne : z^2 - (u : ℂ)^2 ≠ 0 := norm_pos_iff.mp h_diff_norm_pos
+  have h_z_sq_ne : z^2 ≠ (u : ℂ)^2 := sub_ne_zero.mp h_diff_ne
+  have h_kernel_eq :
+      (1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ))
+        = 2 * z / (z^2 - (u : ℂ)^2) := by
+    have := pairedCauchyKernel_eq_two_mul u z h_z_sq_ne
+    unfold pairedCauchyKernel at this
+    exact this
+  rw [h_kernel_eq, norm_div]
+  have h_num_norm : ‖(2 : ℂ) * z‖ = 2 * ‖z‖ := by
+    rw [norm_mul]; simp
+  rw [h_num_norm]
+  have h_2z_nn : 0 ≤ 2 * ‖z‖ := by linarith
+  calc 2 * ‖z‖ / ‖z^2 - (u : ℂ)^2‖
+      ≤ 2 * ‖z‖ / (u^2 / 2) :=
+        div_le_div_of_nonneg_left h_2z_nn h_u_half_pos h_diff_lower
+    _ = 4 * ‖z‖ / u^2 := by field_simp; ring
+    _ ≤ 4 * (‖z‖ + 1) / u^2 := by
+        gcongr
+        linarith
+
 end OverflowResidueRH

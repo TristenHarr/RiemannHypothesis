@@ -152,4 +152,11 @@ theorem logDerivativeResponse_hadamardGenus1Factor
   rw [logDerivativeResponse_eq_logDeriv]
   exact logDeriv_hadamardGenus1Factor hρ hs
 
+/-- ⭐ **PROVED — genus-1 factor vanishes at its own zero `s = ρ`.** -/
+lemma hadamardGenus1Factor_self_eq_zero
+    {ρ : ℂ} (hρ : ρ ≠ 0) :
+    hadamardGenus1Factor ρ ρ = 0 := by
+  unfold hadamardGenus1Factor
+  simp [div_self hρ]
+
 end OverflowResidueRH

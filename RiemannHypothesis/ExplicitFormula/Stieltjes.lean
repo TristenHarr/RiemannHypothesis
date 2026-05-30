@@ -5,7 +5,9 @@ Authors: Tristen Harr
 -/
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import RiemannHypothesis.XiDecomposition.Model
+import RiemannHypothesis.XiDecomposition.Residual
 import RiemannHypothesis.ZeroCounting.SmoothMainTerm
+import RiemannHypothesis.CauchyKernel.Basic
 
 /-!
 # ExplicitFormula.Stieltjes
@@ -244,5 +246,165 @@ theorem stieltjes_limit_identity_of_finite_decompositions
       Tendsto (fun F : Finset ι => M + Tail F) Filter.atTop (𝓝 (M + L)) :=
     tendsto_const_nhds.add hTail
   exact tendsto_nhds_unique hA_model hModel
+
+/-- **First-zero direct-band model-margin certificate.** A slot for a
+sharper error formula on a slab `[A, B] ⊆ [2π, γ₁)`. The crucial
+difference from `FiniteSlabModelMarginCertificate` is the
+function-valued `errorBound : ℂ → ℝ`, which can target a concrete
+integral expression against `-N₀(u)` rather than the generic
+`(C·log u + D)`-envelope. -/
+structure FirstZeroDirectBandCertificate where
+  A : ℝ
+  B : ℝ
+  gamma1 : ℝ
+  A_ge_two_pi : 2 * Real.pi ≤ A
+  A_le_B : A ≤ B
+  B_lt_gamma1 : B < gamma1
+  model : ℂ → ℂ
+  errorBound : ℂ → ℝ
+  cert :
+    ∀ z : ℂ, ∀ T : ℝ,
+      A ≤ T → T ≤ B →
+      0 < z.im → 2 * (1 + |z.re| + z.im) ≤ T →
+        errorBound z ≤ -(model z).im
+
+/-- **Trivial `errorBound` candidate** for `FirstZeroDirectBandCertificate`:
+the model's own `-Im` value. With this choice the cert reduces to
+`le_refl`, and the entire analytic content moves to
+`lowTErrorControlled error (firstZeroDirectErrorBoundCandidate M)`. -/
+noncomputable def firstZeroDirectErrorBoundCandidate
+    (M : CloudDensityTailModelDecomposition) : ℂ → ℝ :=
+  fun z => -(M.model z).im
+
+/-- **Per-`i` indicator term for the any-window discrete primitive.**
+Mirrors `discreteKernelDerivIndicatorTerm` but with the
+two-condition indicator that appears in
+`discreteCountingPrimitive D T0 u` for arbitrary `T0`. -/
+noncomputable def discreteCountingKernelDerivTermAnyWindow
+    (D : OrderedFluctuationMeasureData)
+    (x y T0 : ℝ) (i : ℕ) : ℝ → ℝ :=
+  fun u =>
+    (if T0 ≤ D.Z i ∧ D.Z i ≤ u then (D.mult i : ℝ) else 0)
+      * pairedCauchyImKernelDeriv x y u
+
+/-- 📦 **`FirstZeroGapForDzero Dzero T0 γ`** — first-zero-gap identity
+for the fluctuation primitive: on `[2π, γ]` the finite fluctuation
+primitive coincides with `−smoothZeroCountingN0` (i.e., the discrete
+counting part vanishes because all zeros lie strictly above `γ`). -/
+structure FirstZeroGapForDzero
+    (Dzero : OrderedFluctuationMeasureData) (T0 γ : ℝ) : Prop where
+  fluct_eq_neg_N0 :
+    ∀ u : ℝ, 2 * Real.pi ≤ u → u ≤ γ →
+      finiteFluctuationPrimitive Dzero T0 u
+        = -smoothZeroCountingN0 u
+
+/-- 📦 **`FirstZeroAdjustedSBound Dzero T0 γ D`** — direct abs bound:
+`|finiteFluctuationPrimitive Dzero T0 u| ≤ D` on `[11, γ]`. This is
+the shape actually consumed by the IBP closure. -/
+structure FirstZeroAdjustedSBound
+    (Dzero : OrderedFluctuationMeasureData) (T0 γ D : ℝ) : Prop where
+  fluct_abs_le :
+    ∀ u : ℝ, 11 ≤ u → u ≤ γ →
+      |finiteFluctuationPrimitive Dzero T0 u| ≤ D
+
+/-- ⭐ **PROVED — `DzeroStartsAfter Dzero 14`** from the atom-level
+bound `∀ i, 15 ≤ Dzero.Z i`. Trivial chain: `15 ≤ Z i` gives `14 < Z i`. -/
+theorem DzeroStartsAfter_of_Z_ge_15
+    (Dzero : OrderedFluctuationMeasureData)
+    (h : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i) :
+    DzeroStartsAfter Dzero 14 := by
+  refine ⟨?_⟩
+  intro i
+  have hi := h i
+  linarith
+
+/-- ⭐ **PROVED — discrete counting primitive vanishes on `[T0, u]`** when
+all atoms lie strictly above `γ ≥ u`. Each `if T0 ≤ Z_j ∧ Z_j ≤ u`
+term is false because `u < Z_j`. -/
+lemma discreteCountingPrimitive_eq_zero_of_startsAfter
+    {Dzero : OrderedFluctuationMeasureData} {T0 γ u : ℝ}
+    (H : DzeroStartsAfter Dzero γ) (hu : u ≤ γ) :
+    discreteCountingPrimitive
+        Dzero.toFluctuationMeasureData T0 u = 0 := by
+  classical
+  unfold discreteCountingPrimitive
+  apply Finset.sum_eq_zero
+  intro j _
+  have hZj : γ < Dzero.toFluctuationMeasureData.Z j := H.z_gt_gamma j
+  have hu_Zj : u < Dzero.toFluctuationMeasureData.Z j :=
+    lt_of_le_of_lt hu hZj
+  have hnot :
+      ¬ (T0 ≤ Dzero.toFluctuationMeasureData.Z j ∧
+         Dzero.toFluctuationMeasureData.Z j ≤ u) := by
+    intro ⟨_, h⟩
+    exact (not_lt.mpr h) hu_Zj
+  simp [hnot]
+
+/-- 📦 **`FirstZeroGapIdentityOn`** — first-zero-gap identity for the
+fluctuation primitive over a sub-interval `[T, γ]`:
+`S(T0, u) = N₀(T0) − N₀(u)`. The general shape (no T0-root condition);
+inhabited under `DzeroStartsAfter`. -/
+structure FirstZeroGapIdentityOn
+    (Dzero : OrderedFluctuationMeasureData)
+    (T0 T γ : ℝ) : Prop where
+  fluct_eq_N0_diff :
+    ∀ u : ℝ, T ≤ u → u ≤ γ →
+      finiteFluctuationPrimitive Dzero T0 u
+        = smoothZeroCountingN0 T0 - smoothZeroCountingN0 u
+
+/-- **Bounded low IBP integrand**: `S(u) · k'(u)` with
+`S := finiteFluctuationPrimitive Dzero T0`. -/
+noncomputable def lowFirstZeroIBPIntegrand
+    (Dzero : OrderedFluctuationMeasureData) (T0 x y : ℝ) :
+    ℝ → ℝ :=
+  fun u =>
+    finiteFluctuationPrimitive Dzero T0 u *
+      pairedCauchyImKernelDeriv x y u
+
+/-- **Bounded low IBP boundary term**: `k(T) · S(T)`. -/
+noncomputable def lowFirstZeroBoundaryTerm
+    (Dzero : OrderedFluctuationMeasureData) (T0 x y T : ℝ) : ℝ :=
+  pairedCauchyImKernel x y T *
+    finiteFluctuationPrimitive Dzero T0 T
+
+/-- **Per-`i` true-kernel term for the discrete primitive.** -/
+noncomputable def discreteCountingTrueKernelTerm
+    (D : OrderedFluctuationMeasureData)
+    (T0 : ℝ) (z : ℂ) (i : ℕ) : ℝ → ℂ :=
+  fun u =>
+    pairedCauchyComplexKernelTrue u z
+      * ((if T0 ≤ D.Z i ∧ D.Z i ≤ u then (D.mult i : ℝ) else 0) : ℂ)
+
+/-- 📦 **`XiFluctuationTailValue`** — names the tail-limit value `L` of
+the true-kernel partials against the fluctuation primitive starting at
+cutoff `T`. Used to avoid premature `Classical.choose` while still
+referring to a specific limit. -/
+structure XiFluctuationTailValue
+    (Dzero : OrderedFluctuationMeasureData) (T0 T : ℝ)
+    (z L : ℂ) : Prop where
+  tendsto_tail :
+    Tendsto
+      (fun X : ℝ =>
+        complexDensityTailPartial pairedCauchyComplexKernelTrue
+          (fun u => finiteFluctuationPrimitive Dzero T0 u)
+          T X z)
+      Filter.atTop
+      (𝓝 L)
+
+/-- **Low finite kernel integral (complex)**: the true-kernel complex
+density tail partial on `[11, 14]`. -/
+noncomputable def lowFiniteKernelIntegral
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
+    (z : ℂ) : ℂ :=
+  complexDensityTailPartial pairedCauchyComplexKernelTrue
+    (fun u => finiteFluctuationPrimitive Dzero T0 u) 11 14 z
+
+/-- ⭐ **PROVED — `LowFirstZeroGapNoAtoms` from `DzeroStartsAfter`.** -/
+theorem LowFirstZeroGapNoAtoms.of_startsAfter
+    {Dzero : OrderedFluctuationMeasureData}
+    (H : DzeroStartsAfter Dzero 14) :
+    LowFirstZeroGapNoAtoms Dzero := by
+  refine ⟨fun i hmem => ?_⟩
+  exact absurd hmem.2 (not_le.mpr (H.z_gt_gamma i))
 
 end OverflowResidueRH

@@ -12,6 +12,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.Algebra.InfiniteSum.Basic
 import Mathlib.Tactic.Linarith
@@ -548,5 +550,437 @@ theorem summable_log_natCast_mul_pred_sq_inv :
     congr 1
     norm_num
   rw [key, Real.rpow_neg hn0.le, one_div]
+
+-- =====================================================================
+-- Wave-next analytic helpers: arctan rational bounds + `log(T/2π)`
+-- endpoint estimates feeding the zero-counting / Backlund-Turing layers.
+-- Clean-room copies from the monolith spine.
+-- =====================================================================
+
+/-- 🌟 **PROVED — chain rule: derivative of `arctan ((u - a) / y)` in `u`.** -/
+lemma hasDerivAt_arctan_shift_div
+    (a : ℝ) {y : ℝ} (hy : y ≠ 0) (u : ℝ) :
+    HasDerivAt
+      (fun v : ℝ => Real.arctan ((v - a) / y))
+      (y / ((u - a) ^ 2 + y ^ 2))
+      u := by
+  have h_inner :
+      HasDerivAt (fun v : ℝ => (v - a) / y) (1 / y) u := by
+    have h_sub : HasDerivAt (fun v : ℝ => v - a) (1 : ℝ) u :=
+      (hasDerivAt_id u).sub_const a
+    simpa [one_div] using h_sub.div_const y
+  have h_arctan :=
+    (Real.hasDerivAt_arctan ((u - a) / y)).comp u h_inner
+  have h_eq := arctan_shift_deriv_algebra (a := a) (y := y) (u := u) hy
+  rw [h_eq] at h_arctan
+  exact h_arctan
+
+/-- 🌟🌟 **PROVED — `s/(1+s²) ≤ arctan s` for `s ≥ 0`.** Routes through
+the FTC for `f(t) := arctan t − t/(1+t²)`, noting `f(0) = 0` and
+`f' ≥ 0`. -/
+lemma div_one_add_sq_le_arctan {s : ℝ} (hs : 0 ≤ s) :
+    s / (1 + s ^ 2) ≤ Real.arctan s := by
+  have h_zero : Real.arctan 0 - 0 / (1 + (0 : ℝ) ^ 2) = 0 := by
+    rw [Real.arctan_zero]; simp
+  have h_cont :
+      Continuous (fun t : ℝ => 2 * t ^ 2 / (1 + t ^ 2) ^ 2) := by
+    refine (continuous_const.mul (continuous_pow 2)).div ?_ ?_
+    · exact ((continuous_const.add (continuous_pow 2)).pow 2)
+    · intro t
+      have h1 : (0 : ℝ) ≤ t ^ 2 := sq_nonneg t
+      have h_pos : (0 : ℝ) < 1 + t ^ 2 := by linarith
+      have : (0 : ℝ) < (1 + t ^ 2) ^ 2 := by positivity
+      linarith
+  have hFTC :
+      (Real.arctan s - s / (1 + s ^ 2))
+          - (Real.arctan 0 - 0 / (1 + (0 : ℝ) ^ 2))
+        = ∫ t in (0 : ℝ)..s, 2 * t ^ 2 / (1 + t ^ 2) ^ 2 := by
+    have h := intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun t _ => hasDerivAt_arctan_minus_div_one_add_sq t)
+      (h_cont.intervalIntegrable 0 s)
+    exact h.symm
+  rw [h_zero, sub_zero] at hFTC
+  have h_int_nn :
+      0 ≤ ∫ t in (0 : ℝ)..s, 2 * t ^ 2 / (1 + t ^ 2) ^ 2 := by
+    apply intervalIntegral.integral_nonneg hs
+    intro u _
+    have h_t_sq : (0 : ℝ) ≤ 2 * u ^ 2 := by nlinarith [sq_nonneg u]
+    have h_den : (0 : ℝ) < (1 + u ^ 2) ^ 2 := by positivity
+    exact div_nonneg h_t_sq (le_of_lt h_den)
+  linarith
+
+/-- ⭐ **PROVED — `π/2 − arctan(A/y) = arctan(y/A)` for `A, y > 0`.**
+CLV-shaped specialization of the complement identity. -/
+lemma pi_div_two_sub_arctan_shift_eq_arctan_div
+    {A y : ℝ} (hA : 0 < A) (hy : 0 < y) :
+    Real.pi / 2 - Real.arctan (A / y) = Real.arctan (y / A) := by
+  have hs : 0 < A / y := div_pos hA hy
+  rw [pi_div_two_sub_arctan_eq_arctan_inv hs]
+  congr 1
+  field_simp
+
+/-- ⭐ **PROVED — Endpoint bound: `log(10/(2π)) ≥ 9/25`.**
+Chain: `exp(-9/25) ≥ 16/25` (from `add_one_le_exp`) ⟹ `exp(9/25) ≤ 25/16`
+⟹ `25/16 ≤ 10/(2π)` (since `π < 3.15 < 3.2 = 16/5`). -/
+lemma log_10_div_2pi_ge_9_25 :
+    (9 / 25 : ℝ) ≤ Real.log (10 / (2 * Real.pi)) := by
+  have h_pi_pos : 0 < Real.pi := Real.pi_pos
+  have h_pi_lt : Real.pi < 3.15 := Real.pi_lt_d2
+  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
+  have h_exp_pos : 0 < Real.exp (9/25) := Real.exp_pos _
+  have h_one_sub : (-(9/25 : ℝ)) + 1 ≤ Real.exp (-(9/25)) := Real.add_one_le_exp _
+  have h_1625 : (16/25 : ℝ) ≤ Real.exp (-(9/25)) := by linarith
+  rw [Real.exp_neg] at h_1625
+  have h_exp_le : Real.exp (9/25) ≤ 25/16 := by
+    have := mul_le_mul_of_nonneg_right h_1625 (le_of_lt h_exp_pos)
+    rw [inv_mul_cancel₀ (ne_of_gt h_exp_pos)] at this
+    linarith
+  have h_10_2pi_ge : (25/16 : ℝ) ≤ 10 / (2 * Real.pi) := by
+    rw [le_div_iff₀ h_2pi_pos]; nlinarith
+  have h_T_ge_exp : Real.exp (9/25) ≤ 10 / (2 * Real.pi) :=
+    le_trans h_exp_le h_10_2pi_ge
+  have h := Real.log_le_log h_exp_pos h_T_ge_exp
+  rwa [Real.log_exp] at h
+
+/-- ⭐ **PROVED — Helper 3a: `log(12/(2π)) ≥ 2/5`.**
+Via `Real.add_one_le_exp(-2/5)` ⟹ `exp(2/5) ≤ 5/3 ≤ 12/(2π)`. -/
+lemma log_12_div_2pi_ge_2_5 :
+    (2 / 5 : ℝ) ≤ Real.log (12 / (2 * Real.pi)) := by
+  have h_pi_pos : 0 < Real.pi := Real.pi_pos
+  have h_pi_lt : Real.pi < 3.15 := Real.pi_lt_d2
+  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
+  have h_exp_pos : 0 < Real.exp (2/5) := Real.exp_pos _
+  have h_one_sub : (-(2/5 : ℝ)) + 1 ≤ Real.exp (-(2/5)) := Real.add_one_le_exp _
+  have h_35 : (3/5 : ℝ) ≤ Real.exp (-(2/5)) := by linarith
+  rw [Real.exp_neg] at h_35
+  have h_exp_le : Real.exp (2/5) ≤ 5/3 := by
+    have := mul_le_mul_of_nonneg_right h_35 (le_of_lt h_exp_pos)
+    rw [inv_mul_cancel₀ (ne_of_gt h_exp_pos)] at this
+    linarith
+  have h_12_2pi_ge : (5/3 : ℝ) ≤ 12 / (2 * Real.pi) := by
+    rw [le_div_iff₀ h_2pi_pos]; nlinarith
+  have h_T_ge_exp : Real.exp (2/5) ≤ 12 / (2 * Real.pi) :=
+    le_trans h_exp_le h_12_2pi_ge
+  have h := Real.log_le_log h_exp_pos h_T_ge_exp
+  rwa [Real.log_exp] at h
+
+/-- ⭐ **PROVED — Helper 3b: `log(13/(2π)) ≥ 1/2`.**
+Via `Real.add_one_le_exp(-1/2)` ⟹ `exp(1/2) ≤ 2 ≤ 13/(2π)`. -/
+lemma log_13_div_2pi_ge_1_2 :
+    (1 / 2 : ℝ) ≤ Real.log (13 / (2 * Real.pi)) := by
+  have h_pi_pos : 0 < Real.pi := Real.pi_pos
+  have h_pi_lt : Real.pi < 3.15 := Real.pi_lt_d2
+  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
+  have h_exp_pos : 0 < Real.exp (1/2) := Real.exp_pos _
+  have h_one_sub : (-(1/2 : ℝ)) + 1 ≤ Real.exp (-(1/2)) := Real.add_one_le_exp _
+  have h_half : (1/2 : ℝ) ≤ Real.exp (-(1/2)) := by linarith
+  rw [Real.exp_neg] at h_half
+  have h_exp_le : Real.exp (1/2) ≤ 2 := by
+    have := mul_le_mul_of_nonneg_right h_half (le_of_lt h_exp_pos)
+    rw [inv_mul_cancel₀ (ne_of_gt h_exp_pos)] at this
+    linarith
+  have h_13_2pi_ge : (2 : ℝ) ≤ 13 / (2 * Real.pi) := by
+    rw [le_div_iff₀ h_2pi_pos]; nlinarith
+  have h_T_ge_exp : Real.exp (1/2) ≤ 13 / (2 * Real.pi) :=
+    le_trans h_exp_le h_13_2pi_ge
+  have h := Real.log_le_log h_exp_pos h_T_ge_exp
+  rwa [Real.log_exp] at h
+
+/-- ⭐ **PROVED — `log(14/(2π)) ≥ 3/4`.**
+Cubing: `(exp 1)^3 < 2.7182818286^3 ≤ (17/8)^4` (norm_num).
+∴ `exp 3 ≤ (17/8)^4`. Hence `exp(3/4)^4 ≤ (17/8)^4`, so
+`exp(3/4) ≤ 17/8`. Finally `17/8 ≤ 14/(2π)` since `(17/8)·(2π) ≤ 14`
+via `π < 3.1416`. -/
+lemma log_14_div_2pi_ge_3_4 :
+    (3 / 4 : ℝ) ≤ Real.log (14 / (2 * Real.pi)) := by
+  have h_pi_pos : 0 < Real.pi := Real.pi_pos
+  have h_pi_lt : Real.pi < 3.1416 := Real.pi_lt_d4
+  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
+  have h_exp_1_lt : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
+  have h_exp_1_pos : 0 < Real.exp 1 := Real.exp_pos _
+  have h_2718_pos : (0 : ℝ) < 2.7182818286 := by norm_num
+  have h_exp_1_cubed_lt : (Real.exp 1)^3 < (2.7182818286 : ℝ)^3 := by
+    have := pow_lt_pow_left₀ h_exp_1_lt (le_of_lt h_exp_1_pos) (n := 3) (by norm_num)
+    exact this
+  have h_27_cube_le : (2.7182818286 : ℝ)^3 ≤ (17/8 : ℝ)^4 := by norm_num
+  have h_exp_1_cubed_le : (Real.exp 1)^3 ≤ (17/8 : ℝ)^4 := by linarith
+  have h_exp_3_eq : Real.exp 3 = (Real.exp 1)^3 := by
+    have := Real.exp_one_pow 3
+    have h_cast : ((3 : ℕ) : ℝ) = (3 : ℝ) := by norm_num
+    rw [← h_cast]
+    exact this.symm
+  have h_exp_3_4_pow : (Real.exp (3/4 : ℝ))^4 = Real.exp 3 := by
+    have := Real.exp_nat_mul (3/4 : ℝ) 4
+    have h_eq : ((4 : ℕ) : ℝ) * (3/4 : ℝ) = 3 := by norm_num
+    rw [h_eq] at this
+    exact this.symm
+  have h_exp_3_le : Real.exp 3 ≤ (17/8 : ℝ)^4 := h_exp_3_eq ▸ h_exp_1_cubed_le
+  have h_exp_3_4_le : Real.exp (3/4 : ℝ) ≤ 17/8 := by
+    have h_pow_4_le : (Real.exp (3/4 : ℝ))^4 ≤ (17/8 : ℝ)^4 := h_exp_3_4_pow ▸ h_exp_3_le
+    have h_exp_pos : 0 ≤ Real.exp (3/4 : ℝ) := le_of_lt (Real.exp_pos _)
+    have h_178_pos : (0 : ℝ) ≤ 17/8 := by norm_num
+    exact (pow_le_pow_iff_left₀ h_exp_pos h_178_pos (by norm_num : (4 : ℕ) ≠ 0)).mp h_pow_4_le
+  have h_178_le_142pi : (17/8 : ℝ) ≤ 14 / (2 * Real.pi) := by
+    rw [le_div_iff₀ h_2pi_pos]
+    nlinarith
+  have h_exp_le_ratio : Real.exp (3/4 : ℝ) ≤ 14 / (2 * Real.pi) :=
+    le_trans h_exp_3_4_le h_178_le_142pi
+  have h_exp_pos : 0 < Real.exp (3/4 : ℝ) := Real.exp_pos _
+  have h := Real.log_le_log h_exp_pos h_exp_le_ratio
+  rwa [Real.log_exp] at h
+
+/-- ⭐ **PROVED — Endpoint bound: `log(19/(2π)) ≥ 11/10`.**
+Chain: `exp 1 < 2.7182818286` → `(exp 1)^11 < 2.7182818286^11 ≤ (301/100)^10`
+→ `exp(11/10)^10 ≤ (301/100)^10` → `exp(11/10) ≤ 301/100`
+→ `301/100 ≤ 19/(2π)` via `π < 3.1416`. -/
+lemma log_19_div_2pi_ge_11_10 :
+    (11 / 10 : ℝ) ≤ Real.log (19 / (2 * Real.pi)) := by
+  have h_pi_pos : 0 < Real.pi := Real.pi_pos
+  have h_pi_lt : Real.pi < 3.1416 := Real.pi_lt_d4
+  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
+  have h_exp_1_lt : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
+  have h_exp_1_pos : 0 < Real.exp 1 := Real.exp_pos _
+  have h_exp_1_nn : 0 ≤ Real.exp 1 := le_of_lt h_exp_1_pos
+  have h_exp_1_11_lt : (Real.exp 1)^11 < (2.7182818286 : ℝ)^11 :=
+    pow_lt_pow_left₀ h_exp_1_lt h_exp_1_nn (by norm_num)
+  have h_27_le_301 : (2.7182818286 : ℝ)^11 ≤ (301/100 : ℝ)^10 := by norm_num
+  have h_exp_1_11_le : (Real.exp 1)^11 ≤ (301/100 : ℝ)^10 := by linarith
+  have h_exp_11_eq : Real.exp 11 = (Real.exp 1)^11 := by
+    have h := Real.exp_one_pow 11
+    have h_cast : ((11 : ℕ) : ℝ) = (11 : ℝ) := by norm_num
+    rw [← h_cast]; exact h.symm
+  have h_exp_11_10_pow : (Real.exp (11/10 : ℝ))^10 = Real.exp 11 := by
+    have h := Real.exp_nat_mul (11/10 : ℝ) 10
+    have h_eq : ((10 : ℕ) : ℝ) * (11/10 : ℝ) = 11 := by norm_num
+    rw [h_eq] at h
+    exact h.symm
+  have h_exp_11_le : Real.exp 11 ≤ (301/100 : ℝ)^10 := h_exp_11_eq ▸ h_exp_1_11_le
+  have h_exp_11_10_le : Real.exp (11/10 : ℝ) ≤ 301/100 := by
+    have h_pow_10_le : (Real.exp (11/10 : ℝ))^10 ≤ (301/100 : ℝ)^10 :=
+      h_exp_11_10_pow ▸ h_exp_11_le
+    have h_exp_pos : 0 ≤ Real.exp (11/10 : ℝ) := le_of_lt (Real.exp_pos _)
+    have h_301_pos : (0 : ℝ) ≤ 301/100 := by norm_num
+    exact (pow_le_pow_iff_left₀ h_exp_pos h_301_pos
+              (by norm_num : (10 : ℕ) ≠ 0)).mp h_pow_10_le
+  have h_301_le_192pi : (301/100 : ℝ) ≤ 19 / (2 * Real.pi) := by
+    rw [le_div_iff₀ h_2pi_pos]
+    nlinarith
+  have h_exp_11_10_le_192pi : Real.exp (11/10 : ℝ) ≤ 19 / (2 * Real.pi) :=
+    le_trans h_exp_11_10_le h_301_le_192pi
+  have h_exp_pos : 0 < Real.exp (11/10 : ℝ) := Real.exp_pos _
+  have h := Real.log_le_log h_exp_pos h_exp_11_10_le_192pi
+  rwa [Real.log_exp] at h
+
+/-- ⭐ **PROVED — Endpoint bound: `log(32/(2π)) ≥ 8/5`.**
+Chain: `(exp 1)^8 < 2.7182818286^8 ≤ 5^5` → `exp(8/5) ≤ 5`
+→ `5 ≤ 32/(2π)` via `π < 3.15`. -/
+lemma log_32_div_2pi_ge_8_5 :
+    (8 / 5 : ℝ) ≤ Real.log (32 / (2 * Real.pi)) := by
+  have h_pi_pos : 0 < Real.pi := Real.pi_pos
+  have h_pi_lt : Real.pi < 3.15 := Real.pi_lt_d2
+  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
+  have h_exp_1_lt : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
+  have h_exp_1_pos : 0 < Real.exp 1 := Real.exp_pos _
+  have h_exp_1_nn : 0 ≤ Real.exp 1 := le_of_lt h_exp_1_pos
+  have h_exp_1_8_lt : (Real.exp 1)^8 < (2.7182818286 : ℝ)^8 :=
+    pow_lt_pow_left₀ h_exp_1_lt h_exp_1_nn (by norm_num)
+  have h_27_le_5 : (2.7182818286 : ℝ)^8 ≤ (5 : ℝ)^5 := by norm_num
+  have h_exp_1_8_le : (Real.exp 1)^8 ≤ (5 : ℝ)^5 := by linarith
+  have h_exp_8_eq : Real.exp 8 = (Real.exp 1)^8 := by
+    have h := Real.exp_one_pow 8
+    have h_cast : ((8 : ℕ) : ℝ) = (8 : ℝ) := by norm_num
+    rw [← h_cast]; exact h.symm
+  have h_exp_8_5_pow : (Real.exp (8/5 : ℝ))^5 = Real.exp 8 := by
+    have h := Real.exp_nat_mul (8/5 : ℝ) 5
+    have h_eq : ((5 : ℕ) : ℝ) * (8/5 : ℝ) = 8 := by norm_num
+    rw [h_eq] at h
+    exact h.symm
+  have h_exp_8_le : Real.exp 8 ≤ (5 : ℝ)^5 := h_exp_8_eq ▸ h_exp_1_8_le
+  have h_exp_8_5_le : Real.exp (8/5 : ℝ) ≤ 5 := by
+    have h_pow_5_le : (Real.exp (8/5 : ℝ))^5 ≤ (5 : ℝ)^5 := h_exp_8_5_pow ▸ h_exp_8_le
+    have h_exp_pos : 0 ≤ Real.exp (8/5 : ℝ) := le_of_lt (Real.exp_pos _)
+    have h_5_pos : (0 : ℝ) ≤ 5 := by norm_num
+    exact (pow_le_pow_iff_left₀ h_exp_pos h_5_pos (by norm_num : (5 : ℕ) ≠ 0)).mp h_pow_5_le
+  have h_5_le_322pi : (5 : ℝ) ≤ 32 / (2 * Real.pi) := by
+    rw [le_div_iff₀ h_2pi_pos]
+    nlinarith
+  have h_exp_le_ratio : Real.exp (8/5 : ℝ) ≤ 32 / (2 * Real.pi) :=
+    le_trans h_exp_8_5_le h_5_le_322pi
+  have h_exp_pos : 0 < Real.exp (8/5 : ℝ) := Real.exp_pos _
+  have h := Real.log_le_log h_exp_pos h_exp_le_ratio
+  rwa [Real.log_exp] at h
+
+/-- `log(36/(2π)) ≥ 5/3`. Route: `exp(5/3)^3 = exp 5 = (exp 1)^5 ≤ (11/2)^3`. -/
+lemma log_36_div_2pi_ge_5_3 :
+    (5 / 3 : ℝ) ≤ Real.log (36 / (2 * Real.pi)) := by
+  have h_pi_pos : 0 < Real.pi := Real.pi_pos
+  have h_pi_lt : Real.pi < 3.1416 := Real.pi_lt_d4
+  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
+  have h_exp_1_lt : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
+  have h_exp_1_pos : 0 < Real.exp 1 := Real.exp_pos _
+  have h_exp_1_pow_lt :
+      (Real.exp 1)^5 < (2.7182818286 : ℝ)^5 :=
+    pow_lt_pow_left₀ h_exp_1_lt (le_of_lt h_exp_1_pos)
+      (n := 5) (by norm_num)
+  have h_num_pow_le : (2.7182818286 : ℝ)^5 ≤ (11 / 2 : ℝ)^3 := by norm_num
+  have h_exp_1_pow_le : (Real.exp 1)^5 ≤ (11 / 2 : ℝ)^3 := by linarith
+  have h_exp_5_eq : Real.exp 5 = (Real.exp 1)^5 := by
+    have h := Real.exp_one_pow 5
+    have h_cast : ((5 : ℕ) : ℝ) = (5 : ℝ) := by norm_num
+    rw [← h_cast]; exact h.symm
+  have h_exp_5_le : Real.exp 5 ≤ (11 / 2 : ℝ)^3 := by
+    rw [h_exp_5_eq]; exact h_exp_1_pow_le
+  have h_exp_5_3_pow : (Real.exp (5 / 3 : ℝ))^3 = Real.exp 5 := by
+    have h := Real.exp_nat_mul (5 / 3 : ℝ) 3
+    have h_eq : ((3 : ℕ) : ℝ) * (5 / 3 : ℝ) = 5 := by norm_num
+    rw [h_eq] at h; exact h.symm
+  have h_exp_5_3_le : Real.exp (5 / 3 : ℝ) ≤ 11 / 2 := by
+    have h_pow : (Real.exp (5 / 3 : ℝ))^3 ≤ (11 / 2 : ℝ)^3 := by
+      rw [h_exp_5_3_pow]; exact h_exp_5_le
+    have h_exp_nn : 0 ≤ Real.exp (5 / 3 : ℝ) := le_of_lt (Real.exp_pos _)
+    have h_112_nn : 0 ≤ (11 / 2 : ℝ) := by norm_num
+    exact (pow_le_pow_iff_left₀ h_exp_nn h_112_nn
+      (by norm_num : (3 : ℕ) ≠ 0)).mp h_pow
+  have h_112_le_36_2pi : (11 / 2 : ℝ) ≤ 36 / (2 * Real.pi) := by
+    rw [le_div_iff₀ h_2pi_pos]; nlinarith
+  have h_exp_le_ratio :
+      Real.exp (5 / 3 : ℝ) ≤ 36 / (2 * Real.pi) :=
+    le_trans h_exp_5_3_le h_112_le_36_2pi
+  have h_exp_pos : 0 < Real.exp (5 / 3 : ℝ) := Real.exp_pos _
+  have h := Real.log_le_log h_exp_pos h_exp_le_ratio
+  rwa [Real.log_exp] at h
+
+/-- ⭐ **PROVED — Endpoint bound: `log(48/(2π)) ≥ 2`.**
+Chain: `(exp 1)² ≤ 7.4` (from `exp_one_lt_d9`) and `7.4·(2π) ≤ 48` via
+`π < 3.1416`. Tighter than the [80,140] chain because `8·(2π) > 48`. -/
+lemma log_48_div_2pi_ge_2 :
+    (2 : ℝ) ≤ Real.log (48 / (2 * Real.pi)) := by
+  have h_pi_lt : Real.pi < 3.1416 := Real.pi_lt_d4
+  have h_pi_pos : 0 < Real.pi := Real.pi_pos
+  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
+  have h_exp_1_lt : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
+  have h_exp_1_pos : 0 < Real.exp 1 := Real.exp_pos _
+  have h_exp_1_sq_lt : (Real.exp 1)^2 < (2.7182818286 : ℝ)^2 :=
+    pow_lt_pow_left₀ h_exp_1_lt (le_of_lt h_exp_1_pos) (n := 2) (by norm_num)
+  have h_27_sq_le : (2.7182818286 : ℝ)^2 ≤ 7.4 := by norm_num
+  have h_exp_1_sq_le : (Real.exp 1)^2 ≤ 7.4 := by linarith
+  have h_exp_2_eq : Real.exp 2 = (Real.exp 1)^2 := by
+    have := Real.exp_one_pow 2
+    have h_cast : ((2 : ℕ) : ℝ) = (2 : ℝ) := by norm_num
+    rw [← h_cast]; exact this.symm
+  have h_exp_2_le : Real.exp 2 ≤ 7.4 := h_exp_2_eq ▸ h_exp_1_sq_le
+  have h_74_le : (7.4 : ℝ) ≤ 48 / (2 * Real.pi) := by
+    rw [le_div_iff₀ h_2pi_pos]
+    nlinarith
+  have h_exp_2_le_ratio : Real.exp 2 ≤ 48 / (2 * Real.pi) :=
+    le_trans h_exp_2_le h_74_le
+  have h_exp_pos : 0 < Real.exp 2 := Real.exp_pos _
+  have h := Real.log_le_log h_exp_pos h_exp_2_le_ratio
+  rwa [Real.log_exp] at h
+
+/-- ⭐ **PROVED — `log(80/(2π)) ≥ 2`.**
+Squaring: `(exp 1)² < 2.7182818286² ≤ 8` (norm_num).
+∴ `exp 2 ≤ 8`. Finally `8 ≤ 80/(2π)` since `8·(2π) ≤ 80`
+via `π < 4`. -/
+lemma log_80_div_2pi_ge_2 :
+    (2 : ℝ) ≤ Real.log (80 / (2 * Real.pi)) := by
+  have h_pi_pos : 0 < Real.pi := Real.pi_pos
+  have h_pi_lt_4 : Real.pi < 4 := Real.pi_lt_four
+  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
+  have h_exp_1_lt : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
+  have h_exp_1_pos : 0 < Real.exp 1 := Real.exp_pos _
+  have h_exp_1_sq_lt : (Real.exp 1)^2 < (2.7182818286 : ℝ)^2 :=
+    pow_lt_pow_left₀ h_exp_1_lt (le_of_lt h_exp_1_pos) (n := 2) (by norm_num)
+  have h_27_sq_le : (2.7182818286 : ℝ)^2 ≤ 8 := by norm_num
+  have h_exp_1_sq_le : (Real.exp 1)^2 ≤ 8 := by linarith
+  have h_exp_2_eq : Real.exp 2 = (Real.exp 1)^2 := by
+    have := Real.exp_one_pow 2
+    have h_cast : ((2 : ℕ) : ℝ) = (2 : ℝ) := by norm_num
+    rw [← h_cast]; exact this.symm
+  have h_exp_2_le : Real.exp 2 ≤ 8 := h_exp_2_eq ▸ h_exp_1_sq_le
+  have h_8_le : (8 : ℝ) ≤ 80 / (2 * Real.pi) := by
+    rw [le_div_iff₀ h_2pi_pos]
+    nlinarith
+  have h_exp_2_le_ratio : Real.exp 2 ≤ 80 / (2 * Real.pi) :=
+    le_trans h_exp_2_le h_8_le
+  have h_exp_pos : 0 < Real.exp 2 := Real.exp_pos _
+  have h := Real.log_le_log h_exp_pos h_exp_2_le_ratio
+  rwa [Real.log_exp] at h
+
+/-- ⭐ **PROVED — Sharper π reciprocal: `1/(2π) ≥ 7/44`.**
+Via `Real.pi_lt_d4 : π < 3.1416`, hence `2π < 6.2832 < 44/7`,
+hence `(7/44)·(2π) ≤ 1`. -/
+lemma one_div_two_pi_ge_seven_fortyfour :
+    (7 / 44 : ℝ) ≤ 1 / (2 * Real.pi) := by
+  have hpi : Real.pi < 3.1416 := Real.pi_lt_d4
+  have hpi_pos : 0 < Real.pi := Real.pi_pos
+  have h2pi_pos : 0 < 2 * Real.pi := by linarith
+  rw [le_div_iff₀ h2pi_pos]
+  nlinarith
+
+/-- ⭐ **PROVED — `1/(2π) ≥ 3/19`.**
+Since `2π ≤ 6.3 ≤ 19/3`. -/
+lemma one_div_two_pi_ge_three_nineteenths :
+    (3 / 19 : ℝ) ≤ 1 / (2 * Real.pi) := by
+  have h_pi_lt : Real.pi < 3.15 := Real.pi_lt_d2
+  have h_pi_pos : 0 < Real.pi := Real.pi_pos
+  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
+  rw [le_div_iff₀ h_2pi_pos]
+  nlinarith
+
+/-- ⭐ **PROVED — Padé bound** `2(5−π)/(5+π) ≤ log(5/π)`. -/
+lemma pade_log_5_div_pi :
+    2 * (5 - Real.pi) / (5 + Real.pi) ≤ Real.log (5 / Real.pi) := by
+  have h_pi_pos : 0 < Real.pi := Real.pi_pos
+  have h_pi_lt : Real.pi < 3.15 := Real.pi_lt_d2
+  have h_5_lt_pi : Real.pi < 5 := by linarith
+  have hπ_ne : Real.pi ≠ 0 := ne_of_gt h_pi_pos
+  have h_5_plus_pi_pos : (0 : ℝ) < 5 + Real.pi := by linarith
+  have h_x_nn : (0 : ℝ) ≤ (5 - Real.pi) / Real.pi := by
+    apply div_nonneg
+    · linarith
+    · exact le_of_lt h_pi_pos
+  have h_one_add : 1 + (5 - Real.pi) / Real.pi = 5 / Real.pi := by
+    field_simp
+    ring
+  have h_pade := Real.le_log_one_add_of_nonneg h_x_nn
+  rw [h_one_add] at h_pade
+  have h_inner_pos : (0 : ℝ) < (5 - Real.pi) / Real.pi + 2 := by positivity
+  have h_inner_ne : ((5 - Real.pi) / Real.pi + 2) ≠ 0 := ne_of_gt h_inner_pos
+  have h_step1 :
+      2 * ((5 - Real.pi) / Real.pi)
+        ≤ ((5 - Real.pi) / Real.pi + 2) * Real.log (5 / Real.pi) := by
+    have h := mul_le_mul_of_nonneg_right h_pade (le_of_lt h_inner_pos)
+    rw [div_mul_cancel₀ _ h_inner_ne] at h
+    linarith
+  have h_step2 :
+      2 * (5 - Real.pi) ≤ (5 + Real.pi) * Real.log (5 / Real.pi) := by
+    have h := mul_le_mul_of_nonneg_left h_step1 (le_of_lt h_pi_pos)
+    have hl : Real.pi * (2 * ((5 - Real.pi) / Real.pi)) = 2 * (5 - Real.pi) := by
+      field_simp
+    have h_factor :
+        Real.pi * ((5 - Real.pi) / Real.pi + 2) = 5 + Real.pi := by
+      field_simp; ring
+    have hr :
+        Real.pi * (((5 - Real.pi) / Real.pi + 2) * Real.log (5 / Real.pi))
+          = (5 + Real.pi) * Real.log (5 / Real.pi) := by
+      rw [show Real.pi *
+            (((5 - Real.pi) / Real.pi + 2) * Real.log (5 / Real.pi))
+            = (Real.pi * ((5 - Real.pi) / Real.pi + 2))
+                * Real.log (5 / Real.pi) from by ring,
+          h_factor]
+    linarith [h, hl.le, hl.symm.le, hr.le, hr.symm.le]
+  have h5pπ_ne : (5 + Real.pi : ℝ) ≠ 0 := ne_of_gt h_5_plus_pi_pos
+  rw [div_le_iff₀ h_5_plus_pi_pos]
+  linarith [h_step2]
+
+/-- ⭐ **PROVED — rational `74/163 ≤ 2(5−π)/(5+π)`** from `π ≤ 3.15`. -/
+lemma pade_rational_lb_at_5_div_pi :
+    (74 / 163 : ℝ) ≤ 2 * (5 - Real.pi) / (5 + Real.pi) := by
+  have h_pi_lt : Real.pi < 3.15 := Real.pi_lt_d2
+  have h_pi_pos : 0 < Real.pi := Real.pi_pos
+  have h_5_plus_pi_pos : (0 : ℝ) < 5 + Real.pi := by linarith
+  rw [le_div_iff₀ h_5_plus_pi_pos]
+  linarith
 
 end OverflowResidueRH
