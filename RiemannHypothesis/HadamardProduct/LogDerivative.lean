@@ -876,7 +876,7 @@ theorem HadamardZeroInvSqSummability.eventually_uniform_factor_sub_one_bound
 
 /-- 🌟🌟🌟🌟 **PROVED — locally uniform Hadamard product convergence on
 bounded open regions from inverse-square zero distribution.** -/
-theorem HadamardZeroInvSqSummability.tendstoLocallyUniformlyOn_indexedFiniteHadamardProduct_of_norm_bounded_open
+theorem tendstoLocallyUniformlyOn_indexedFiniteHadamardProduct_of_norm_bounded_open
     {ι : Type*} {zeroLoc : ι → ℂ}
     (H : HadamardZeroInvSqSummability zeroLoc)
     {U : Set ℂ} {R : ℝ}
@@ -982,8 +982,8 @@ theorem HadamardZeroInvSqSummability.tendstoLocallyUniformlyOn_indexedFiniteHada
       rw [Metric.mem_ball] at hs
       simpa [dist_eq_norm] using hs)
   have hball :=
-    H.tendstoLocallyUniformlyOn_indexedFiniteHadamardProduct_of_norm_bounded_open
-      Metric.isOpen_ball hR hUbound
+    tendstoLocallyUniformlyOn_indexedFiniteHadamardProduct_of_norm_bounded_open
+      H Metric.isOpen_ball hR hUbound
   rcases hball V hV x hxball with ⟨t, ht, htail⟩
   refine ⟨t, ?_, htail⟩
   have ht_nhds : t ∈ 𝓝 x := by

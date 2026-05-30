@@ -8,6 +8,7 @@ import RiemannHypothesis.ComplexAnalysis.PoleProbe
 import RiemannHypothesis.RealZeros.Engine
 import RiemannHypothesis.Xi.SignTargets
 import RiemannHypothesis.XiDecomposition.Model
+import RiemannHypothesis.HadamardProduct.CompletedXi
 
 /-!
 # Legacy name compatibility aliases
@@ -117,5 +118,32 @@ alias XiCloudDensityCoveringFamily.implies_XiPullbackAntiHerglotzTarget :=
 /-- DEPRECATED: use `XiAdaptiveErrorMarginHypothesis.implies_xiAntiHerglotzSign`. -/
 alias XiAdaptiveErrorMarginHypothesis.implies_XiPullbackAntiHerglotzTarget :=
   XiAdaptiveErrorMarginHypothesis.implies_xiAntiHerglotzSign
+
+-- HadamardProduct.CompletedXi (Xi-Hadamard log-deriv sources): the exploratory `…AFZ`
+-- jargon expanded to clean namespaced `…AwayFromZeros` names.
+
+/-- DEPRECATED: use `XiPullback.HadamardLogDerivSource`. -/
+abbrev XiHadamardLogDerivativeSource := XiPullback.HadamardLogDerivSource
+
+/-- DEPRECATED: use `XiPullback.HadamardLogDerivSourceAwayFromZeros`. -/
+abbrev XiHadamardLogDerivativeSourceAFZ := XiPullback.HadamardLogDerivSourceAwayFromZeros
+
+/-- DEPRECATED: use `XiPullback.HadamardLogDerivSourceAwayFromZeros.of_unguarded`. -/
+alias XiHadamardLogDerivativeSourceAFZ_of_unguarded :=
+  XiPullback.HadamardLogDerivSourceAwayFromZeros.of_unguarded
+
+/-- DEPRECATED: use `CompletedXi.LogDerivSourceAwayFromZeros`. -/
+abbrev CompletedXiLogDerivativeSourceAFZ := CompletedXi.LogDerivSourceAwayFromZeros
+
+/-- DEPRECATED: use `XiPullback.HadamardLogDerivSourceAwayFromZeros.of_completedXi`. -/
+noncomputable alias XiHadamardLogDerivativeSourceAFZ_of_completedXi :=
+  XiPullback.HadamardLogDerivSourceAwayFromZeros.of_completedXi
+
+/-- DEPRECATED: use `CompletedXi.HadamardProductData`. -/
+abbrev CompletedXiHadamardProductData := CompletedXi.HadamardProductData
+
+/-- DEPRECATED: use `CompletedXi.LogDerivSourceAwayFromZeros.of_hadamardProductData`. -/
+alias CompletedXiLogDerivativeSourceAFZ_of_hadamardProductData :=
+  CompletedXi.LogDerivSourceAwayFromZeros.of_hadamardProductData
 
 end OverflowResidueRH
