@@ -137,4 +137,65 @@ ordinates `Z` are monotone. -/
 structure OrderedFluctuationMeasureData extends FluctuationMeasureData where
   mono_Z : Monotone Z
 
+/-- **Discrete counting primitive** for the zero list, clipped to `[T, X]`:
+  `N_{T,X}(D) = Σ_{j < n : T ≤ Z_j ≤ X} mult_j`. -/
+noncomputable def discreteCountingPrimitive
+    (D : FluctuationMeasureData) (T X : ℝ) : ℝ :=
+  ∑ j ∈ Finset.range D.n,
+    if T ≤ D.Z j ∧ D.Z j ≤ X then (D.mult j : ℝ) else 0
+
+/-- **PROVED — concrete xi-facing `FluctuationMeasureData`** from a zero list,
+multiplicity, and count against the smooth model `smoothZeroCountingN0`. -/
+noncomputable def FluctuationMeasureData.ofXiSmooth
+    (Z : ℕ → ℝ) (mult : ℕ → ℕ) (n : ℕ) :
+    FluctuationMeasureData where
+  Z := Z
+  mult := mult
+  n := n
+  N₀ := smoothZeroCountingN0
+  S := fun u => concreteFluctuation Z mult n smoothZeroCountingN0 u
+  S_eq := fun _ => rfl
+
+/-- Extension to `ℕ → ℝ` (zero for index ≥ 10), as expected by
+`FluctuationMeasureData.Z`. -/
+noncomputable def riemannZeroOrdinatesExt : ℕ → ℝ :=
+  fun n => if h : n < 10 then firstTenRiemannZeroOrdinates ⟨n, h⟩ else 0
+
+/-- 📦 **`DzeroStartsAfter`** — every zero ordinate of `Dzero` lies strictly above `γ`. -/
+structure DzeroStartsAfter
+    (Dzero : OrderedFluctuationMeasureData) (γ : ℝ) : Prop where
+  z_gt_gamma : ∀ i : ℕ, γ < Dzero.toFluctuationMeasureData.Z i
+
+/-- 📦 **`LowFirstZeroGapNoAtoms`** — no zero ordinate of `Dzero` lies in `[11, 14]`. -/
+structure LowFirstZeroGapNoAtoms
+    (Dzero : OrderedFluctuationMeasureData) : Prop where
+  no_atoms :
+    ∀ i, Dzero.toFluctuationMeasureData.Z i ∉ Set.Icc (11 : ℝ) 14
+
+/-- ⭐ **PROVED — xi zero-counting fluctuation family ⟹ adaptive error-margin
+hypothesis.** -/
+def XiZeroCountingFluctuationFamily.toXiAdaptiveErrorMarginHypothesis
+    (F : XiZeroCountingFluctuationFamily) :
+    XiAdaptiveErrorMarginHypothesis where
+  gamma := F.gamma
+  N := F.N
+  M := F.M
+  model := fun n => (F.bound n).model
+  error := fun n => (F.bound n).error
+  gamma_tendsto := F.gamma_tendsto
+  decomp := F.bound_decomp
+  modelAnti := fun n => (F.bound n).modelAnti
+  errorMargin := fun n z hreg hz =>
+    (F.bound n).margin z (by rw [F.bound_region n]; exact hreg) hz
+
+/-- **Turing-style `S`-bound.** The realistic external analytic
+hypothesis on the zero-counting fluctuation:
+  `|S(u)| ≤ C·log u + D`  for `u ≥ lower`. -/
+structure TuringStyleSBound where
+  S : ℝ → ℝ
+  C : ℝ
+  D : ℝ
+  lower : ℝ
+  bound : ∀ u : ℝ, lower ≤ u → |S u| ≤ C * Real.log u + D
+
 end OverflowResidueRH

@@ -52,6 +52,7 @@ import RiemannHypothesis.HadamardProduct.GenusOne
 import RiemannHypothesis.HadamardProduct.InfiniteProducts
 import RiemannHypothesis.HadamardProduct.CompletedXi
 import RiemannHypothesis.HadamardProduct.LogDerivative
+import RiemannHypothesis.HadamardProduct.CompletedXi
 import RiemannHypothesis.HadamardProduct.EntireXi
 import RiemannHypothesis.XiDecomposition.Residual
 import RiemannHypothesis.ExplicitFormula.Stieltjes
@@ -367,24 +368,7 @@ def ZeroCountingFluctuationBound.toLocalPackage
   decomp := decomp
   modelAnti := B.modelAnti
   errorMargin := B.margin
--- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
-
-/-- Project a `XiZeroCountingFluctuationFamily` to the canonical
-`XiAdaptiveErrorMarginHypothesis` (CXLII). The `margin` field is
-transported through `bound_region` rewriting. -/
-def XiZeroCountingFluctuationFamily.toXiAdaptiveErrorMarginHypothesis
-    (F : XiZeroCountingFluctuationFamily) :
-    XiAdaptiveErrorMarginHypothesis where
-  gamma := F.gamma
-  N := F.N
-  M := F.M
-  model := fun n => (F.bound n).model
-  error := fun n => (F.bound n).error
-  gamma_tendsto := F.gamma_tendsto
-  decomp := F.bound_decomp
-  modelAnti := fun n => (F.bound n).modelAnti
-  errorMargin := fun n z hreg hz =>
-    (F.bound n).margin z (by rw [F.bound_region n]; exact hreg) hz
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 /-- ⭐ **PROVED — xi zero-counting fluctuation family ⟹ xi
 anti-Herglotz target.** Compose the CXLIII projection with CXLII's
@@ -579,23 +563,7 @@ theorem closedFormSErrorBoundCD_half_half_eq
   have hT2 : T^2 ≠ 0 := pow_ne_zero 2 hT
   field_simp
   ring
-
--- ---------------------------------------------------------------------
--- CXLIX-D: Turing-style fluctuation hypothesis
--- ---------------------------------------------------------------------
-
-/-- **Turing-style `S`-bound.** The realistic external analytic
-hypothesis on the zero-counting fluctuation:
-  `|S(u)| ≤ C·log u + D`  for `u ≥ lower`.
-
-The Python data supports this with `(C, D) ∈ {(1/2, 0), (1/2, 1/2)}` on
-the relevant region. -/
-structure TuringStyleSBound where
-  S : ℝ → ℝ
-  C : ℝ
-  D : ℝ
-  lower : ℝ
-  bound : ∀ u : ℝ, lower ≤ u → |S u| ≤ C * Real.log u + D
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 /-- **Half-log-plus-half S-bound.** The realistic `(C = 1/2, D = 1/2)`
 specialization. -/
@@ -41026,26 +40994,7 @@ noncomputable def AsymptoticSmoothDensityTailLowerBound.atProbe
   T := T
   lowerBound := A.bound x y T
   tailMargin := A.hbound x y T hT0 hy hreg
-
--- ---------------------------------------------------------------------
--- CLII-D: Rational analytic lower bound for the smooth density tail
--- ---------------------------------------------------------------------
--- The Python tests identify the rational lower bound (from
--- `∫_T^∞ y/((u−x)²+y²) du = arctan(y/(T−x))` and `arctan s ≥ s/(1+s²)`):
---   −Im D_T(z)
---     ≥ ρ(T) · ( y(T−|x|)/((T−|x|)²+y²)  +  y(T+|x|)/((T+|x|)²+y²) ).
--- This stays log-free inside the integral and is Lean-friendly.
-
-/-- **Rational analytic lower bound** for `−Im(smooth density tail)`
-at probe `(x, y)` with cutoff `T`:
-  `ρ(T) · ( y(T − |x|)/((T − |x|)² + y²) + y(T + |x|)/((T + |x|)² + y²) )`
-where `ρ(T) = (1/(2π))·log(T/(2π))`. Pulled from
-`arctan s ≥ s/(1 + s²)` applied to the elementary
-`∫ y/((u ± x)² + y²) du = arctan(y/(T ∓ x))`. -/
-noncomputable def smoothTailRationalLowerBoundAbs (x y T : ℝ) : ℝ :=
-  zeroDensityRho T *
-    (y * (T - |x|) / ((T - |x|)^2 + y^2)
-      + y * (T + |x|) / ((T + |x|)^2 + y^2))
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 -- ---------------------------------------------------------------------
 -- CLII-E: Smooth-tail rational margin bound package
@@ -44863,20 +44812,7 @@ theorem FluctuationMeasureData.S_def
         (fun j => if D.Z j ≤ u then (D.mult j : ℝ) else 0)
       - D.N₀ u := by
   rw [D.S_eq u]; rfl
-
-/-- ⭐ **PROVED — canonical xi-facing instance.** Given any zero list
-`Z` with multiplicities `mult`, truncated to `n` entries, the
-fluctuation `S = N − smoothZeroCountingN0` (the §13 smooth model) is
-a `FluctuationMeasureData`. -/
-noncomputable def FluctuationMeasureData.ofXiSmooth
-    (Z : ℕ → ℝ) (mult : ℕ → ℕ) (n : ℕ) :
-    FluctuationMeasureData where
-  Z := Z
-  mult := mult
-  n := n
-  N₀ := smoothZeroCountingN0
-  S := fun u => concreteFluctuation Z mult n smoothZeroCountingN0 u
-  S_eq := fun _ => rfl
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 -- ---------------------------------------------------------------------
 -- §16.2. Improper Stieltjes integral wrapper (Phase 1.2)
@@ -45194,12 +45130,7 @@ theorem XiPullback_zeros_real_of_regularity_and_energyMonotone'
     ∀ ρ : ℂ, XiPullback ρ = 0 → ρ.im = 0 :=
   XiPullback_zeros_real_of_regularity_factorization_and_energyMonotone
     H (EntireZeroFactorizationHypothesis_XiPullback H h_nontrivial) Hmono
--- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
-
-/-- Extension to `ℕ → ℝ` (zero for index ≥ 10), as expected by
-`FluctuationMeasureData.Z`. -/
-noncomputable def riemannZeroOrdinatesExt : ℕ → ℝ :=
-  fun n => if h : n < 10 then firstTenRiemannZeroOrdinates ⟨n, h⟩ else 0
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 -- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- ⭐ **PROVED — concrete xi-facing `FluctuationMeasureData`** for the
@@ -50654,13 +50585,7 @@ lemma fin_sum_mul_eq_boundary_sub_sum_succ
         Finset.sum_range_succ
           (fun j => (∑ i ∈ Finset.range (j + 1), a i) * (b (j + 1) - b j)) n]
     ring
-
-/-- **Discrete counting primitive** for the zero list, clipped to `[T, X]`:
-  `N_{T,X}(D) = Σ_{j < n : T ≤ Z_j ≤ X} mult_j`. -/
-noncomputable def discreteCountingPrimitive
-    (D : FluctuationMeasureData) (T X : ℝ) : ℝ :=
-  ∑ j ∈ Finset.range D.n,
-    if T ≤ D.Z j ∧ D.Z j ≤ X then (D.mult j : ℝ) else 0
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 /-- **Discrete kernel partial** for an arbitrary integrand `f`:
   `Σ_{j < n : T ≤ Z_j ≤ X} mult_j · f(Z_j)`. -/
@@ -55692,7 +55617,7 @@ lemma discreteCountingPrimitive_trueKernel_intervalIntegrable
   simp only [Finset.sum_apply, discreteCountingTrueKernelTerm]
   rw [← Finset.mul_sum]
   congr 1
-  unfold Phase1IBP.discreteCountingPrimitive
+  unfold discreteCountingPrimitive
   push_cast
   refine Finset.sum_congr rfl (fun i _ => ?_)
   by_cases hc : T0 ≤ D.Z i ∧ D.Z i ≤ u
@@ -56765,14 +56690,7 @@ noncomputable def actualCloudDensityModelData_of_cloudTailDecomposition
   M           := M
   hM_zeros    := hzeros
   hmodelAnti  := D.antiHerglotz
-
-/-- **Paired finite cloud from a real-zero list.** Same shape as the
-sum proved anti-Herglotz by `positive_paired_cloud_antiHerglotz`. -/
-noncomputable def pairedFiniteCloudFromZeros
-    (us : List ℝ) : ℂ → ℂ :=
-  fun z : ℂ =>
-    (us.map (fun u : ℝ =>
-      (1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ)))).sum
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 /-- ⭐ **PROVED — finite cloud anti-Herglotz.** Direct wrapper around
 `positive_paired_cloud_antiHerglotz`. -/
@@ -64950,63 +64868,7 @@ theorem lowResidualMargin_zero_branch_guard_test
     |(xiResidualError M z).im| ≤ -(M.model z).im :=
   errorMargin_at_XiPullback_zero_of_decomp
     hmodelAnti hdecomp hz hzero
-
-/-! ### Taint convention
-
-`logDerivativeResponse XiPullback z` is the `a / 0 = 0` totalization of
-`deriv (XiPullback) z / XiPullback z`. At any `z` with
-`XiPullback z = 0`, the value collapses to `0` — *not* the analytic
-limit. `xiResidualError M z := logDerivativeResponse XiPullback z −
-M.model z` inherits this taint: at a zero, the residual is
-*definitionally* `−M.model z`, regardless of any analytic interpretation.
-
-Rule of thumb. Any public analytic input that mentions either
-`logDerivativeResponse XiPullback z` or `xiResidualError M z` for `z`
-ranging over a region of UHP must carry an explicit
-`XiPullback z ≠ 0 →` guard. The only places allowed to drop the guard
-are trusted wrapper constructors that internally do
-```
-by_cases hzero : XiPullback z = 0
-· exact errorMargin_at_XiPullback_zero_of_decomp ...
-· exact analytic_input ... hzero
-```
-The §CCL-bis / §CCLXXXII / §CCLXXXVII chain implements this convention.
-Discharge of an unguarded analytic input cannot proceed at a zero
-without circularity. -/
-
--- =====================================================================
--- §CCLXXXVII. Discharge `Hgap` via structural `DzeroStartsAfter` + N₀-root
--- =====================================================================
--- The §CCLXXXV `FirstZeroGapForDzero` Prop says
--- `finiteFluctuationPrimitive Dzero T0 u = -smoothZeroCountingN0 u`
--- on `[2π, γ]`. Under `DzeroStartsAfter γ` (no fluctuation atoms in
--- `[T0, γ]`) the discrete part vanishes and the structural identity
--- reduces to
---   `finiteFluctuationPrimitive Dzero T0 u
---      = smoothZeroCountingN0 T0 − smoothZeroCountingN0 u`.
--- So the §CCLXXXV shape `= -N₀(u)` holds **iff** `smoothZeroCountingN0 T0 = 0`,
--- i.e., iff `T0` is the unique root `u₀ ≈ 9.74` of `N₀` in `(2π, ∞)`.
--- This section honestly carries that constraint as the `hN0_T0`
--- hypothesis. A future refactor could replace `FirstZeroGapForDzero`
--- with a basepoint-adjusted shape `S(T0, u) = N₀(T0) − N₀(u)` that
--- accepts arbitrary `T0 ≤ 2π`.
---
--- Adds:
---   DzeroStartsAfter                                      — no atoms below γ
---   discreteCountingPrimitive_eq_zero_of_startsAfter      — discrete vanishes
---   smoothCountingPrimitive_eq_N0_diff                    — FTC bridge
---   finiteFluctuationPrimitive_eq_N0_diff_of_startsAfter  — structural identity
---   FirstZeroGapForDzero_of_startsAfter_at_root           — inhabit Hgap
---   XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_startsAfter
---                                                          — Hgap-free front door
-
-/-- 📦 **`DzeroStartsAfter Dzero γ`** — strict structural condition:
-every zero ordinate in `Dzero.Z` is strictly greater than `γ`. For
-`zeros100ceil` with first entry `15`, `DzeroStartsAfter Dzero 14`
-holds (`14 < 15`). The strict inequality avoids edge cases at `u = γ`. -/
-structure DzeroStartsAfter
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (γ : ℝ) : Prop where
-  z_gt_gamma : ∀ i : ℕ, γ < Dzero.toFluctuationMeasureData.Z i
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 /-- ⭐ **PROVED — discrete counting primitive vanishes on `[T0, u]`** when
 all atoms lie strictly above `γ ≥ u`. Each `if T0 ≤ Z_j ∧ Z_j ≤ u`
@@ -65017,7 +64879,7 @@ lemma discreteCountingPrimitive_eq_zero_of_startsAfter
     Phase1IBP.discreteCountingPrimitive
         Dzero.toFluctuationMeasureData T0 u = 0 := by
   classical
-  unfold Phase1IBP.discreteCountingPrimitive
+  unfold discreteCountingPrimitive
   apply Finset.sum_eq_zero
   intro j _
   have hZj : γ < Dzero.toFluctuationMeasureData.Z j := H.z_gt_gamma j
@@ -65036,7 +64898,7 @@ lemma smoothCountingPrimitive_eq_N0_diff
     {T0 u : ℝ} (hT0 : 0 < T0) (hT0u : T0 ≤ u) :
     Phase1IBP.smoothCountingPrimitive T0 u
       = smoothZeroCountingN0 u - smoothZeroCountingN0 T0 := by
-  unfold Phase1IBP.smoothCountingPrimitive
+  unfold smoothCountingPrimitive
   have h_deriv : ∀ v ∈ Set.uIcc T0 u,
       HasDerivAt smoothZeroCountingN0 (zeroDensityRho v) v := by
     intro v hv
@@ -68939,56 +68801,7 @@ noncomputable def CompletedXiLogDerivativeSourceAFZ_of_hadamardProductFormula
     unfold logDerivativeResponse at h ⊢
     rw [hfun_eq]
     exact h
-
--- =====================================================================
--- §CCCXXI. Finite canonical Hadamard product scaffolds
--- =====================================================================
--- Genus-1 Weierstrass factor `E₁(s/ρ) = (1 - s/ρ) · exp(s/ρ)` and
--- the finite Hadamard product. Uses Mathlib's `logDeriv_prod` for the
--- structural log-derivative-of-product identity. The per-factor
--- log-derivative computation `logDeriv (E₁(·/ρ)) s = 1/(s-ρ) + 1/ρ`
--- is deferred to a future stride.
-
--- MIGRATED → RiemannHypothesis/HadamardProduct/{GenusOne,InfiniteProducts}.lean  (genus-1 factor + products)
-
--- =====================================================================
--- §CCCXXV. Locally-uniform Hadamard product analytic data
--- =====================================================================
--- The data structure that says: "this genus-1 infinite product is
--- analytically legitimate on the points where ξ is non-zero, and its
--- log-derivative equals the regularized zero-sum series."
---
--- The Mathlib `MultipliableLocallyUniformlyOn` Prop is the natural
--- analytic-agent target for inhabiting `product_differentiable_at_xi_nonzero`
--- and `logDeriv_eq_tsum_at_xi_nonzero`; we expose those AFZ-projected
--- consequences directly rather than threading the universe-quantified
--- LUC predicate through the bundle.
-
--- MIGRATED → RiemannHypothesis/HadamardProduct/LogDerivative.lean  (LUC product + log-deriv limit)
-
--- =====================================================================
--- §CCCXXVI. Hadamard product with zeros + bridge to ξ-side AFZ source
--- =====================================================================
-
-/-- 📦 **`CompletedXiHadamardProductWithZeros`** — the classical
-Hadamard product representation of `completedXiFunction` with a
-possible analytic prefactor. Parameterized by the zero index type `ι`. -/
-structure CompletedXiHadamardProductWithZeros (ι : Type) : Type where
-  zeroLoc : ι → ℂ
-  prefactor : ℂ → ℂ
-  prefactor_differentiable_at :
-    ∀ s : ℂ,
-      completedXiFunction s ≠ 0 →
-      DifferentiableAt ℂ prefactor s
-  prefactor_ne_zero :
-    ∀ s : ℂ,
-      completedXiFunction s ≠ 0 →
-      prefactor s ≠ 0
-  xi_eq_product :
-    ∀ s : ℂ,
-      completedXiFunction s
-        = prefactor s * infiniteHadamardProduct zeroLoc s
-  product_data : HadamardLocallyUniformProductData zeroLoc
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 /-- **Zero contribution from a Hadamard-with-zeros bundle**:
 `logDeriv prefactor + tsum regularized`. -/
@@ -69099,36 +68912,7 @@ noncomputable def CompletedXiHadamardProductWithZeros.of_factorization_luc_invSq
       (HadamardLogDerivLimitData.of_productLUC_and_invSq
         Hluc Hinv HnonzeroRegion)
       Hregion
-
--- =====================================================================
--- §CCCXXXIX. ClassicalPathBAnalyticInputs bundle
--- =====================================================================
--- Bundles the five remaining classical analytic inputs for the
--- Hadamard side of Path B into a single Type. The Hadamard agent
--- supplies one inhabitant of this bundle; everything else is closed.
-
-/-- 📦 **`ClassicalPathBAnalyticInputs`** — the Hadamard-side
-classical-input bundle. The remaining xi-side analytic inputs for
-Path B (aside from the Stieltjes equality) live in this single
-object. -/
-structure ClassicalPathBAnalyticInputs (ι : Type) where
-  zeroLoc : ι → ℂ
-  prefactor : ℂ → ℂ
-  Hinv : HadamardZeroInvSqSummability zeroLoc
-  Hluc : HadamardProductLUCLogDerivData zeroLoc
-  Hregion :
-    ∀ s : ℂ, completedXiFunction s ≠ 0 → s ∈ Hluc.region
-  HnonzeroRegion :
-    ∀ s ∈ Hluc.region, ∀ i, s ≠ zeroLoc i
-  Hfact :
-    ∀ s : ℂ,
-      completedXiFunction s = prefactor s * infiniteHadamardProduct zeroLoc s
-  Hpref_diff :
-    ∀ s : ℂ,
-      completedXiFunction s ≠ 0 → DifferentiableAt ℂ prefactor s
-  Hpref_ne :
-    ∀ s : ℂ,
-      completedXiFunction s ≠ 0 → prefactor s ≠ 0
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 -- =====================================================================
 -- §CCCXL. Bridge bundled inputs → Hadamard source AFZ
@@ -69227,35 +69011,7 @@ structure CompletedXiZeroIndexPackage where
     ∀ s : ℂ,
       completedXiFunction s = 0 →
       ∃ i : ι, zeroLoc i = s
-
--- =====================================================================
--- §CCCXLIII. Hadamard prefactor data package
--- =====================================================================
-
-/-- 📦 **`CompletedXiHadamardPrefactorData`** — AFZ properties of the
-Hadamard prefactor as a Prop. -/
-structure CompletedXiHadamardPrefactorData (prefactor : ℂ → ℂ) : Prop where
-  differentiable_at_nonzero :
-    ∀ s : ℂ,
-      completedXiFunction s ≠ 0 →
-      DifferentiableAt ℂ prefactor s
-  nonzero_at_nonzero :
-    ∀ s : ℂ,
-      completedXiFunction s ≠ 0 →
-      prefactor s ≠ 0
-
--- =====================================================================
--- §CCCXLIV. Hadamard factorization data + assembly
--- =====================================================================
-
-/-- 📦 **`CompletedXiHadamardFactorizationData`** — the classical
-factorization identity `ξ = prefactor · ∏ E₁(·/ρᵢ)`. -/
-structure CompletedXiHadamardFactorizationData
-    {ι : Type*} (zeroLoc : ι → ℂ) (prefactor : ℂ → ℂ) : Prop where
-  factorization :
-    ∀ s : ℂ,
-      completedXiFunction s
-        = prefactor s * infiniteHadamardProduct zeroLoc s
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 /-- 🌟🌟🌟 **PROVED — `ClassicalPathBAnalyticInputs` from the
 Hadamard packages.** Assembles the bundled inputs from the
@@ -70006,17 +69762,7 @@ theorem LowStieltjesResidualEqualityAFZ.of_residualSource
   intro z hz hne Hgap
   have h := H.residual_source z hz hne Hgap
   linear_combination h
-
--- =====================================================================
--- §CCCLVIII. Low first-zero gap no-atoms predicate
--- =====================================================================
-
-/-- 📦 **`LowFirstZeroGapNoAtoms`** — no atoms of `Dzero` lie in the
-closed first-zero gap interval `[11, 14]`. -/
-structure LowFirstZeroGapNoAtoms
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Prop where
-  no_atoms :
-    ∀ i, Dzero.toFluctuationMeasureData.Z i ∉ Set.Icc (11 : ℝ) 14
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 /-- ⭐ **PROVED — `LowFirstZeroGapNoAtoms` from `DzeroStartsAfter`.** -/
 theorem LowFirstZeroGapNoAtoms.of_startsAfter
@@ -70924,19 +70670,7 @@ example
     {ZC finiteCloudContribution tailContribution : ℂ → ℂ}
     (_H : LowCloudTailSplitAFZ Dzero T0 ZC
             finiteCloudContribution tailContribution) : True := trivial
-
--- =====================================================================
--- §CCCLXX. Concrete completed-ξ zero-system candidate
--- =====================================================================
-
-/-- 📦 **`ConcreteCompletedXiZeroSystem`** — analytic-agent handoff
-for the zero index. Parameterized by `ι : Type`. -/
-structure ConcreteCompletedXiZeroSystem (ι : Type) : Type where
-  zeroLoc : ι → ℂ
-  zeroLoc_ne_zero : ∀ i : ι, zeroLoc i ≠ 0
-  zeroLoc_is_zero : ∀ i : ι, completedXiFunction (zeroLoc i) = 0
-  all_completedXi_zeros :
-    ∀ s : ℂ, completedXiFunction s = 0 → ∃ i : ι, zeroLoc i = s
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 /-- ⭐ **PROVED — `ConcreteCompletedXiZeroSystem` → index package.** -/
 def ConcreteCompletedXiZeroSystem.toIndexPackage
@@ -70961,20 +70695,7 @@ theorem ConcreteCompletedXiZeroSystem.nonzero_no_collision
   apply hs
   rw [hsi]
   exact H.zeroLoc_is_zero i
-
--- =====================================================================
--- §CCCLXXII. Concrete Hadamard prefactor + exp-affine convenience
--- =====================================================================
-
-/-- 📦 **`ConcreteCompletedXiHadamardPrefactor`** — prefactor AFZ
-properties as a Prop. -/
-structure ConcreteCompletedXiHadamardPrefactor (prefactor : ℂ → ℂ) : Prop where
-  differentiable_at_nonzero :
-    ∀ s : ℂ,
-      completedXiFunction s ≠ 0 → DifferentiableAt ℂ prefactor s
-  nonzero_at_nonzero :
-    ∀ s : ℂ,
-      completedXiFunction s ≠ 0 → prefactor s ≠ 0
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 /-- ⭐ **PROVED — convert to `CompletedXiHadamardPrefactorData`.** -/
 theorem ConcreteCompletedXiHadamardPrefactor.toPrefactorData
@@ -71193,33 +70914,7 @@ def CompletedXiClassicalHadamardTheorem.toConcreteInputs
     nonzeroRegion := H.nonzeroRegion
     factorization := H.factorization
     prefactorData := H.prefactorData }
-
--- =====================================================================
--- §CCCLXXVIIa. Hadamard LUC data on the ξ-nonzero region
--- =====================================================================
-
-/-- 📦 **`HadamardProductLUCOnXiNonzeroData`** — the natural Hadamard
-LUC/log-derivative package stated directly on the AFZ region
-`{s | completedXiFunction s ≠ 0}`. This is the cleanest way to state
-the analytic log-derivative interchange theorem needed by Path B. -/
-structure HadamardProductLUCOnXiNonzeroData
-    {ι : Type*} (zeroLoc : ι → ℂ) where
-  locally_uniform_product :
-    TendstoLocallyUniformlyOn
-      (fun F : Finset ι => fun s : ℂ =>
-        indexedFiniteHadamardProduct zeroLoc F s)
-      (infiniteHadamardProduct zeroLoc)
-      Filter.atTop
-      {s : ℂ | completedXiFunction s ≠ 0}
-  infinite_differentiable_at :
-    ∀ s : ℂ,
-      completedXiFunction s ≠ 0 →
-      DifferentiableAt ℂ (infiniteHadamardProduct zeroLoc) s
-  logDeriv_eq_tsum :
-    ∀ s : ℂ,
-      completedXiFunction s ≠ 0 →
-      logDerivativeResponse (infiniteHadamardProduct zeroLoc) s
-        = hadamardRegularizedLogDerivSeries zeroLoc s
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 /-- 🌟🌟 **PROVED — convert ξ-nonzero-region LUC data to the general
 `HadamardProductLUCLogDerivData` interface.** -/
@@ -72011,43 +71706,7 @@ def ConcreteCompletedXiNonzeroZeroSystem.toZeroSystem
         rw [h] at hs
         exact hs
       exact H.all_nonzero_completedXi_zeros s hs hs0 }
--- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
--- MIGRATED → RiemannHypothesis/GammaCancellation/ (Γ-cancellation spine)
-/-- 🌟🌟 **PROVED — `CompletedXiLogDerivativeSourceAFZ` from
-entire-ξ source + bridge.** -/
-noncomputable def CompletedXiLogDerivativeSourceAFZ.of_entireXi
-    (Hbridge : EntireXiToCompletedXiLogDerivBridge)
-    (Hsrc : EntireXiLogDerivativeSourceAFZ) :
-    CompletedXiLogDerivativeSourceAFZ := by
-  refine
-    { xiZeroContribution := Hsrc.xiZeroContribution
-      xi_diff_at := ?_
-      xi_logDeriv_eq := ?_ }
-  · intro s hs
-    exact Hbridge.completed_differentiable_at_nonzero s hs
-  · intro s hs
-    have hs_entire : entireRiemannXi s ≠ 0 :=
-      Hbridge.entire_nonzero_of_completed_nonzero s hs
-    calc logDerivativeResponse completedXiFunction s
-        = logDerivativeResponse entireRiemannXi s :=
-          Hbridge.logDeriv_completed_eq_entire s hs
-      _ = Hsrc.xiZeroContribution s :=
-          Hsrc.xi_logDeriv_eq s hs_entire
--- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
-
-/-- ⭐ **PROVED — `s ≠ zeroLoc i` when `entireRiemannXi s ≠ 0`.** -/
-theorem ConcreteEntireXiZeroSystem.nonzero_no_collision
-    {ι : Type} (H : ConcreteEntireXiZeroSystem ι)
-    {s : ℂ} (hs : entireRiemannXi s ≠ 0) :
-    ∀ i : ι, s ≠ H.zeroLoc i := by
-  intro i hsi
-  apply hs
-  rw [hsi]
-  exact H.zeroLoc_is_zero i
--- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
-
-/-- The canonical entire-ξ nonzero-zero location map. -/
-def entireXiNonzeroZeroLoc (i : EntireXiNonzeroZeroIndex) : ℂ := i.1
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 /-- 🌟🌟🌟 **PROVED — canonical concrete entire-ξ zero system.**
 
@@ -72068,20 +71727,7 @@ def concreteEntireXiZeroSystem :
     all_nonzero_entireXi_zeros := by
       intro s hs hs0
       exact ⟨⟨s, ⟨hs, hs0⟩⟩, rfl⟩ }
-
--- =====================================================================
--- §CCCLXXXVI. Entire-ξ inverse-square zero distribution
--- =====================================================================
-
-/-- 📦 **`EntireXiZeroInvSqDistribution`** — RvM-style zero
-distribution for entire ξ. -/
-structure EntireXiZeroInvSqDistribution
-    {ι : Type} (HZ : ConcreteEntireXiZeroSystem ι) : Prop where
-  inv_sq_summable :
-    Summable fun i : ι => (‖HZ.zeroLoc i‖ ^ 2)⁻¹
-  eventually_large :
-    ∀ s : ℂ,
-      ∀ᶠ i in Filter.cofinite, 2 * ‖s‖ ≤ ‖HZ.zeroLoc i‖
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 /-- ⭐ **PROVED — convert to `HadamardZeroInvSqSummability`.** -/
 theorem EntireXiZeroInvSqDistribution.toHadamardZeroInvSqSummability
@@ -72659,23 +72305,7 @@ noncomputable def EntireXiCanonicalZeroCeilFiberInvSqMajorant.of_shellCard_log_b
     EntireXiCanonicalZeroCeilFiberInvSqMajorant :=
   EntireXiCanonicalZeroCeilFiberInvSqMajorant.of_shellMass_summable
     (canonicalShellInvSqMass_summable_of_shellCard_log_bound C C₀ hcount)
--- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
-
-/-- ⭐ **PROVED — `C·exp(a + b·s)` is a valid entire-ξ prefactor.** -/
-theorem EntireXiHadamardPrefactor.exp_affine
-    {C a b : ℂ} (hC : C ≠ 0) :
-    EntireXiHadamardPrefactor
-      (fun s : ℂ => C * Complex.exp (a + b * s)) := by
-  refine
-    { differentiable_at_nonzero := ?_
-      nonzero_at_nonzero := ?_ }
-  · intro s _hs
-    have h_aff : DifferentiableAt ℂ (fun s : ℂ => a + b * s) s :=
-      (differentiableAt_const _).add
-        ((differentiableAt_const _).mul differentiableAt_fun_id)
-    exact (differentiableAt_const _).mul h_aff.cexp
-  · intro s _hs
-    exact mul_ne_zero hC (Complex.exp_ne_zero _)
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 /-- 🌟🌟🌟 **PROVED — the exponential-affine Hadamard prefactor has
 constant log-derivative `b`.**
@@ -72848,16 +72478,7 @@ theorem entireRiemannXi_eq_expAffineHadamardProduct_on_preconnected_of_quotient_
       hU_open hU_pre hq_diff hq_deriv hs₀ hbase (x := s) hs
   rw [div_eq_iff (hden_ne s hs)] at hq
   simpa using hq
-
-/-- 📦 **`EntireXiHadamardFactorization`** — classical Hadamard
-product identity for entire ξ. -/
-structure EntireXiHadamardFactorization
-    {ι : Type}
-    (HZ : ConcreteEntireXiZeroSystem ι) (prefactor : ℂ → ℂ) : Prop where
-  factorization :
-    ∀ s : ℂ,
-      entireRiemannXi s
-        = prefactor s * infiniteHadamardProduct HZ.zeroLoc s
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 /-- 📦 **`EntireXiHadamardQuotientFactorization`** — quotient-form
 Hadamard factorization data.
@@ -73162,22 +72783,7 @@ theorem EntireXiHadamardFactorization.exp_affine_of_offZeroQuotient_invSq
       HZ
       (fun s : ℂ => C * Complex.exp (a + b * s)) :=
   EntireXiHadamardFactorization.of_offZeroQuotient_invSq Hdist hquot
--- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
-
-/-- 🌟🌟 **PROVED — convert entire-ξ-nonzero-region LUC data to the
-general `HadamardProductLUCLogDerivData` interface.** -/
-noncomputable def HadamardProductLUCOnEntireXiNonzeroData.toLUCLogDerivData
-    {ι : Type*} {zeroLoc : ι → ℂ}
-    (H : HadamardProductLUCOnEntireXiNonzeroData zeroLoc) :
-    HadamardProductLUCLogDerivData zeroLoc :=
-  { region := {s : ℂ | entireRiemannXi s ≠ 0}
-    locally_uniform_product := H.locally_uniform_product
-    infinite_differentiable_at := by
-      intro s hs
-      exact H.infinite_differentiable_at s hs
-    logDeriv_eq_tsum := by
-      intro s hs
-      exact H.logDeriv_eq_tsum s hs }
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 /-- 🌟🌟 **PROVED — restrict arbitrary-region LUC/log-derivative data to
 the nonzero locus of `entireRiemannXi`.** -/
@@ -82307,22 +81913,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireXiSource_stieltjesAFZ_turingEnvelo
   XiPullbackAntiHerglotzTarget_of_entireXiSource_stieltjesAFZ_turingBundle
     Dzero h_Z_ge_15 Hsrc Hst
     (PathBTuringEnvelopeInputs.of_envelopes Dzero hTuring hHighLog)
-
--- =====================================================================
--- §CDXLVII. Canonical log-derivative source for entire ξ
--- =====================================================================
-
-/-- 🌟🌟🌟 **PROVED — canonical entire-ξ log-derivative source.**
-
-This discharges the `EntireXiLogDerivativeSourceAFZ` input by choosing the
-zero contribution to be exactly `logDerivativeResponse entireRiemannXi`.
-The only proof obligation is differentiability of `entireRiemannXi`,
-already proved above. -/
-noncomputable def canonicalEntireXiLogDerivativeSourceAFZ :
-    EntireXiLogDerivativeSourceAFZ :=
-  { xiZeroContribution := logDerivativeResponse entireRiemannXi
-    differentiable_at := fun s _hs => entireRiemannXi_differentiableAt s
-    xi_logDeriv_eq := fun _s _hs => rfl }
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 /-- **Canonical completed-ξ source obtained from the canonical entire-ξ
 log-derivative source and the proved Γ-cancellation bridge.** -/

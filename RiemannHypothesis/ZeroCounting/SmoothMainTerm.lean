@@ -185,4 +185,15 @@ structure SmoothDensityPairedTail where
   tail : ℂ → ℂ
   tailAnti : AntiHerglotzUHP tail
 
+/-- **Smooth-tail rational lower bound (absolute form).** The elementary
+rational lower bound for `−Im(densityTail z)` at probe `(x, y)` with cutoff `T`:
+  `ρ(T) · ( y(T − |x|)/((T − |x|)² + y²) + y(T + |x|)/((T + |x|)² + y²) )`
+where `ρ(T) = (1/(2π))·log(T/(2π))`. Pulled from
+`arctan s ≥ s/(1 + s²)` applied to the elementary
+`∫ y/((u ± x)² + y²) du = arctan(y/(T ∓ x))`. -/
+noncomputable def smoothTailRationalLowerBoundAbs (x y T : ℝ) : ℝ :=
+  zeroDensityRho T *
+    (y * (T - |x|) / ((T - |x|)^2 + y^2)
+      + y * (T + |x|) / ((T + |x|)^2 + y^2))
+
 end OverflowResidueRH

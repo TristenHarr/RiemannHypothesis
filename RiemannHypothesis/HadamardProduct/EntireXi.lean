@@ -5,6 +5,7 @@ Authors: Tristen Harr
 -/
 import RiemannHypothesis.ComplexAnalysis.LogDerivative
 import RiemannHypothesis.Xi.Definitions
+import RiemannHypothesis.Xi.FunctionalEquation
 import RiemannHypothesis.HadamardProduct.LogDerivative
 
 /-!
@@ -81,5 +82,99 @@ structure HadamardProductLUCOnEntireXiNonzeroData
       entireRiemannXi s ≠ 0 →
       logDerivativeResponse (infiniteHadamardProduct zeroLoc) s
         = hadamardRegularizedLogDerivSeries zeroLoc s
+
+/-- 🌟🌟 **PROVED — convert nonzero-locus LUC data to the general
+`HadamardProductLUCLogDerivData` interface.** -/
+noncomputable def HadamardProductLUCOnEntireXiNonzeroData.toLUCLogDerivData
+    {ι : Type*} {zeroLoc : ι → ℂ}
+    (H : HadamardProductLUCOnEntireXiNonzeroData zeroLoc) :
+    HadamardProductLUCLogDerivData zeroLoc :=
+  { region := {s : ℂ | entireRiemannXi s ≠ 0}
+    locally_uniform_product := H.locally_uniform_product
+    infinite_differentiable_at := by
+      intro s hs
+      exact H.infinite_differentiable_at s hs
+    logDeriv_eq_tsum := by
+      intro s hs
+      exact H.logDeriv_eq_tsum s hs }
+
+/-- 📦 **`HadamardProductLUCOnXiNonzeroData`** — locally-uniform-convergence
+log-derivative data on the completed-ξ nonzero locus. -/
+structure HadamardProductLUCOnXiNonzeroData
+    {ι : Type*} (zeroLoc : ι → ℂ) where
+  locally_uniform_product :
+    TendstoLocallyUniformlyOn
+      (fun F : Finset ι => fun s : ℂ =>
+        indexedFiniteHadamardProduct zeroLoc F s)
+      (infiniteHadamardProduct zeroLoc)
+      Filter.atTop
+      {s : ℂ | completedXiFunction s ≠ 0}
+  infinite_differentiable_at :
+    ∀ s : ℂ,
+      completedXiFunction s ≠ 0 →
+      DifferentiableAt ℂ (infiniteHadamardProduct zeroLoc) s
+  logDeriv_eq_tsum :
+    ∀ s : ℂ,
+      completedXiFunction s ≠ 0 →
+      logDerivativeResponse (infiniteHadamardProduct zeroLoc) s
+        = hadamardRegularizedLogDerivSeries zeroLoc s
+
+/-- ⭐ **PROVED — `s ≠ zeroLoc i` when `entireRiemannXi s ≠ 0`.** -/
+theorem ConcreteEntireXiZeroSystem.nonzero_no_collision
+    {ι : Type} (H : ConcreteEntireXiZeroSystem ι)
+    {s : ℂ} (hs : entireRiemannXi s ≠ 0) :
+    ∀ i : ι, s ≠ H.zeroLoc i := by
+  intro i hsi
+  apply hs
+  rw [hsi]
+  exact H.zeroLoc_is_zero i
+
+/-- The canonical entire-ξ nonzero-zero location map. -/
+def entireXiNonzeroZeroLoc (i : EntireXiNonzeroZeroIndex) : ℂ := i.1
+
+/-- ⭐ **PROVED — `C·exp(a + b·s)` is a valid entire-ξ prefactor.** -/
+theorem EntireXiHadamardPrefactor.exp_affine
+    {C a b : ℂ} (hC : C ≠ 0) :
+    EntireXiHadamardPrefactor
+      (fun s : ℂ => C * Complex.exp (a + b * s)) := by
+  refine
+    { differentiable_at_nonzero := ?_
+      nonzero_at_nonzero := ?_ }
+  · intro s _hs
+    have h_aff : DifferentiableAt ℂ (fun s : ℂ => a + b * s) s :=
+      (differentiableAt_const _).add
+        ((differentiableAt_const _).mul differentiableAt_fun_id)
+    exact (differentiableAt_const _).mul h_aff.cexp
+  · intro s _hs
+    exact mul_ne_zero hC (Complex.exp_ne_zero _)
+
+/-- 📦 **`EntireXiHadamardFactorization`** — the classical
+factorization identity `ξ = prefactor · ∏ E₁(·/ρᵢ)` for entire ξ. -/
+structure EntireXiHadamardFactorization
+    {ι : Type}
+    (HZ : ConcreteEntireXiZeroSystem ι) (prefactor : ℂ → ℂ) : Prop where
+  factorization :
+    ∀ s : ℂ,
+      entireRiemannXi s
+        = prefactor s * infiniteHadamardProduct HZ.zeroLoc s
+
+/-- 📦 **`EntireXiZeroInvSqDistribution`** — RvM-style zero
+distribution for entire ξ. -/
+structure EntireXiZeroInvSqDistribution
+    {ι : Type} (HZ : ConcreteEntireXiZeroSystem ι) : Prop where
+  inv_sq_summable :
+    Summable fun i : ι => (‖HZ.zeroLoc i‖ ^ 2)⁻¹
+  eventually_large :
+    ∀ s : ℂ,
+      ∀ᶠ i in Filter.cofinite, 2 * ‖s‖ ≤ ‖HZ.zeroLoc i‖
+
+/-- **Canonical entire-ξ away-from-zeros log-derivative source** — the
+log-derivative of `entireRiemannXi` itself, valid everywhere since
+`entireRiemannXi` is entire. -/
+noncomputable def canonicalEntireXiLogDerivativeSourceAwayFromZeros :
+    EntireXiLogDerivativeSourceAwayFromZeros :=
+  { xiZeroContribution := logDerivativeResponse entireRiemannXi
+    differentiable_at := fun s _hs => entireRiemannXi_differentiableAt s
+    xi_logDeriv_eq := fun _s _hs => rfl }
 
 end OverflowResidueRH

@@ -6,6 +6,9 @@ Authors: Tristen Harr
 import RiemannHypothesis.ComplexAnalysis.LogDerivative
 import RiemannHypothesis.Xi.Definitions
 import RiemannHypothesis.Xi.Pullback
+import RiemannHypothesis.HadamardProduct.LogDerivative
+import RiemannHypothesis.HadamardProduct.EntireXi
+import RiemannHypothesis.GammaCancellation.EntireXiBridge
 
 /-!
 # HadamardProduct.CompletedXi
@@ -127,5 +130,108 @@ def CompletedXi.LogDerivSourceAwayFromZeros.of_hadamardProductData
   { xiZeroContribution := H.xiZeroContribution
     xi_diff_at := H.xi_diff_at
     xi_logDeriv_eq := H.logDeriv_eq }
+
+/-- 📦 **`CompletedXiHadamardProductWithZeros`** — the classical
+Hadamard product representation of `completedXiFunction` with a
+possible analytic prefactor. Parameterized by the zero index type `ι`. -/
+structure CompletedXiHadamardProductWithZeros (ι : Type) : Type where
+  zeroLoc : ι → ℂ
+  prefactor : ℂ → ℂ
+  prefactor_differentiable_at :
+    ∀ s : ℂ,
+      completedXiFunction s ≠ 0 →
+      DifferentiableAt ℂ prefactor s
+  prefactor_ne_zero :
+    ∀ s : ℂ,
+      completedXiFunction s ≠ 0 →
+      prefactor s ≠ 0
+  xi_eq_product :
+    ∀ s : ℂ,
+      completedXiFunction s
+        = prefactor s * infiniteHadamardProduct zeroLoc s
+  product_data : HadamardLocallyUniformProductData zeroLoc
+
+/-- 📦 **`ClassicalPathBAnalyticInputs`** — the Hadamard-side
+classical-input bundle. The remaining xi-side analytic inputs
+(aside from the Stieltjes equality) live in this single object. -/
+structure ClassicalPathBAnalyticInputs (ι : Type) where
+  zeroLoc : ι → ℂ
+  prefactor : ℂ → ℂ
+  Hinv : HadamardZeroInvSqSummability zeroLoc
+  Hluc : HadamardProductLUCLogDerivData zeroLoc
+  Hregion :
+    ∀ s : ℂ, completedXiFunction s ≠ 0 → s ∈ Hluc.region
+  HnonzeroRegion :
+    ∀ s ∈ Hluc.region, ∀ i, s ≠ zeroLoc i
+  Hfact :
+    ∀ s : ℂ,
+      completedXiFunction s = prefactor s * infiniteHadamardProduct zeroLoc s
+  Hpref_diff :
+    ∀ s : ℂ,
+      completedXiFunction s ≠ 0 → DifferentiableAt ℂ prefactor s
+  Hpref_ne :
+    ∀ s : ℂ,
+      completedXiFunction s ≠ 0 → prefactor s ≠ 0
+
+/-- 📦 **`CompletedXiHadamardPrefactorData`** — away-from-zeros properties of the
+Hadamard prefactor as a Prop. -/
+structure CompletedXiHadamardPrefactorData (prefactor : ℂ → ℂ) : Prop where
+  differentiable_at_nonzero :
+    ∀ s : ℂ,
+      completedXiFunction s ≠ 0 →
+      DifferentiableAt ℂ prefactor s
+  nonzero_at_nonzero :
+    ∀ s : ℂ,
+      completedXiFunction s ≠ 0 →
+      prefactor s ≠ 0
+
+/-- 📦 **`CompletedXiHadamardFactorizationData`** — the classical
+factorization identity `ξ = prefactor · ∏ E₁(·/ρᵢ)`. -/
+structure CompletedXiHadamardFactorizationData
+    {ι : Type*} (zeroLoc : ι → ℂ) (prefactor : ℂ → ℂ) : Prop where
+  factorization :
+    ∀ s : ℂ,
+      completedXiFunction s
+        = prefactor s * infiniteHadamardProduct zeroLoc s
+
+/-- 📦 **`ConcreteCompletedXiZeroSystem`** — analytic-agent handoff
+for the zero index. Parameterized by `ι : Type`. -/
+structure ConcreteCompletedXiZeroSystem (ι : Type) : Type where
+  zeroLoc : ι → ℂ
+  zeroLoc_ne_zero : ∀ i : ι, zeroLoc i ≠ 0
+  zeroLoc_is_zero : ∀ i : ι, completedXiFunction (zeroLoc i) = 0
+  all_completedXi_zeros :
+    ∀ s : ℂ, completedXiFunction s = 0 → ∃ i : ι, zeroLoc i = s
+
+/-- 📦 **`ConcreteCompletedXiHadamardPrefactor`** — prefactor away-from-zeros
+properties as a Prop. -/
+structure ConcreteCompletedXiHadamardPrefactor (prefactor : ℂ → ℂ) : Prop where
+  differentiable_at_nonzero :
+    ∀ s : ℂ,
+      completedXiFunction s ≠ 0 → DifferentiableAt ℂ prefactor s
+  nonzero_at_nonzero :
+    ∀ s : ℂ,
+      completedXiFunction s ≠ 0 → prefactor s ≠ 0
+
+/-- 🌟🌟 **PROVED — `CompletedXi.LogDerivSourceAwayFromZeros` from
+entire-ξ source + Γ-cancellation bridge.** -/
+noncomputable def CompletedXi.LogDerivSourceAwayFromZeros.of_entireXi
+    (Hbridge : EntireXiToCompletedXiLogDerivBridge)
+    (Hsrc : EntireXiLogDerivativeSourceAwayFromZeros) :
+    CompletedXi.LogDerivSourceAwayFromZeros := by
+  refine
+    { xiZeroContribution := Hsrc.xiZeroContribution
+      xi_diff_at := ?_
+      xi_logDeriv_eq := ?_ }
+  · intro s hs
+    exact Hbridge.completed_differentiable_at_nonzero s hs
+  · intro s hs
+    have hs_entire : entireRiemannXi s ≠ 0 :=
+      Hbridge.entire_nonzero_of_completed_nonzero s hs
+    calc logDerivativeResponse completedXiFunction s
+        = logDerivativeResponse entireRiemannXi s :=
+          Hbridge.logDeriv_completed_eq_entire s hs
+      _ = Hsrc.xiZeroContribution s :=
+          Hsrc.xi_logDeriv_eq s hs_entire
 
 end OverflowResidueRH

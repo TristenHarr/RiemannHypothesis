@@ -105,4 +105,11 @@ structure SmoothDensityTailMajorantDataUHP
           ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ)))‖
         ≤ majorant z u
 
+/-- **Finite paired cloud from a real zero list** `z ↦ ∑_u (1/(z−u) + 1/(z+u))`. -/
+noncomputable def pairedFiniteCloudFromZeros
+    (us : List ℝ) : ℂ → ℂ :=
+  fun z : ℂ =>
+    (us.map (fun u : ℝ =>
+      (1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ)))).sum
+
 end OverflowResidueRH

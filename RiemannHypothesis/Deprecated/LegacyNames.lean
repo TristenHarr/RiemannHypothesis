@@ -161,4 +161,18 @@ abbrev Phase1IBP.OrderedFluctuationMeasureData :=
 noncomputable alias Phase1IBP.smoothCountingPrimitive :=
   _root_.OverflowResidueRH.smoothCountingPrimitive
 
+-- Wave 1.
+
+/-- DEPRECATED: use `CompletedXi.LogDerivSourceAwayFromZeros.of_entireXi`. -/
+noncomputable alias CompletedXiLogDerivativeSourceAFZ.of_entireXi :=
+  _root_.OverflowResidueRH.CompletedXi.LogDerivSourceAwayFromZeros.of_entireXi
+
+/-- DEPRECATED: use `canonicalEntireXiLogDerivativeSourceAwayFromZeros`. -/
+noncomputable alias canonicalEntireXiLogDerivativeSourceAFZ :=
+  _root_.OverflowResidueRH.canonicalEntireXiLogDerivativeSourceAwayFromZeros
+
+/-- DEPRECATED: use `discreteCountingPrimitive` (the `Phase1IBP` namespace is a banned name). -/
+noncomputable alias Phase1IBP.discreteCountingPrimitive :=
+  _root_.OverflowResidueRH.discreteCountingPrimitive
+
 end OverflowResidueRH
