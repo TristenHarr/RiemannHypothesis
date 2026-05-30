@@ -410,4 +410,37 @@ noncomputable def HadamardProductLUCOnXiNonzeroData.of_finiteDerivativeLimitData
           hs_ne
           hprod_ne }
 
+/-- ⭐ **PROVED — convert to `CompletedXiHadamardFactorizationData`.** -/
+theorem ConcreteCompletedXiHadamardFactorization.toFactorizationData
+    {ι : Type} {HZ : ConcreteCompletedXiZeroSystem ι}
+    {prefactor : ℂ → ℂ}
+    (H : ConcreteCompletedXiHadamardFactorization HZ prefactor) :
+    CompletedXiHadamardFactorizationData HZ.zeroLoc prefactor :=
+  { factorization := H.factorization }
+
+/-- ⭐ **PROVED — convert to `HadamardZeroInvSqSummability`.** -/
+theorem CompletedXiZeroInvSqDistribution.toHadamardZeroInvSqSummability
+    {ι : Type} {HZ : ConcreteCompletedXiZeroSystem ι}
+    (H : CompletedXiZeroInvSqDistribution HZ) :
+    HadamardZeroInvSqSummability HZ.zeroLoc :=
+  { zero_ne := HZ.zeroLoc_ne_zero
+    inv_sq_summable := H.inv_sq_summable
+    eventually_large := H.eventually_large }
+
+/-- 📦 **`ConcreteCompletedXiHadamardInputs`** — full concrete
+Hadamard-side input package for the analytic agent. -/
+structure ConcreteCompletedXiHadamardInputs (ι : Type) : Type where
+  zeroSystem : ConcreteCompletedXiZeroSystem ι
+  prefactor : ℂ → ℂ
+  zeroDistribution : CompletedXiZeroInvSqDistribution zeroSystem
+  luc : HadamardProductLUCLogDerivData zeroSystem.zeroLoc
+  region :
+    ∀ s : ℂ, completedXiFunction s ≠ 0 → s ∈ luc.region
+  nonzeroRegion :
+    ∀ s ∈ luc.region, ∀ i, s ≠ zeroSystem.zeroLoc i
+  factorization :
+    ConcreteCompletedXiHadamardFactorization zeroSystem prefactor
+  prefactorData :
+    ConcreteCompletedXiHadamardPrefactor prefactor
+
 end OverflowResidueRH

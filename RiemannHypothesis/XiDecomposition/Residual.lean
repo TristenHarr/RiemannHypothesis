@@ -7,6 +7,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Topology.Order.Basic
 import RiemannHypothesis.ComplexAnalysis.AntiHerglotz
+import RiemannHypothesis.CauchyKernel.Basic
 import RiemannHypothesis.ZeroCounting.SmoothMainTerm
 
 /-!
@@ -132,5 +133,57 @@ structure CloudDensityTailModelDecomposition where
     ∀ z : ℂ, ∀ T : ℝ, 2 * Real.pi ≤ T → 0 < z.im →
       2 * (1 + |z.re| + z.im) ≤ T →
         smoothTailRationalLowerBoundAbs z.re z.im T ≤ -(densityTail z).im
+
+/-- The concrete `model` of a `CloudDensityTailModelDecomposition`. -/
+noncomputable def CloudDensityTailModelDecomposition.model
+    (M : CloudDensityTailModelDecomposition) : ℂ → ℂ :=
+  fun z => cloudModel M.zeros z + M.densityTail z
+
+/-- ⭐ **PROVED — `cloudModel` is anti-Herglotz on the upper half-plane.**
+Direct list induction over `zeros` using `paired_cauchy_kernel_im_nonpos_at`
+per element. -/
+theorem cloudModel_im_nonpos (zeros : List ℝ) {z : ℂ} (hz : 0 < z.im) :
+    (cloudModel zeros z).im ≤ 0 := by
+  unfold cloudModel
+  induction zeros with
+  | nil => simp
+  | cons g rest ih =>
+    simp only [List.map_cons, List.sum_cons]
+    rw [Complex.add_im]
+    have h1 : ((1 : ℂ) / (z - (g : ℂ)) + (1 : ℂ) / (z + (g : ℂ))).im ≤ 0 :=
+      paired_cauchy_kernel_im_nonpos_at z g hz
+    linarith
+
+/-- ⭐ **PROVED — smooth density integrand has Im ≤ 0 on UHP.**
+For `ρ u ≥ 0` and `z.im > 0`:
+  `Im[(ρ u : ℂ) · (1/(z-u) + 1/(z+u))] = ρ u · Im[…] ≤ 0`. -/
+lemma smoothDensityTail_integrand_im_nonpos
+    (ρ : ℝ → ℝ) (T u : ℝ) {z : ℂ}
+    (hTu : T ≤ u)
+    (hρ : ∀ v, T ≤ v → 0 ≤ ρ v)
+    (hz : 0 < z.im) :
+    (((ρ u : ℂ) *
+        ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ)))).im) ≤ 0 := by
+  have hρu : 0 ≤ ρ u := hρ u hTu
+  -- The paired kernel at z is exactly `pairedCauchyKernel u z`.
+  have hk_eq : (1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ))
+             = pairedCauchyKernel u z := rfl
+  have hk : ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ))).im ≤ 0 := by
+    rw [hk_eq]
+    exact pairedCauchyKernel_im_nonpos_at z u hz
+  -- Im of (real : ℂ) · w = real · w.im
+  have him_eq :
+      (((ρ u : ℂ) *
+        ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ)))).im)
+        = ρ u * ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ))).im := by
+    simp [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]
+  rw [him_eq]
+  exact mul_nonpos_of_nonneg_of_nonpos hρu hk
+
+/-- **Trivial massive-margin density tail.** `-i · 100·z.im` so its
+`-Im` is `100·z.im`, which trivially dominates any reasonable
+`smoothTailRationalLowerBoundAbs` on the admissible region. -/
+noncomputable def linearDensityTail100 : ℂ → ℂ :=
+  fun z => -Complex.I * ((100 * z.im : ℝ) : ℂ)
 
 end OverflowResidueRH

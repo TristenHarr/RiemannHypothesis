@@ -209,4 +209,65 @@ structure EntireXiClassicalHadamardTheorem (ι : Type) : Type where
   prefactorData :
     EntireXiHadamardPrefactor prefactor
 
+/-- ⭐ **PROVED — `entireRiemannXi 0 = 1/2`.**
+This gives a concrete nonzero value, so the entire-ξ zero set is not
+locally identically zero anywhere. -/
+theorem entireRiemannXi_zero :
+    entireRiemannXi 0 = (1 / 2 : ℂ) := by
+  simp [entireRiemannXi]
+
+/-- 🌟🌟🌟 **PROVED — canonical concrete entire-ξ zero system.**
+
+This discharges the `ConcreteEntireXiZeroSystem` Hadamard input by
+choosing the index type to be the subtype of nonzero zeros itself.
+Unlike the raw `completedXiFunction` subtype, there is no zero-at-origin
+hazard here because the `ConcreteEntireXiZeroSystem` surjectivity field
+is already restricted to nonzero zeros. -/
+def concreteEntireXiZeroSystem :
+    ConcreteEntireXiZeroSystem EntireXiNonzeroZeroIndex :=
+  { zeroLoc := entireXiNonzeroZeroLoc
+    zeroLoc_ne_zero := by
+      intro i
+      exact i.2.2
+    zeroLoc_is_zero := by
+      intro i
+      exact i.2.1
+    all_nonzero_entireXi_zeros := by
+      intro s hs hs0
+      exact ⟨⟨s, ⟨hs, hs0⟩⟩, rfl⟩ }
+
+/-- 🌟🌟 **PROVED — entire-ξ zero distribution from inverse-square
+summability plus norm-properness of the concrete zero system.** -/
+theorem EntireXiZeroInvSqDistribution.of_invSqSummable_normProper
+    {ι : Type} {HZ : ConcreteEntireXiZeroSystem ι}
+    (hinv : Summable fun i : ι => (‖HZ.zeroLoc i‖ ^ 2)⁻¹)
+    (Hproper : HadamardZeroNormProper HZ.zeroLoc) :
+    EntireXiZeroInvSqDistribution HZ :=
+  { inv_sq_summable := hinv
+    eventually_large := Hproper.eventually_large }
+
+/-- 📦 **`EntireXiHadamardQuotientFactorization`** — quotient-form
+Hadamard factorization data.
+
+This is closer to the classical proof: the product is known to vanish at
+the indexed zeros, be nonzero off them, and the quotient
+`entireRiemannXi / product` is identified with the prefactor away from
+the zero set. The theorem below turns that punctured quotient statement
+into the global product factorization. -/
+structure EntireXiHadamardQuotientFactorization
+    {ι : Type}
+    (HZ : ConcreteEntireXiZeroSystem ι) (prefactor : ℂ → ℂ) : Prop where
+  product_vanishes_at_zeroLoc :
+    ∀ i : ι,
+      infiniteHadamardProduct HZ.zeroLoc (HZ.zeroLoc i) = 0
+  product_nonzero_off_zeroLoc :
+    ∀ s : ℂ,
+      (∀ i : ι, s ≠ HZ.zeroLoc i) →
+        infiniteHadamardProduct HZ.zeroLoc s ≠ 0
+  quotient_eq_prefactor :
+    ∀ s : ℂ,
+      (∀ i : ι, s ≠ HZ.zeroLoc i) →
+        entireRiemannXi s / infiniteHadamardProduct HZ.zeroLoc s
+          = prefactor s
+
 end OverflowResidueRH

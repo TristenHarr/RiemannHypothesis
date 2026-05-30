@@ -223,4 +223,26 @@ noncomputable def firstTenRiemannZerosFluctuationData : FluctuationMeasureData :
   FluctuationMeasureData.ofXiSmooth
     riemannZeroOrdinatesExt unitMultiplicity 10
 
+/-- 🌟🌟🌟 **PROVED — finite Stieltjes decompositions pass to the
+limit.**
+
+This is the abstract limit step behind the Stieltjes explicit formula:
+if finite Hadamard/zero contributions `A F` converge to `Z`, finite
+tails `Tail F` converge to `L`, and each finite stage decomposes as
+`A F = M + Tail F`, then the limiting contribution decomposes as
+`Z = M + L`. -/
+theorem stieltjes_limit_identity_of_finite_decompositions
+    {ι : Type} {A Tail : Finset ι → ℂ} {Z M L : ℂ}
+    (hA : Tendsto A Filter.atTop (𝓝 Z))
+    (hTail : Tendsto Tail Filter.atTop (𝓝 L))
+    (hEq : ∀ F : Finset ι, A F = M + Tail F) :
+    Z = M + L := by
+  have hA_model :
+      Tendsto (fun F : Finset ι => M + Tail F) Filter.atTop (𝓝 Z) :=
+    hA.congr' (Filter.Eventually.of_forall fun F => hEq F)
+  have hModel :
+      Tendsto (fun F : Finset ι => M + Tail F) Filter.atTop (𝓝 (M + L)) :=
+    tendsto_const_nhds.add hTail
+  exact tendsto_nhds_unique hA_model hModel
+
 end OverflowResidueRH
