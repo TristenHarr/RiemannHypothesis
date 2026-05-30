@@ -55,6 +55,8 @@ DEFAULT_LEAF_PREFIXES = [OR + "BacklundTuring"]
 
 
 def run_lean(skip_build: bool) -> None:
+    # NB: the extractor reads theorem proofs via `value? (allowOpaque := true)` — `value?`
+    # hides theorem/opaque bodies by default, which would drop every proof-only dependency.
     if not skip_build:
         print(f"[depgraph] lake build {MONOLITH_MOD} ...", file=sys.stderr)
         subprocess.run(["lake", "build", MONOLITH_MOD], cwd=REPO, check=True)

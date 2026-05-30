@@ -153,14 +153,6 @@ alias CompletedXiLogDerivativeSourceAFZ_of_hadamardProductData :=
 /-- DEPRECATED: use `EntireXiLogDerivativeSourceAwayFromZeros`. -/
 abbrev EntireXiLogDerivativeSourceAFZ := EntireXiLogDerivativeSourceAwayFromZeros
 
-/-- DEPRECATED: use `OrderedFluctuationMeasureData` (the `Phase1IBP` namespace is a banned name). -/
-abbrev Phase1IBP.OrderedFluctuationMeasureData :=
-  _root_.OverflowResidueRH.OrderedFluctuationMeasureData
-
-/-- DEPRECATED: use `smoothCountingPrimitive` (the `Phase1IBP` namespace is a banned name). -/
-noncomputable alias Phase1IBP.smoothCountingPrimitive :=
-  _root_.OverflowResidueRH.smoothCountingPrimitive
-
 -- Wave 1.
 
 /-- DEPRECATED: use `CompletedXi.LogDerivSourceAwayFromZeros.of_entireXi`. -/
@@ -171,18 +163,10 @@ noncomputable alias CompletedXiLogDerivativeSourceAFZ.of_entireXi :=
 noncomputable alias canonicalEntireXiLogDerivativeSourceAFZ :=
   _root_.OverflowResidueRH.canonicalEntireXiLogDerivativeSourceAwayFromZeros
 
-/-- DEPRECATED: use `discreteCountingPrimitive` (the `Phase1IBP` namespace is a banned name). -/
-noncomputable alias Phase1IBP.discreteCountingPrimitive :=
-  _root_.OverflowResidueRH.discreteCountingPrimitive
-
--- Wave 2. `AFZ` jargon expanded; the banned `Phase1IBP` namespace de-namespaced.
+-- Wave 2. `AFZ` jargon expanded.
 
 /-- DEPRECATED: use `canonicalCompletedXiLogDerivativeSourceAwayFromZeros`. -/
 noncomputable alias canonicalCompletedXiLogDerivativeSourceAFZ :=
   _root_.OverflowResidueRH.canonicalCompletedXiLogDerivativeSourceAwayFromZeros
-
-/-- DEPRECATED: use `finiteFluctuationPrimitive` (the `Phase1IBP` namespace is a banned name). -/
-noncomputable alias Phase1IBP.finiteFluctuationPrimitive :=
-  _root_.OverflowResidueRH.finiteFluctuationPrimitive
 
 end OverflowResidueRH

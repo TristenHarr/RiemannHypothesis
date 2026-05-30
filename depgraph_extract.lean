@@ -23,6 +23,30 @@ partial def stripHyps (isO : Name → Bool) : Expr → Array Name → Array Name
       stripHyps isO b acc
   | e, acc => (acc, e)
 
+/-- Resolve raw used-constants to real dependency NODES, transitively expanding through Lean's
+    auto-generated internal aux decls (`._proof_N`, `.match_N`, …). Those aux decls carry genuine
+    proof-obligation dependencies but are filtered out as nodes, so without expansion a decl's
+    proof-only deps that live inside its `_proof_N` lemma are invisible. Recurse ONLY through
+    internal-detail aux decls — a normal decl dep is kept as-is, never transitively closed. -/
+partial def expandDeps (env : Environment) (isO : Name → Bool)
+    : List Name → NameSet → Array Name → Array Name
+  | [], _, acc => acc
+  | c :: rest, seen, acc =>
+      if seen.contains c then expandDeps env isO rest seen acc
+      else
+        let seen := seen.insert c
+        if !isO c then expandDeps env isO rest seen acc
+        else if c.isInternalDetail then
+          match env.find? c with
+          | some cci =>
+              let vu := match cci.value? (allowOpaque := true) with
+                | some v => v.getUsedConstants
+                | none => #[]
+              let u := cci.type.getUsedConstants ++ vu
+              expandDeps env isO (u.toList ++ rest) seen acc
+          | none => expandDeps env isO rest seen acc
+        else expandDeps env isO rest seen (acc.push c)
+
 run_cmd do
   let env ← getEnv
   let pfx : Name := `OverflowResidueRH
@@ -48,7 +72,11 @@ run_cmd do
         | some idx => toString (mods[idx.toNat]!)
         | none => "current"
       let tdeps := ci.type.getUsedConstants
-      let vdeps := match ci.value? with | some v => v.getUsedConstants | none => #[]
+      -- `allowOpaque := true` is ESSENTIAL: `value?` hides theorem/opaque proofs by default
+      -- (`thmInfo => if allowOpaque then some value else none`), so without it every theorem's
+      -- proof-only dependencies are invisible and the spine under-counts edges.
+      let vdeps := match ci.value? (allowOpaque := true) with
+        | some v => v.getUsedConstants | none => #[]
       -- For a structure/inductive, the field types live in its constructor, not its `: Type`
       -- type. Fold the constructor's deps + argument-type heads (the fields) into this decl so
       -- that `structure Foo where f : Bar` records the dependency on `Bar`.
@@ -60,7 +88,9 @@ run_cmd do
                             (ds ++ cci.type.getUsedConstants, hs ++ h2)
               | none => (ds, hs)) ((#[] : Array Name), (#[] : Array Name))
         | _ => (#[], #[])
-      let deps := ((tdeps ++ vdeps ++ ctorDeps).filter (fun d => isO d && d != n)).toList.eraseDups
+      -- Expand through `._proof_N`/`.match_N` aux decls so proof-obligation deps are not lost.
+      let deps := (expandDeps env isO (tdeps ++ vdeps ++ ctorDeps).toList {} #[]
+                    |>.filter (fun d => d != n)).toList.eraseDups
       let (hyps0, conclE) := stripHyps isO ci.type #[]
       let hypsU := ((hyps0 ++ ctorHyps).filter (fun h => h != n)).toList.eraseDups
       let concl := match conclE.getAppFn.constName? with

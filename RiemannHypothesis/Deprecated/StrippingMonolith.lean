@@ -50783,8 +50783,7 @@ lemma finiteFluctuationPrimitive_left
     finiteFluctuationPrimitive D T T
       =
     discreteCountingPrimitive D.toFluctuationMeasureData T T := by
-  simp [finiteFluctuationPrimitive, _root_.OverflowResidueRH.finiteFluctuationPrimitive,
-    smoothCountingPrimitive_self]
+  simp [finiteFluctuationPrimitive, smoothCountingPrimitive_self]
 
 /-- ⭐ **PROVED — when there is no zero atom at `T`, the discrete count
 at `X = T` vanishes.** Optional convention; keeps boundary atoms
@@ -50952,7 +50951,7 @@ theorem finiteFluctuationKernelPartial_endpoint_corrected_ibp
       -
     finiteFluctuationEndpointCorrection D x y T X m := by
   rw [finiteFluctuationKernelPartial_raw_ibp D x y T X hn hT hTX hy]
-  unfold finiteFluctuationPrimitive _root_.OverflowResidueRH.finiteFluctuationPrimitive finiteFluctuationRawRemainder
+  unfold finiteFluctuationPrimitive finiteFluctuationRawRemainder
         finiteFluctuationEndpointCorrection
         discreteKernelEndpointCorrection
         discreteAbelEndpointCorrection
@@ -51813,7 +51812,7 @@ lemma finiteFluctuationDerivativeIntegral_expand
     ∫ u in T..X,
       smoothCountingPrimitive T u
         * pairedCauchyImKernelDeriv x y u := by
-  unfold finiteFluctuationDerivativeIntegral finiteFluctuationPrimitive _root_.OverflowResidueRH.finiteFluctuationPrimitive
+  unfold finiteFluctuationDerivativeIntegral finiteFluctuationPrimitive
   have h_pointwise : ∀ u : ℝ,
       (discreteCountingPrimitive D.toFluctuationMeasureData T u
         - smoothCountingPrimitive T u) * pairedCauchyImKernelDeriv x y u
@@ -51899,7 +51898,7 @@ lemma finiteFluctuationPrimitive_left_zero_of_no_atom
     (D : OrderedFluctuationMeasureData) (T : ℝ)
     (hnoT : ∀ j ∈ Finset.range D.n, D.Z j ≠ T) :
     finiteFluctuationPrimitive D T T = 0 := by
-  unfold finiteFluctuationPrimitive _root_.OverflowResidueRH.finiteFluctuationPrimitive
+  unfold finiteFluctuationPrimitive
   rw [discreteCountingPrimitive_left_zero_of_no_atom D.toFluctuationMeasureData T hnoT,
       smoothCountingPrimitive_self]
   ring
@@ -55009,13 +55008,13 @@ obligations for the §CXCIX finite fluctuation primitive
 * `derivative_integrable` — finite-window interval integrability of
   the IBP derivative-side integrand. -/
 structure FiniteFluctuationLogEnvelopeData
-    (D : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ) : Prop where
+    (D : OrderedFluctuationMeasureData) (T0 : ℝ) : Prop where
   log_envelope_from_T :
     ∀ {z : ℂ} {T u : ℝ},
       10 ≤ T → T ≤ 140 → 0 < z.im →
       2 * (1 + |z.re| + z.im) ≤ T →
       T ≤ u →
-      |Phase1IBP.finiteFluctuationPrimitive D T0 u|
+      |finiteFluctuationPrimitive D T0 u|
         ≤ (slabCD T).1 * Real.log u + (slabCD T).2
   derivative_integrable :
     ∀ {z : ℂ} {T X : ℝ},
@@ -55024,16 +55023,16 @@ structure FiniteFluctuationLogEnvelopeData
       T ≤ X →
       IntervalIntegrable
         (fun u =>
-          Phase1IBP.finiteFluctuationPrimitive D T0 u
+          finiteFluctuationPrimitive D T0 u
             * pairedCauchyImKernelDeriv z.re z.im u)
         MeasureTheory.volume T X
 
 /-- 🌟 **PROVED — concrete → abstract log-envelope data.** -/
 theorem realIBPLogEnvelopeData_of_finiteFluctuation
-    (D : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (D : OrderedFluctuationMeasureData) (T0 : ℝ)
     (H : FiniteFluctuationLogEnvelopeData D T0) :
     RealIBPLogEnvelopeData
-      (fun u => Phase1IBP.finiteFluctuationPrimitive D T0 u) where
+      (fun u => finiteFluctuationPrimitive D T0 u) where
   log_envelope_from_T := by
     intro z T h10 h140 hy hregime u hTu
     exact H.log_envelope_from_T h10 h140 hy hregime hTu
@@ -55046,12 +55045,12 @@ fluctuation primitive.** Composes §CCXXIII's
 `realIBPFamilyData_of_logEnvelope` with the concrete log-envelope
 bundle. -/
 theorem realIBPFamilyData_of_finiteFluctuation
-    (D : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (D : OrderedFluctuationMeasureData) (T0 : ℝ)
     (H : FiniteFluctuationLogEnvelopeData D T0) :
     RealIBPFamilyData
-      (fun u => Phase1IBP.finiteFluctuationPrimitive D T0 u) :=
+      (fun u => finiteFluctuationPrimitive D T0 u) :=
   realIBPFamilyData_of_logEnvelope
-    (fun u => Phase1IBP.finiteFluctuationPrimitive D T0 u)
+    (fun u => finiteFluctuationPrimitive D T0 u)
     (realIBPLogEnvelopeData_of_finiteFluctuation D T0 H)
 
 /-- 📦 **`FiniteFluctuationRegularityData D T0`** — finer split of the
@@ -55061,14 +55060,14 @@ integrand. Either piece can in principle be discharged from existing
 §CXCVIII work on the discrete sum decomposition and the explicit
 smooth primitive. -/
 structure FiniteFluctuationRegularityData
-    (D : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ) : Prop where
+    (D : OrderedFluctuationMeasureData) (T0 : ℝ) : Prop where
   discrete_part_integrable :
     ∀ {z : ℂ} {T X : ℝ}, 10 ≤ T → T ≤ 140 → 0 < z.im →
       2 * (1 + |z.re| + z.im) ≤ T →
       T ≤ X →
       IntervalIntegrable
         (fun u =>
-          Phase1IBP.discreteCountingPrimitive D.toFluctuationMeasureData T0 u
+          discreteCountingPrimitive D.toFluctuationMeasureData T0 u
             * pairedCauchyImKernelDeriv z.re z.im u)
         MeasureTheory.volume T X
   smooth_part_integrable :
@@ -55077,7 +55076,7 @@ structure FiniteFluctuationRegularityData
       T ≤ X →
       IntervalIntegrable
         (fun u =>
-          Phase1IBP.smoothCountingPrimitive T0 u
+          smoothCountingPrimitive T0 u
             * pairedCauchyImKernelDeriv z.re z.im u)
         MeasureTheory.volume T X
 
@@ -55086,14 +55085,14 @@ Given finer per-component integrability, recovers the
 `derivative_integrable` of `FiniteFluctuationLogEnvelopeData`. Uses
 `(a - b) · c = a·c - b·c` pointwise + `IntervalIntegrable.sub`. -/
 theorem finiteFluctuation_derivative_integrable_of_regular
-    (D : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (D : OrderedFluctuationMeasureData) (T0 : ℝ)
     (R : FiniteFluctuationRegularityData D T0) :
     ∀ {z : ℂ} {T X : ℝ}, 10 ≤ T → T ≤ 140 → 0 < z.im →
       2 * (1 + |z.re| + z.im) ≤ T →
       T ≤ X →
       IntervalIntegrable
         (fun u =>
-          Phase1IBP.finiteFluctuationPrimitive D T0 u
+          finiteFluctuationPrimitive D T0 u
             * pairedCauchyImKernelDeriv z.re z.im u)
         MeasureTheory.volume T X := by
   intro z T X h10 h140 hy hregime hTX
@@ -55101,15 +55100,15 @@ theorem finiteFluctuation_derivative_integrable_of_regular
   have hS := R.smooth_part_integrable h10 h140 hy hregime hTX
   have hfunc_eq :
       (fun u =>
-        Phase1IBP.finiteFluctuationPrimitive D T0 u
+        finiteFluctuationPrimitive D T0 u
           * pairedCauchyImKernelDeriv z.re z.im u)
       = (fun u =>
-          Phase1IBP.discreteCountingPrimitive D.toFluctuationMeasureData T0 u
+          discreteCountingPrimitive D.toFluctuationMeasureData T0 u
             * pairedCauchyImKernelDeriv z.re z.im u
-          - Phase1IBP.smoothCountingPrimitive T0 u
+          - smoothCountingPrimitive T0 u
             * pairedCauchyImKernelDeriv z.re z.im u) := by
     funext u
-    unfold Phase1IBP.finiteFluctuationPrimitive finiteFluctuationPrimitive
+    unfold finiteFluctuationPrimitive
     ring
   rw [hfunc_eq]
   exact hN.sub hS
@@ -55140,9 +55139,9 @@ theorem finiteFluctuation_derivative_integrable_of_regular
 /-- **Per-`i` indicator term for the any-window discrete primitive.**
 Mirrors `Phase1IBP.discreteKernelDerivIndicatorTerm` but with the
 two-condition indicator that appears in
-`Phase1IBP.discreteCountingPrimitive D T0 u` for arbitrary `T0`. -/
+`discreteCountingPrimitive D T0 u` for arbitrary `T0`. -/
 noncomputable def discreteCountingKernelDerivTermAnyWindow
-    (D : Phase1IBP.OrderedFluctuationMeasureData)
+    (D : OrderedFluctuationMeasureData)
     (x y T0 : ℝ) (i : ℕ) : ℝ → ℝ :=
   fun u =>
     (if T0 ≤ D.Z i ∧ D.Z i ≤ u then (D.mult i : ℝ) else 0)
@@ -55154,7 +55153,7 @@ the §CXCVIII single-indicator pattern (use
 `Phase1IBP.indicator_kernel_deriv_term_intervalIntegrable`); in the
 `>` case, the integrand is identically zero. -/
 lemma discreteCountingKernelDerivTermAnyWindow_intervalIntegrable
-    (D : Phase1IBP.OrderedFluctuationMeasureData)
+    (D : OrderedFluctuationMeasureData)
     (x y T0 T X : ℝ) (i : ℕ) (hy : 0 < y) :
     IntervalIntegrable
       (discreteCountingKernelDerivTermAnyWindow D x y T0 i)
@@ -55193,11 +55192,11 @@ finite window**, without an `OrderedWindow` hypothesis. Generalizes
 to the case where the primitive's lower cutoff `T0` is decoupled from
 the integration window `[T, X]`. -/
 lemma discreteCountingPrimitive_mul_kernelDeriv_intervalIntegrable_anyWindow
-    (D : Phase1IBP.OrderedFluctuationMeasureData)
+    (D : OrderedFluctuationMeasureData)
     (x y T0 T X : ℝ) (hy : 0 < y) :
     IntervalIntegrable
       (fun u =>
-        Phase1IBP.discreteCountingPrimitive D.toFluctuationMeasureData T0 u
+        discreteCountingPrimitive D.toFluctuationMeasureData T0 u
           * pairedCauchyImKernelDeriv x y u)
       MeasureTheory.volume T X := by
   have h_sum_fun :
@@ -55234,7 +55233,7 @@ After this lands, the only field of `FiniteFluctuationLogEnvelopeData`
 that remains unproved is `log_envelope_from_T` (the Turing/Backlund
 bound). -/
 theorem finiteFluctuationRegularityData_of_existing_integrability
-    (D : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (D : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10) :
     FiniteFluctuationRegularityData D T0 := by
   refine ⟨?_, ?_⟩
@@ -55245,7 +55244,7 @@ theorem finiteFluctuationRegularityData_of_existing_integrability
     have hT0_le_T : T0 ≤ T := le_trans hT0_le_10 h10
     have hT0_le_X : T0 ≤ X := le_trans hT0_le_T hTX
     have h_big : IntervalIntegrable
-        (fun u => Phase1IBP.smoothCountingPrimitive T0 u
+        (fun u => smoothCountingPrimitive T0 u
                     * pairedCauchyImKernelDeriv z.re z.im u)
         MeasureTheory.volume T0 X :=
       Phase1IBP.smoothCountingPrimitive_mul_kernelDeriv_intervalIntegrable
@@ -55283,14 +55282,14 @@ Turing-style log envelope.** Assembles the bundle by passing
 `derivative_integrable` via §CCXXIV +
 `finiteFluctuationRegularityData_of_existing_integrability`. -/
 theorem finiteFluctuationLogEnvelopeData_of_turingBound
-    (D : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (D : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive D T0 u|
+        |finiteFluctuationPrimitive D T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2) :
     FiniteFluctuationLogEnvelopeData D T0 where
   log_envelope_from_T := by
@@ -55308,17 +55307,17 @@ primitive, gated only by the Turing bound.** Composes §CCXXIV's
 `realIBPFamilyData_of_finiteFluctuation` with
 `finiteFluctuationLogEnvelopeData_of_turingBound`. -/
 theorem realIBPFamilyData_of_finiteFluctuation_turingBound
-    (D : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (D : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive D T0 u|
+        |finiteFluctuationPrimitive D T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2) :
     RealIBPFamilyData
-      (fun u => Phase1IBP.finiteFluctuationPrimitive D T0 u) :=
+      (fun u => finiteFluctuationPrimitive D T0 u) :=
   realIBPFamilyData_of_finiteFluctuation D T0
     (finiteFluctuationLogEnvelopeData_of_turingBound
       D T0 hT0_pos hT0_le_10 hTuring)
@@ -55337,14 +55336,14 @@ Final dependency surface for the finite-fluctuation route:
 
 Conclusion: `XiPullbackAntiHerglotzTarget`. -/
 theorem XiPullbackAntiHerglotzTarget_of_finiteFluctuation_trueKernelTail
-    (D : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (D : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive D T0 u|
+        |finiteFluctuationPrimitive D T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (Model : ActualCloudDensityModelData)
     (error : ℂ → ℂ)
@@ -55354,14 +55353,14 @@ theorem XiPullbackAntiHerglotzTarget_of_finiteFluctuation_trueKernelTail
         logDerivativeResponse XiPullback z = Model.M.model z + error z)
     (Dtail :
       TrueKernelTailData
-        (fun u => Phase1IBP.finiteFluctuationPrimitive D T0 u)
+        (fun u => finiteFluctuationPrimitive D T0 u)
         (realIBPFamilyData_of_finiteFluctuation_turingBound
           D T0 hT0_pos hT0_le_10 hTuring)
         error)
     (Cover : LowHighBandCoverData) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_trueKernelTailData'
-    (fun u => Phase1IBP.finiteFluctuationPrimitive D T0 u)
+    (fun u => finiteFluctuationPrimitive D T0 u)
     (realIBPFamilyData_of_finiteFluctuation_turingBound
       D T0 hT0_pos hT0_le_10 hTuring)
     Model error hdecomp Dtail Cover
@@ -55446,7 +55445,7 @@ for the finite-fluctuation `S`.
 Note: this does *not* depend on the Turing bound — only on
 `0 < T0 ≤ 10` and the §CCXXV regularity inhabit theorem. -/
 theorem wrap_int_of_finiteFluctuation
-    (D : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (D : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10) :
     ∀ {z : ℂ} {T X : ℝ}, 10 ≤ T → T ≤ 140 → 0 < z.im →
       2 * (1 + |z.re| + z.im) ≤ T →
@@ -55454,20 +55453,20 @@ theorem wrap_int_of_finiteFluctuation
       IntervalIntegrable
         (fun u =>
           pairedCauchyComplexKernelDeriv u z *
-            ((Phase1IBP.finiteFluctuationPrimitive D T0 u : ℝ) : ℂ))
+            ((finiteFluctuationPrimitive D T0 u : ℝ) : ℂ))
         MeasureTheory.volume T X := by
   intro z T X h10 h140 hy hregime hTX
   have hreg := finiteFluctuationRegularityData_of_existing_integrability
     D T0 hT0_pos hT0_le_10
   have hreal : IntervalIntegrable
-      (fun u => Phase1IBP.finiteFluctuationPrimitive D T0 u
+      (fun u => finiteFluctuationPrimitive D T0 u
                   * pairedCauchyImKernelDeriv z.re z.im u)
       MeasureTheory.volume T X :=
     finiteFluctuation_derivative_integrable_of_regular D T0 hreg
       h10 h140 hy hregime hTX
   have hz : upperHalfPoint z.re z.im = z := upperHalfPoint_re_im z
   have hwrap := wrapKernel_intervalIntegrable_of_real_derivative_integrable
-    (fun u => Phase1IBP.finiteFluctuationPrimitive D T0 u)
+    (fun u => finiteFluctuationPrimitive D T0 u)
     z.re z.im T X hreal
   rw [hz] at hwrap
   exact hwrap
@@ -55476,7 +55475,7 @@ theorem wrap_int_of_finiteFluctuation
 -- §CCXXVIII. True-kernel finite-window integrability
 -- =====================================================================
 -- Chips away at `TrueKernelTailData.true_int` for the finite-fluctuation
--- `S = Phase1IBP.finiteFluctuationPrimitive D T0` by:
+-- `S = finiteFluctuationPrimitive D T0` by:
 --   1. defining a per-`i` true-kernel indicator term;
 --   2. proving its interval integrability (indicator × continuous kernel);
 --   3. summing for the discrete part;
@@ -55495,7 +55494,7 @@ theorem wrap_int_of_finiteFluctuation
 /-- **Per-`i` true-kernel indicator term.** Top-level definition to
 keep the elaborator cheap inside `IntervalIntegrable.sum`. -/
 noncomputable def discreteCountingTrueKernelTerm
-    (D : Phase1IBP.OrderedFluctuationMeasureData)
+    (D : OrderedFluctuationMeasureData)
     (T0 : ℝ) (z : ℂ) (i : ℕ) : ℝ → ℂ :=
   fun u =>
     pairedCauchyComplexKernelTrue u z
@@ -55507,7 +55506,7 @@ an indicator × continuous-kernel pattern (built via `.indicator
 measurableSet_Ici` on each `IntegrableOn` half); in the `>` case, the
 integrand is identically zero. -/
 lemma discreteCountingTrueKernelTerm_intervalIntegrable
-    (D : Phase1IBP.OrderedFluctuationMeasureData)
+    (D : OrderedFluctuationMeasureData)
     (T0 T X : ℝ) (z : ℂ) (i : ℕ) (hz : z.im ≠ 0) :
     IntervalIntegrable
       (discreteCountingTrueKernelTerm D T0 z i)
@@ -55555,12 +55554,12 @@ on any finite window.** Discrete counting primitive times true kernel.
 Proof: sum of per-`i` indicator terms, then bridge via `Finset.mul_sum`
 + `push_cast` to identify with the primitive's defining sum. -/
 lemma discreteCountingPrimitive_trueKernel_intervalIntegrable
-    (D : Phase1IBP.OrderedFluctuationMeasureData)
+    (D : OrderedFluctuationMeasureData)
     (T0 T X : ℝ) (z : ℂ) (hz : z.im ≠ 0) :
     IntervalIntegrable
       (fun u =>
         pairedCauchyComplexKernelTrue u z
-          * ((Phase1IBP.discreteCountingPrimitive
+          * ((discreteCountingPrimitive
               D.toFluctuationMeasureData T0 u : ℝ) : ℂ))
       MeasureTheory.volume T X := by
   have h_sum_fun : IntervalIntegrable
@@ -55573,7 +55572,7 @@ lemma discreteCountingPrimitive_trueKernel_intervalIntegrable
   simp only [Finset.sum_apply, discreteCountingTrueKernelTerm]
   rw [← Finset.mul_sum]
   congr 1
-  unfold Phase1IBP.discreteCountingPrimitive discreteCountingPrimitive
+  unfold discreteCountingPrimitive
   push_cast
   refine Finset.sum_congr rfl (fun i _ => ?_)
   by_cases hc : T0 ≤ D.Z i ∧ D.Z i ≤ u
@@ -55590,16 +55589,16 @@ lemma smoothCountingPrimitive_trueKernel_intervalIntegrable
     IntervalIntegrable
       (fun u =>
         pairedCauchyComplexKernelTrue u z
-          * ((Phase1IBP.smoothCountingPrimitive T0 u : ℝ) : ℂ))
+          * ((smoothCountingPrimitive T0 u : ℝ) : ℂ))
       MeasureTheory.volume T X := by
   have h_S_cont : ContinuousOn
-      (fun u => ((Phase1IBP.smoothCountingPrimitive T0 u : ℝ) : ℂ))
+      (fun u => ((smoothCountingPrimitive T0 u : ℝ) : ℂ))
       (Set.Icc T X) := by
     intro u hu
     have hT0_le_u : T0 ≤ u := le_trans hT0_le_T hu.1
     have h_deriv := Phase1IBP.smoothCountingPrimitive_hasDerivAt hT0_pos hT0_le_u
     have h_real_cont : ContinuousAt
-        (fun v => Phase1IBP.smoothCountingPrimitive T0 v) u :=
+        (fun v => smoothCountingPrimitive T0 v) u :=
       h_deriv.differentiableAt.continuousAt
     exact
       (Complex.continuous_ofReal.continuousAt.comp h_real_cont).continuousWithinAt
@@ -55612,7 +55611,7 @@ lemma smoothCountingPrimitive_trueKernel_intervalIntegrable
   have h_prod_cont : ContinuousOn
       (fun u =>
         pairedCauchyComplexKernelTrue u z
-          * ((Phase1IBP.smoothCountingPrimitive T0 u : ℝ) : ℂ))
+          * ((smoothCountingPrimitive T0 u : ℝ) : ℂ))
       (Set.Icc T X) :=
     h_k_cont.mul h_S_cont
   exact ContinuousOn.intervalIntegrable_of_Icc hTX h_prod_cont
@@ -55622,13 +55621,13 @@ is interval-integrable.** Reassembles the discrete and smooth parts
 via `IntervalIntegrable.sub` after distributing
 `trueKernel · ((N - Ssmooth : ℝ) : ℂ)` pointwise. -/
 lemma finiteFluctuationPrimitive_trueKernel_intervalIntegrable
-    (D : Phase1IBP.OrderedFluctuationMeasureData)
+    (D : OrderedFluctuationMeasureData)
     (T0 T X : ℝ) (z : ℂ)
     (hT0_pos : 0 < T0) (hT0_le_T : T0 ≤ T) (hTX : T ≤ X) (hz : z.im ≠ 0) :
     IntervalIntegrable
       (fun u =>
         pairedCauchyComplexKernelTrue u z *
-          ((Phase1IBP.finiteFluctuationPrimitive D T0 u : ℝ) : ℂ))
+          ((finiteFluctuationPrimitive D T0 u : ℝ) : ℂ))
       MeasureTheory.volume T X := by
   have hdisc := discreteCountingPrimitive_trueKernel_intervalIntegrable
     D T0 T X z hz
@@ -55637,15 +55636,15 @@ lemma finiteFluctuationPrimitive_trueKernel_intervalIntegrable
   have hfunc_eq :
       (fun u =>
         pairedCauchyComplexKernelTrue u z *
-          ((Phase1IBP.finiteFluctuationPrimitive D T0 u : ℝ) : ℂ))
+          ((finiteFluctuationPrimitive D T0 u : ℝ) : ℂ))
       = (fun u =>
           pairedCauchyComplexKernelTrue u z
-            * ((Phase1IBP.discreteCountingPrimitive
+            * ((discreteCountingPrimitive
                 D.toFluctuationMeasureData T0 u : ℝ) : ℂ)
           - pairedCauchyComplexKernelTrue u z
-            * ((Phase1IBP.smoothCountingPrimitive T0 u : ℝ) : ℂ)) := by
+            * ((smoothCountingPrimitive T0 u : ℝ) : ℂ)) := by
     funext u
-    unfold Phase1IBP.finiteFluctuationPrimitive finiteFluctuationPrimitive
+    unfold finiteFluctuationPrimitive
     push_cast
     ring
   rw [hfunc_eq]
@@ -55662,7 +55661,7 @@ Like §CCXXVII's `wrap_int_of_finiteFluctuation`, this version adds
 arbitrary `X`, but the practical use case (improper integral partial
 sums) only ever uses `T ≤ X`. -/
 theorem true_int_of_finiteFluctuation
-    (D : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (D : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10) :
     ∀ {z : ℂ} {T X : ℝ}, 10 ≤ T → T ≤ 140 → 0 < z.im →
       2 * (1 + |z.re| + z.im) ≤ T →
@@ -55670,7 +55669,7 @@ theorem true_int_of_finiteFluctuation
       IntervalIntegrable
         (fun u =>
           pairedCauchyComplexKernelTrue u z *
-            ((Phase1IBP.finiteFluctuationPrimitive D T0 u : ℝ) : ℂ))
+            ((finiteFluctuationPrimitive D T0 u : ℝ) : ℂ))
         MeasureTheory.volume T X := by
   intro z T X h10 h140 hy hregime hTX
   have hT0_le_T : T0 ≤ T := le_trans hT0_le_10 h10
@@ -56133,14 +56132,14 @@ of `trueKernel · finiteFluctuation` over `[T, X]` converge as `X → ∞`.
 Routes through `improperComplexIntegralConverges_of_normMajorant` with
 the log majorant from §CCXXIX-4a and the integrability from §CCXXVIII. -/
 theorem trueKernelComplexTail_converges_at
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     {z : ℂ} {T : ℝ}
     (h10 : 10 ≤ T) (h140 : T ≤ 140) (hy : 0 < z.im)
@@ -56149,7 +56148,7 @@ theorem trueKernelComplexTail_converges_at
       Tendsto
         (fun X : ℝ =>
           complexDensityTailPartial pairedCauchyComplexKernelTrue
-            (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+            (fun u => finiteFluctuationPrimitive Dzero T0 u)
             T X z)
         Filter.atTop (𝓝 L) := by
   have hTpos : 0 < T := lt_of_lt_of_le (by norm_num : (0 : ℝ) < 10) h10
@@ -56162,20 +56161,20 @@ theorem trueKernelComplexTail_converges_at
     trueKernelLogMajorantConverges (slabCD T).1 (slabCD T).2 T hTpos
   have hS_eventual :
       ∀ᶠ u in Filter.atTop,
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2 := by
     filter_upwards [Filter.eventually_ge_atTop T] with u hTu
     exact hTuring h10 h140 hy hregime hTu
   have hbound_uhp :=
     trueKernel_integrand_norm_le_logMajorant_eventually
-      (S := fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+      (S := fun u => finiteFluctuationPrimitive Dzero T0 u)
       (C := (slabCD T).1) (D := (slabCD T).2)
       (x := z.re) (y := z.im) hS_eventual
   have hzUHP : upperHalfPoint z.re z.im = z := upperHalfPoint_re_im z
   have hbound :
       ∀ᶠ u in Filter.atTop,
         ‖pairedCauchyComplexKernelTrue u z
-            * ((Phase1IBP.finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ)‖
+            * ((finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ)‖
           ≤ trueKernelLogMajorant (slabCD T).1 (slabCD T).2 u := by
     filter_upwards [hbound_uhp] with u hu
     rw [hzUHP] at hu
@@ -56183,7 +56182,7 @@ theorem trueKernelComplexTail_converges_at
   apply improperComplexIntegralConverges_of_normMajorant
     (f := fun u =>
       pairedCauchyComplexKernelTrue u z *
-        ((Phase1IBP.finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ))
+        ((finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ))
     (M := trueKernelLogMajorant (slabCD T).1 (slabCD T).2)
     (T := T)
     (LM := -trueKernelLogMajorantPrimitive (slabCD T).1 (slabCD T).2 T)
@@ -56200,14 +56199,14 @@ theorem trueKernelComplexTail_converges_at
 to extract the limit guaranteed by `trueKernelComplexTail_converges_at`
 inside the adaptive band; outside the band, defined as 0. -/
 noncomputable def trueKernelAdaptiveTail
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (T : ℝ) (z : ℂ) : ℂ :=
   if h : 10 ≤ T ∧ T ≤ 140 ∧ 0 < z.im ∧
@@ -56224,18 +56223,18 @@ The full `conv` field of `TrueKernelTailData` for the finite-fluctuation
 `S`. Uses `Classical.choose_spec` to identify the tail value with the
 guaranteed limit, then transports via `dif_pos` for the adaptive band. -/
 noncomputable def adaptiveComplexConverges_trueKernel_of_turingBound
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2) :
     AdaptiveComplexDensityTailFamilyConverges
       pairedCauchyComplexKernelTrue
-      (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u) where
+      (fun u => finiteFluctuationPrimitive Dzero T0 u) where
   tail := trueKernelAdaptiveTail Dzero T0 hT0_pos hT0_le_10 hTuring
   tendsto := by
     intro T z h10 h140 hy hregime
@@ -56464,14 +56463,14 @@ fluctuation primitive (Turing-gated).** Assembles `conv` from §CCXXIX-4b,
 `true_int_atTop` from §CCXXVIII, `wrap_int_atTop` from §CCXXVII; the
 `error_im_eq_tail_im` field remains user-supplied (xi-specific). -/
 noncomputable def trueKernelTailDataAtTop_of_finiteFluctuation
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (error : ℂ → ℂ)
     (herror :
@@ -56481,7 +56480,7 @@ noncomputable def trueKernelTailDataAtTop_of_finiteFluctuation
           ((adaptiveComplexConverges_trueKernel_of_turingBound
               Dzero T0 hT0_pos hT0_le_10 hTuring).tail T z).im) :
     TrueKernelTailDataAtTop
-      (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+      (fun u => finiteFluctuationPrimitive Dzero T0 u)
       (realIBPFamilyData_of_finiteFluctuation_turingBound
         Dzero T0 hT0_pos hT0_le_10 hTuring)
       error where
@@ -56504,14 +56503,14 @@ chain.** Combines `trueKernelTailDataAtTop_of_finiteFluctuation` with
 the atTop capstone. The only xi-specific obligations remaining are
 `hTuring` (Turing bound), `Model`, `hdecomp`, `herror`, and `Cover`. -/
 theorem XiPullbackAntiHerglotzTarget_of_finiteFluctuation_trueKernelTailDataAtTop
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (Model : ActualCloudDensityModelData)
     (error : ℂ → ℂ)
@@ -56528,7 +56527,7 @@ theorem XiPullbackAntiHerglotzTarget_of_finiteFluctuation_trueKernelTailDataAtTo
     (Cover : LowHighBandCoverData) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_trueKernelTailDataAtTop
-    (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+    (fun u => finiteFluctuationPrimitive Dzero T0 u)
     (realIBPFamilyData_of_finiteFluctuation_turingBound
       Dzero T0 hT0_pos hT0_le_10 hTuring)
     Model error hdecomp
@@ -56563,14 +56562,14 @@ This is a `Type` (not `Prop`) because `Model.M` carries data.
 Parameterized by the Turing-bound hypothesis so `herror` can reference
 the constructed tail `trueKernelAdaptiveTail`. -/
 structure XiActualTailDecompositionData
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2) where
   Model   : ActualCloudDensityModelData
   error   : ℂ → ℂ
@@ -56599,14 +56598,14 @@ finite-fluctuation Route B. The decomposition's `herror` is the only
 xi-specific obligation in `XiActualTailDecompositionData` that isn't
 forced by the model fields. -/
 theorem XiPullbackAntiHerglotzTarget_of_XiActualTailDecompositionData
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (X : XiActualTailDecompositionData Dzero T0 hT0_pos hT0_le_10 hTuring)
     (Cover : LowHighBandCoverData) :
@@ -56739,14 +56738,14 @@ hTuring + XiActualTailDecompositionData + LowHighBandData
 ```
 -/
 theorem XiPullbackAntiHerglotzTarget_of_XiActualTailDecompositionData_lowHigh
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (X : XiActualTailDecompositionData Dzero T0 hT0_pos hT0_le_10 hTuring)
     (B : LowHighBandData) :
@@ -56820,14 +56819,14 @@ three-piece decomposition.** End-to-end constructor: takes the
 produces the full `XiActualTailDecompositionData`. Discharges
 `hdecomp` automatically via `hdecomp_of_XiLogDerivativeDecompositionPieces`. -/
 noncomputable def XiActualTailDecompositionData.ofPieces
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (Model : ActualCloudDensityModelData)
     (error : ℂ → ℂ)
@@ -57622,14 +57621,14 @@ zeroDensity pieces.** Combines:
 
 Discharges `hdecomp` via §CCXXXIV automatically. -/
 noncomputable def XiActualTailDecompositionData.ofZeroDensityPieces
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -57667,14 +57666,14 @@ End-to-end conditional capstone using:
 
 ⟹ `XiPullbackAntiHerglotzTarget`. -/
 theorem XiPullbackAntiHerglotzTarget_of_zeroDensityPieces
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -57731,14 +57730,14 @@ Fields:
   `Λ[Ξ] z = finiteCloud z + smoothTail z + fluctTail z` on adaptive band;
 * `fluctTail_im_eq_trueTail` — the constructed-tail Im match. -/
 structure XiLogDerivativeFormulaPieces
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -57773,14 +57772,14 @@ pairedFiniteCloudFromZeros us` and `smoothTailPart :=
 zeroDensitySmoothTailModel Tsmooth hTsmooth_ge`; forwards `fluctTailPart`,
 `model_eq`, `error_eq`, `xi_formula`. -/
 noncomputable def XiLogDerivativeDecompositionPieces.ofFormulaPieces
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {hT0_pos : 0 < T0} {hT0_le_10 : T0 ≤ 10}
     {hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2}
     {us : List ℝ}
     {M : CloudDensityTailModelDecomposition}
@@ -57802,14 +57801,14 @@ noncomputable def XiLogDerivativeDecompositionPieces.ofFormulaPieces
 constructor with the formula-pieces bundle. The `herror` Im-match
 field is discharged automatically via `F.error_eq` + `F.fluctTail_im_eq_trueTail`. -/
 noncomputable def XiActualTailDecompositionData.ofFormulaPieces
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -57836,14 +57835,14 @@ beyond Turing/Backlund and the band coverage are the four xi-specific
 identity-layer fields (`model_eq`, `error_eq`, `xi_formula`,
 `fluctTail_im_eq_trueTail`) bundled in `XiLogDerivativeFormulaPieces`. -/
 theorem XiPullbackAntiHerglotzTarget_of_formulaPieces
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -57878,14 +57877,14 @@ theorem XiPullbackAntiHerglotzTarget_of_formulaPieces
 `error = fluctTailPart`.** Eliminates `error_eq` by definition. The
 remaining substantive fields are `hmodel`, `hxi`, `herror`. -/
 noncomputable def XiLogDerivativeFormulaPieces.ofErrorAsFluctTail
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -57935,14 +57934,14 @@ hTuring
 
 All four xi-specific claims are visible, named, and propositional. -/
 theorem XiPullbackAntiHerglotzTarget_of_errorFormula
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -58031,14 +58030,14 @@ herror.** Like `ofErrorAsFluctTail` but using the canonical adaptive
 `fluctTail_im_eq_trueTail` field is recovered by `htail_indep`
 bridging from the canonical `T` to any other adaptive `T`. -/
 noncomputable def XiLogDerivativeFormulaPieces.ofErrorAsCanonicalTail
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -58098,14 +58097,14 @@ per `z`, mathematically honest about the raw-tail T-dependence: the
 extra `htail_indep` hypothesis carries the Im-independence claim
 explicitly (rather than baking it into the structure of `herror`). -/
 theorem XiPullbackAntiHerglotzTarget_of_errorFormula_canonical
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -58210,14 +58209,14 @@ Proof: both tails are pointwise limits of complex partials; for
 `X ≥ T₂` the partial at `T₁` splits via §CCXLVI-1; the finite
 `[T₁, T₂]` partial is constant in `X`; uniqueness of limits closes. -/
 theorem trueKernelAdaptiveTail_eq_finite_add_tail
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     {z : ℂ} {T₁ T₂ : ℝ}
     (h1 : 10 ≤ T₁) (h1' : T₁ ≤ 140) (hy : 0 < z.im)
@@ -58227,7 +58226,7 @@ theorem trueKernelAdaptiveTail_eq_finite_add_tail
     (h12 : T₁ ≤ T₂) :
     trueKernelAdaptiveTail Dzero T0 hT0_pos hT0_le_10 hTuring T₁ z =
       complexDensityTailPartial pairedCauchyComplexKernelTrue
-        (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+        (fun u => finiteFluctuationPrimitive Dzero T0 u)
         T₁ T₂ z
       + trueKernelAdaptiveTail Dzero T0 hT0_pos hT0_le_10 hTuring T₂ z := by
   -- Local helper: convergence directly to `trueKernelAdaptiveTail ... T z`
@@ -58235,7 +58234,7 @@ theorem trueKernelAdaptiveTail_eq_finite_add_tail
       2 * (1 + |z.re| + z.im) ≤ T →
       Tendsto (fun X : ℝ =>
         complexDensityTailPartial pairedCauchyComplexKernelTrue
-          (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+          (fun u => finiteFluctuationPrimitive Dzero T0 u)
           T X z)
       Filter.atTop
       (𝓝 (trueKernelAdaptiveTail Dzero T0 hT0_pos hT0_le_10 hTuring T z)) := by
@@ -58256,13 +58255,13 @@ theorem trueKernelAdaptiveTail_eq_finite_add_tail
   have hT2_conv := hconv_at h2 h2' hr2
   have hsplit_ev : ∀ᶠ X : ℝ in Filter.atTop,
       complexDensityTailPartial pairedCauchyComplexKernelTrue
-        (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+        (fun u => finiteFluctuationPrimitive Dzero T0 u)
         T₁ X z =
       complexDensityTailPartial pairedCauchyComplexKernelTrue
-        (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+        (fun u => finiteFluctuationPrimitive Dzero T0 u)
         T₁ T₂ z +
       complexDensityTailPartial pairedCauchyComplexKernelTrue
-        (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+        (fun u => finiteFluctuationPrimitive Dzero T0 u)
         T₂ X z := by
     filter_upwards [Filter.eventually_ge_atTop T₂] with X hT2X
     have h1X : T₁ ≤ X := le_trans h12 hT2X
@@ -58271,36 +58270,36 @@ theorem trueKernelAdaptiveTail_eq_finite_add_tail
         Dzero T0 hT0_pos hT0_le_10 h1 h1' hy hr1 h1X
     exact complexDensityTailPartial_add_adjacent
       pairedCauchyComplexKernelTrue
-      (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+      (fun u => finiteFluctuationPrimitive Dzero T0 u)
       z h12 hT2X hInt
   have h_const_finite :
       Tendsto (fun _ : ℝ =>
         complexDensityTailPartial pairedCauchyComplexKernelTrue
-          (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+          (fun u => finiteFluctuationPrimitive Dzero T0 u)
           T₁ T₂ z) Filter.atTop
       (𝓝 (complexDensityTailPartial pairedCauchyComplexKernelTrue
-        (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+        (fun u => finiteFluctuationPrimitive Dzero T0 u)
         T₁ T₂ z)) := tendsto_const_nhds
   have h_sum_tendsto :
       Tendsto (fun X : ℝ =>
         complexDensityTailPartial pairedCauchyComplexKernelTrue
-          (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+          (fun u => finiteFluctuationPrimitive Dzero T0 u)
           T₁ T₂ z +
         complexDensityTailPartial pairedCauchyComplexKernelTrue
-          (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+          (fun u => finiteFluctuationPrimitive Dzero T0 u)
           T₂ X z) Filter.atTop
       (𝓝 (complexDensityTailPartial pairedCauchyComplexKernelTrue
-        (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+        (fun u => finiteFluctuationPrimitive Dzero T0 u)
         T₁ T₂ z +
         trueKernelAdaptiveTail Dzero T0 hT0_pos hT0_le_10 hTuring T₂ z)) :=
     h_const_finite.add hT2_conv
   have hT1_to_sum :
       Tendsto (fun X : ℝ =>
         complexDensityTailPartial pairedCauchyComplexKernelTrue
-          (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+          (fun u => finiteFluctuationPrimitive Dzero T0 u)
           T₁ X z) Filter.atTop
       (𝓝 (complexDensityTailPartial pairedCauchyComplexKernelTrue
-        (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+        (fun u => finiteFluctuationPrimitive Dzero T0 u)
         T₁ T₂ z +
         trueKernelAdaptiveTail Dzero T0 hT0_pos hT0_le_10 hTuring T₂ z)) :=
     h_sum_tendsto.congr' (hsplit_ev.mono (fun X hX => hX.symm))
@@ -58313,19 +58312,19 @@ theorem lands on the explicit real integral
   `(tail T₁).im − (tail T₂).im
      = ∫_{T₁}^{T₂} S(u) · pairedCauchyImKernelDeriv z.re z.im u du`,
 
-where `S = Phase1IBP.finiteFluctuationPrimitive Dzero T0`. This is the
+where `S = finiteFluctuationPrimitive Dzero T0`. This is the
 honest cutoff-dependence — `htail_indep` holds (in Im) iff the RHS
 vanishes; in general it does not, and any formula combining `model`
 with `error` must absorb this finite correction. -/
 theorem trueKernelAdaptiveTail_im_sub_eq_finite_real_integral
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     {z : ℂ} {T₁ T₂ : ℝ}
     (h1 : 10 ≤ T₁) (h1' : T₁ ≤ 140) (hy : 0 < z.im)
@@ -58336,7 +58335,7 @@ theorem trueKernelAdaptiveTail_im_sub_eq_finite_real_integral
     (trueKernelAdaptiveTail Dzero T0 hT0_pos hT0_le_10 hTuring T₁ z).im -
     (trueKernelAdaptiveTail Dzero T0 hT0_pos hT0_le_10 hTuring T₂ z).im
       = ∫ u in T₁..T₂,
-          Phase1IBP.finiteFluctuationPrimitive Dzero T0 u *
+          finiteFluctuationPrimitive Dzero T0 u *
             pairedCauchyImKernelDeriv z.re z.im u := by
   have hadd := trueKernelAdaptiveTail_eq_finite_add_tail
     Dzero T0 hT0_pos hT0_le_10 hTuring
@@ -58347,7 +58346,7 @@ theorem trueKernelAdaptiveTail_im_sub_eq_finite_real_integral
       (trueKernelAdaptiveTail Dzero T0 hT0_pos hT0_le_10 hTuring T₁ z).im -
       (trueKernelAdaptiveTail Dzero T0 hT0_pos hT0_le_10 hTuring T₂ z).im =
       (complexDensityTailPartial pairedCauchyComplexKernelTrue
-        (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+        (fun u => finiteFluctuationPrimitive Dzero T0 u)
         T₁ T₂ z).im := by
     linarith
   rw [him_diff]
@@ -58358,24 +58357,24 @@ theorem trueKernelAdaptiveTail_im_sub_eq_finite_real_integral
     Dzero T0 hT0_pos hT0_le_10 h1 h1' hy hr1 h12
   have hInt_true_uhp : IntervalIntegrable
       (fun u => pairedCauchyComplexKernelTrue u (upperHalfPoint z.re z.im) *
-        ((Phase1IBP.finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ))
+        ((finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ))
       MeasureTheory.volume T₁ T₂ := by
     rw [hzUHP]; exact hInt_true
   have hInt_wrap_uhp : IntervalIntegrable
       (fun u => pairedCauchyComplexKernelDeriv u (upperHalfPoint z.re z.im) *
-        ((Phase1IBP.finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ))
+        ((finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ))
       MeasureTheory.volume T₁ T₂ := by
     rw [hzUHP]; exact hInt_wrap
   have h_im_swap_uhp :=
     complexDensityTailPartial_im_eq_of_kernelImCompatible
       pairedCauchyComplexKernelTrue_imCompatible
-      (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+      (fun u => finiteFluctuationPrimitive Dzero T0 u)
       z.re z.im T₁ T₂ hInt_true_uhp hInt_wrap_uhp
   rw [hzUHP] at h_im_swap_uhp
   rw [h_im_swap_uhp]
   have h_deriv_uhp :=
     complexDensityTailPartial_im_eq_derivativeSidePartial
-      (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+      (fun u => finiteFluctuationPrimitive Dzero T0 u)
       z.re z.im T₁ T₂
   rw [hzUHP] at h_deriv_uhp
   rw [h_deriv_uhp]
@@ -58425,10 +58424,10 @@ lemma intervalIntegral_symm_apply
 argument to `intervalIntegral_symm_apply` without making Lean unfold
 the heavy correction definition. -/
 noncomputable def trueKernelTailCorrectionIntegrand
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ) (z : ℂ) :
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ) (z : ℂ) :
     ℝ → ℝ :=
   fun u =>
-    Phase1IBP.finiteFluctuationPrimitive Dzero T0 u *
+    finiteFluctuationPrimitive Dzero T0 u *
       pairedCauchyImKernelDeriv z.re z.im u
 
 /-- **Finite real cutoff-correction.** The explicit `[Tc, T]`
@@ -58444,7 +58443,7 @@ via the named top-level `trueKernelTailCorrectionIntegrand` so the
 symmetry lemma can avoid a `whnf` explosion on Mathlib's
 `intervalIntegral.integral_symm`. -/
 noncomputable def trueKernelTailCorrection
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (Tc T : ℝ) (z : ℂ) : ℝ :=
   ∫ u in Tc..T, trueKernelTailCorrectionIntegrand Dzero T0 z u
 
@@ -58453,7 +58452,7 @@ the integrand is now a named top-level term, so
 `intervalIntegral_symm_apply` receives `f` explicitly and Lean never
 needs to unfold heavy definitions during unification. -/
 theorem trueKernelTailCorrection_symm
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 a b : ℝ) (z : ℂ) :
+    (Dzero : OrderedFluctuationMeasureData) (T0 a b : ℝ) (z : ℂ) :
     trueKernelTailCorrection Dzero T0 a b z =
       - trueKernelTailCorrection Dzero T0 b a z := by
   unfold trueKernelTailCorrection
@@ -58466,14 +58465,14 @@ cutoff-correction term that absorbs the difference between the raw
 tail at the canonical adaptive `T` and the raw tail at the
 package-supplied `T`. No tail Im-independence is asserted. -/
 def HErrorCanonicalCorrected
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (error : ℂ → ℂ) : Prop :=
   ∀ {z : ℂ} {T : ℝ},
@@ -58494,14 +58493,14 @@ analysis on whether `canonicalAdaptiveT z ≤ T` or `T ≤ canonicalAdaptiveT z`
 In the second case `intervalIntegral.integral_symm` flips the sign so
 the same final formula recovers. -/
 theorem fluctTail_im_eq_trueTail_of_HErrorCanonicalCorrected
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (error : ℂ → ℂ)
     (herror_corr : HErrorCanonicalCorrected
@@ -58550,14 +58549,14 @@ from §CCXLVI) instead of the over-strong `htail_indep`. The
 `fluctTail_im_eq_trueTail` field is recovered through the bridge
 theorem above. -/
 noncomputable def XiLogDerivativeFormulaPieces.ofErrorAsCanonicalTailCorrected
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -58595,14 +58594,14 @@ corrected cutoff-dependence interface. No `htail_indep` hypothesis —
 the cutoff correction is carried explicitly by `herror_corr`
 (`HErrorCanonicalCorrected`). -/
 theorem XiPullbackAntiHerglotzTarget_of_errorFormula_canonicalCorrected
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -58653,14 +58652,14 @@ theorem XiPullbackAntiHerglotzTarget_of_errorFormula_canonicalCorrected
 `error` rather than as a definition of a corrected hypothesis. Useful
 when stating the xi analytic target. -/
 def ErrorMatchesCanonicalCorrectedTail
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (error : ℂ → ℂ) : Prop :=
   HErrorCanonicalCorrected Dzero T0 hT0_pos hT0_le_10 hTuring error
@@ -58679,14 +58678,14 @@ Once a single inhabitant of this structure is produced, the front-door
 theorem `XiPullbackAntiHerglotzTarget_of_XiLogDerivativeFormulaData`
 closes everything. -/
 structure XiLogDerivativeFormulaData
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -58717,14 +58716,14 @@ structure XiLogDerivativeFormulaData
 `XiLogDerivativeFormulaData`.** Forwards all three identity fields
 to `XiLogDerivativeFormulaPieces.ofErrorAsCanonicalTailCorrected`. -/
 noncomputable def XiLogDerivativeFormulaData.to_formulaPieces
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {hT0_pos : 0 < T0} {hT0_le_10 : T0 ≤ 10}
     {hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2}
     {us : List ℝ}
     {M : CloudDensityTailModelDecomposition}
@@ -58750,14 +58749,14 @@ The full Route B conditional capstone now reads:
 The only substantive xi-specific obligations are the three fields of
 `XiLogDerivativeFormulaData`. -/
 theorem XiPullbackAntiHerglotzTarget_of_XiLogDerivativeFormulaData
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -58839,14 +58838,14 @@ are exactly:
   • `low`, `high` (low/high local analytic packages);
   • `hcover` (three-way cover of the open upper half-plane). -/
 theorem XiPullbackAntiHerglotzTarget_of_XiLogDerivativeFormulaData_lowHighPackages
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -59098,14 +59097,14 @@ The cover is discharged automatically by
 `lowMidHighCover_of_high_complement`, since the high package's region
 is `highComplementRegion` by construction. -/
 theorem XiPullbackAntiHerglotzTarget_of_XiLogDerivativeFormulaData_routeABands
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -59161,14 +59160,14 @@ reduction. The guarded predicates only ask for the analytic bound where
 `errorMargin_at_XiPullback_zero_of_decomp` via the totalization algebra.
 This is the version Path B should be threaded through. -/
 theorem XiPullbackAntiHerglotzTarget_of_XiLogDerivativeFormulaData_routeABandsAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -59242,19 +59241,19 @@ Specializes to the mid-band version (with `(C, D) = slabCD T`) when
 version (with `(C, D) = (1/2, 49/20)`) when `T ≥ 140` and the Turing
 bound is available there. -/
 theorem trueKernelComplexTail_converges_at_of_logEnvelope
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0)
     {C D T : ℝ} {z : ℂ}
     (hT0_le_T : T0 ≤ T) (hTpos : 0 < T) (hy : 0 < z.im)
     (hSlogEnv :
       ∀ᶠ u in Filter.atTop,
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ C * Real.log u + D) :
     ∃ L : ℂ,
       Tendsto
         (fun X : ℝ =>
           complexDensityTailPartial pairedCauchyComplexKernelTrue
-            (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+            (fun u => finiteFluctuationPrimitive Dzero T0 u)
             T X z)
         Filter.atTop (𝓝 L) := by
   have hMconv :
@@ -59265,13 +59264,13 @@ theorem trueKernelComplexTail_converges_at_of_logEnvelope
     trueKernelLogMajorantConverges C D T hTpos
   have hbound_uhp :=
     trueKernel_integrand_norm_le_logMajorant_eventually
-      (S := fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+      (S := fun u => finiteFluctuationPrimitive Dzero T0 u)
       (C := C) (D := D) (x := z.re) (y := z.im) hSlogEnv
   have hzUHP : upperHalfPoint z.re z.im = z := upperHalfPoint_re_im z
   have hbound :
       ∀ᶠ u in Filter.atTop,
         ‖pairedCauchyComplexKernelTrue u z
-            * ((Phase1IBP.finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ)‖
+            * ((finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ)‖
           ≤ trueKernelLogMajorant C D u := by
     filter_upwards [hbound_uhp] with u hu
     rw [hzUHP] at hu
@@ -59279,7 +59278,7 @@ theorem trueKernelComplexTail_converges_at_of_logEnvelope
   apply improperComplexIntegralConverges_of_normMajorant
     (f := fun u =>
       pairedCauchyComplexKernelTrue u z *
-        ((Phase1IBP.finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ))
+        ((finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ))
     (M := trueKernelLogMajorant C D)
     (T := T)
     (LM := -trueKernelLogMajorantPrimitive C D T)
@@ -59312,13 +59311,13 @@ pass straight through to
 `trueKernelComplexTail_converges_at_of_logEnvelope`; no extra
 constraints needed at this layer. -/
 noncomputable def trueKernelTailOfLogEnvelope
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0)
     {C D T : ℝ} {z : ℂ}
     (hT0_le_T : T0 ≤ T) (hTpos : 0 < T) (hy : 0 < z.im)
     (hSlogEnv :
       ∀ᶠ u in Filter.atTop,
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ C * Real.log u + D) : ℂ :=
   Classical.choose
     (trueKernelComplexTail_converges_at_of_logEnvelope
@@ -59327,18 +59326,18 @@ noncomputable def trueKernelTailOfLogEnvelope
 /-- 🌟 **PROVED — partials converge to `trueKernelTailOfLogEnvelope`.**
 Direct `Classical.choose_spec` of §CCLIII's existence theorem. -/
 theorem trueKernelTailOfLogEnvelope_tendsto
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0)
     {C D T : ℝ} {z : ℂ}
     (hT0_le_T : T0 ≤ T) (hTpos : 0 < T) (hy : 0 < z.im)
     (hSlogEnv :
       ∀ᶠ u in Filter.atTop,
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ C * Real.log u + D) :
     Tendsto
       (fun X : ℝ =>
         complexDensityTailPartial pairedCauchyComplexKernelTrue
-          (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+          (fun u => finiteFluctuationPrimitive Dzero T0 u)
           T X z)
       Filter.atTop
       (𝓝 (trueKernelTailOfLogEnvelope
@@ -59367,19 +59366,19 @@ without the `10 ≤ T ≤ 140` constraint. Uses
 `Phase1IBP.smoothCountingPrimitive_mul_kernelDeriv_intervalIntegrable`
 on `[T0, X]` + `IntervalIntegrable.mono_set` for the smooth part. -/
 theorem finiteFluctuationPrimitive_kernelDeriv_intervalIntegrable_generic
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 T X x y : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 T X x y : ℝ)
     (hT0_pos : 0 < T0)
     (hT0_le_T : T0 ≤ T)
     (hTX : T ≤ X)
     (hy : 0 < y) :
     IntervalIntegrable
       (fun u =>
-        Phase1IBP.finiteFluctuationPrimitive Dzero T0 u *
+        finiteFluctuationPrimitive Dzero T0 u *
           pairedCauchyImKernelDeriv x y u)
       MeasureTheory.volume T X := by
   have hN : IntervalIntegrable
       (fun u =>
-        Phase1IBP.discreteCountingPrimitive Dzero.toFluctuationMeasureData T0 u
+        discreteCountingPrimitive Dzero.toFluctuationMeasureData T0 u
           * pairedCauchyImKernelDeriv x y u)
       MeasureTheory.volume T X :=
     discreteCountingPrimitive_mul_kernelDeriv_intervalIntegrable_anyWindow
@@ -59387,14 +59386,14 @@ theorem finiteFluctuationPrimitive_kernelDeriv_intervalIntegrable_generic
   have hT0_le_X : T0 ≤ X := le_trans hT0_le_T hTX
   have hS_big : IntervalIntegrable
       (fun u =>
-        Phase1IBP.smoothCountingPrimitive T0 u
+        smoothCountingPrimitive T0 u
           * pairedCauchyImKernelDeriv x y u)
       MeasureTheory.volume T0 X :=
     Phase1IBP.smoothCountingPrimitive_mul_kernelDeriv_intervalIntegrable
       hT0_pos hT0_le_X x hy
   have hS : IntervalIntegrable
       (fun u =>
-        Phase1IBP.smoothCountingPrimitive T0 u
+        smoothCountingPrimitive T0 u
           * pairedCauchyImKernelDeriv x y u)
       MeasureTheory.volume T X := by
     refine hS_big.mono_set ?_
@@ -59402,15 +59401,15 @@ theorem finiteFluctuationPrimitive_kernelDeriv_intervalIntegrable_generic
     exact Set.Icc_subset_Icc_left hT0_le_T
   have hfunc_eq :
       (fun u =>
-        Phase1IBP.finiteFluctuationPrimitive Dzero T0 u
+        finiteFluctuationPrimitive Dzero T0 u
           * pairedCauchyImKernelDeriv x y u)
       = (fun u =>
-          Phase1IBP.discreteCountingPrimitive Dzero.toFluctuationMeasureData T0 u
+          discreteCountingPrimitive Dzero.toFluctuationMeasureData T0 u
             * pairedCauchyImKernelDeriv x y u
-          - Phase1IBP.smoothCountingPrimitive T0 u
+          - smoothCountingPrimitive T0 u
             * pairedCauchyImKernelDeriv x y u) := by
     funext u
-    unfold Phase1IBP.finiteFluctuationPrimitive finiteFluctuationPrimitive
+    unfold finiteFluctuationPrimitive
     ring
   rw [hfunc_eq]
   exact hN.sub hS
@@ -59434,18 +59433,18 @@ generic true-kernel tail.** Composition:
    fed with §CCLV-1 real integrability and the wrap-kernel bridge);
 4. `Tendsto.congr'` transports the limit. -/
 theorem trueKernelTailOfLogEnvelope_im_tendsto_realPartial
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0)
     {C D T : ℝ} {z : ℂ}
     (hT0_le_T : T0 ≤ T) (hTpos : 0 < T) (hy : 0 < z.im)
     (hSlogEnv :
       ∀ᶠ u in Filter.atTop,
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ C * Real.log u + D) :
     Tendsto
       (fun X : ℝ =>
         Phase1IBP.derivativeSidePartial
-          (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+          (fun u => finiteFluctuationPrimitive Dzero T0 u)
           z.re z.im T X)
       Filter.atTop
       (𝓝 (trueKernelTailOfLogEnvelope
@@ -59456,7 +59455,7 @@ theorem trueKernelTailOfLogEnvelope_im_tendsto_realPartial
       Tendsto
         (fun X : ℝ =>
           (complexDensityTailPartial pairedCauchyComplexKernelTrue
-            (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+            (fun u => finiteFluctuationPrimitive Dzero T0 u)
             T X z).im)
         Filter.atTop
         (𝓝 (trueKernelTailOfLogEnvelope
@@ -59465,7 +59464,7 @@ theorem trueKernelTailOfLogEnvelope_im_tendsto_realPartial
   have htrue_int : ∀ X, T ≤ X →
       IntervalIntegrable
         (fun u => pairedCauchyComplexKernelTrue u z *
-          ((Phase1IBP.finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ))
+          ((finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ))
         MeasureTheory.volume T X := by
     intro X hTX
     exact finiteFluctuationPrimitive_trueKernel_intervalIntegrable
@@ -59473,7 +59472,7 @@ theorem trueKernelTailOfLogEnvelope_im_tendsto_realPartial
   have hreal_int : ∀ X, T ≤ X →
       IntervalIntegrable
         (fun u =>
-          Phase1IBP.finiteFluctuationPrimitive Dzero T0 u
+          finiteFluctuationPrimitive Dzero T0 u
             * pairedCauchyImKernelDeriv z.re z.im u)
         MeasureTheory.volume T X := by
     intro X hTX
@@ -59482,17 +59481,17 @@ theorem trueKernelTailOfLogEnvelope_im_tendsto_realPartial
   have hwrap_int : ∀ X, T ≤ X →
       IntervalIntegrable
         (fun u => pairedCauchyComplexKernelDeriv u z *
-          ((Phase1IBP.finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ))
+          ((finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ))
         MeasureTheory.volume T X := by
     intro X hTX
     have hz : upperHalfPoint z.re z.im = z := upperHalfPoint_re_im z
     have hwrap := wrapKernel_intervalIntegrable_of_real_derivative_integrable
-      (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+      (fun u => finiteFluctuationPrimitive Dzero T0 u)
       z.re z.im T X (hreal_int X hTX)
     rw [hz] at hwrap
     exact hwrap
   have him_eq := trueKernel_im_eq_realPartial_eventually
-    (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+    (fun u => finiteFluctuationPrimitive Dzero T0 u)
     T z htrue_int hwrap_int
   exact him_complex.congr' him_eq
 
@@ -59520,7 +59519,7 @@ witness; §CCX bounds `|J|` by `-P(z.im, C, D, T)`; §CCXIII bridges
 `derivative_integral_limit_abs_le_majorant_tail` shape, plus the
 algebraic bridge's `1 ≤ T` requirement. -/
 theorem trueKernelTailOfLogEnvelope_im_bound
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0)
     {C D T : ℝ} {z : ℂ}
     (hT0_le_T : T0 ≤ T)
@@ -59531,7 +59530,7 @@ theorem trueKernelTailOfLogEnvelope_im_bound
     (hregime : 2 * (1 + |z.re| + z.im) ≤ T)
     (hS_T :
       ∀ u, T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ C * Real.log u + D) :
     |(trueKernelTailOfLogEnvelope
       Dzero T0 hT0_pos hT0_le_T hTpos hy
@@ -59540,7 +59539,7 @@ theorem trueKernelTailOfLogEnvelope_im_bound
         exact hS_T u hu)).im|
       ≤ closedFormSErrorBoundCD C D z.im T := by
   have hSlogEnv : ∀ᶠ u in Filter.atTop,
-      |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+      |finiteFluctuationPrimitive Dzero T0 u|
         ≤ C * Real.log u + D := by
     filter_upwards [Filter.eventually_ge_atTop T] with u hu
     exact hS_T u hu
@@ -59550,7 +59549,7 @@ theorem trueKernelTailOfLogEnvelope_im_bound
       ∀ X, T ≤ X →
         IntervalIntegrable
           (fun u =>
-            Phase1IBP.finiteFluctuationPrimitive Dzero T0 u
+            finiteFluctuationPrimitive Dzero T0 u
               * pairedCauchyImKernelDeriv z.re z.im u)
           MeasureTheory.volume T X := by
     intro X hTX
@@ -59561,7 +59560,7 @@ theorem trueKernelTailOfLogEnvelope_im_bound
         Dzero T0 hT0_pos hT0_le_T hTpos hy hSlogEnv).im|
         ≤ -Phase1IBP.derivativeSideMajorantPrimitive z.im C D T :=
     Phase1IBP.derivative_integral_limit_abs_le_majorant_tail
-      (S := fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+      (S := fun u => finiteFluctuationPrimitive Dzero T0 u)
       (C := C) (D := D) (x := z.re) (y := z.im) (T := T)
       hy hTpos hC hD hregime hS_T hInt hJ
   exact le_trans hmajor
@@ -59590,7 +59589,7 @@ content remaining at this layer is exactly `herror_high`: it pins
 `Im(error z)` to `Im(trueKernelTailOfLogEnvelope (1/2) (49/20) T z)`
 on the high band. Once supplied, §CCLV-3 closes the chain. -/
 theorem highTErrorControlled_of_highTuringLogEnvelope
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (error : ℂ → ℂ)
     (hHighLog :
@@ -59598,7 +59597,7 @@ theorem highTErrorControlled_of_highTuringLogEnvelope
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (herror_high :
       ∀ {z : ℂ} {T : ℝ}
@@ -59750,14 +59749,14 @@ Specializes `routeABands` to `error := xiResidualError M`. The
 `xiResidualError_decomp`; all remaining inputs (`F`, `lowCert`, `hlow`,
 `hhigh`) refer to the canonical residual. -/
 theorem XiPullbackAntiHerglotzTarget_of_residualFormulaData
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -59790,14 +59789,14 @@ its hypotheses are genuinely weaker than RH because the `XiPullback z ≠ 0`
 guard prevents the `a/0=0` totalization from being hidden inside an
 analytic obligation. -/
 theorem XiPullbackAntiHerglotzTarget_of_residualFormulaDataAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -59844,7 +59843,7 @@ target after canonicalization: for every UHP `z` on the high band, the
 canonical residual's `Im` agrees with the `Im` of the §CCLIV
 true-kernel tail at constants `(C, D) = (1/2, 49/20)`. -/
 def XiHighResidualTailIdentity
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (M : CloudDensityTailModelDecomposition)
     (hHighLog :
@@ -59852,7 +59851,7 @@ def XiHighResidualTailIdentity
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) : Prop :=
   ∀ {z : ℂ} {T : ℝ}
     (hT140 : 140 ≤ T) (hy : 0 < z.im)
@@ -59872,7 +59871,7 @@ from `XiHighResidualTailIdentity`.** Direct specialization of §CCLV-4
 `highTErrorControlled_of_highTuringLogEnvelope` with
 `error := xiResidualError M` and `herror_high := hIdentity`. -/
 theorem highTErrorControlled_of_XiHighResidualTailIdentity
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (M : CloudDensityTailModelDecomposition)
     (hHighLog :
@@ -59880,7 +59879,7 @@ theorem highTErrorControlled_of_XiHighResidualTailIdentity
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (hIdentity :
       XiHighResidualTailIdentity Dzero T0 hT0_pos hT0_le_140 M hHighLog) :
@@ -59909,14 +59908,14 @@ formula `Λ[Ξ] z = pairedFiniteCloud + smoothTail + xiResidualError M z`
 is the definitional `xiResidualError_decomp` rewritten through
 `hmodel`. -/
 theorem XiLogDerivativeFormulaData.ofResidual
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -59952,14 +59951,14 @@ just `hmodel` and `herror_corr`; `hdecomp` and `hxi` are both
 definitional. Remaining inputs: `hzeros`, `hmodel`, `herror_corr`, and
 a `B : LowHighBandData`. -/
 theorem XiPullbackAntiHerglotzTarget_of_residualModelAndCorrectedError
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (M : CloudDensityTailModelDecomposition)
@@ -60048,14 +60047,14 @@ loose parameters. The remaining xi-specific obligations are:
 * `herror_corr` — canonical-corrected residual identity;
 * the `LowHighBandData` `B` (assembled from §CCLI/§CCL packages + cover). -/
 theorem XiPullbackAntiHerglotzTarget_of_honestZeroDensityModel
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (Tsmooth : ℝ) (hTsmooth_ge : 2 * Real.pi ≤ Tsmooth)
@@ -60096,14 +60095,14 @@ xi residual, at every adaptive `(z, T)`. Identical in content to
 `HErrorCanonicalCorrected … (xiResidualError M)`, but named so the
 remaining xi analytic work has a sharp single target. -/
 structure XiResidualFormulaData
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (M : CloudDensityTailModelDecomposition) : Prop where
   residual_im_eq_canonical_tail :
@@ -60123,14 +60122,14 @@ The structure's single field is propositionally identical to
 `HErrorCanonicalCorrected … (xiResidualError M)`; this bridge just
 forwards it. -/
 theorem XiResidualFormulaData.to_herror_corr
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {hT0_pos : 0 < T0} {hT0_le_10 : T0 ≤ 10}
     {hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2}
     {M : CloudDensityTailModelDecomposition}
     (R : XiResidualFormulaData
@@ -60149,14 +60148,14 @@ input with the structured `R : XiResidualFormulaData`. Inputs:
 
 Plus the standard structural args + parallel-agent Turing/Backlund. -/
 theorem XiPullbackAntiHerglotzTarget_of_honestModel_residualFormula
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (Tsmooth : ℝ) (hTsmooth_ge : 2 * Real.pi ≤ Tsmooth)
@@ -60191,7 +60190,7 @@ theorem XiPullbackAntiHerglotzTarget_of_honestModel_residualFormula
 `XiResidualFormulaData`; kept separate because high-region `z` need
 not admit any mid-band cutoff. -/
 structure XiHighResidualFormulaData
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (M : CloudDensityTailModelDecomposition)
     (hHighLog :
@@ -60199,7 +60198,7 @@ structure XiHighResidualFormulaData
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) : Prop where
   residual_im_eq_highTail :
     XiHighResidualTailIdentity Dzero T0 hT0_pos hT0_le_140 M hHighLog
@@ -60209,7 +60208,7 @@ Composition: §CCLVIII bridges the residual Im identity into
 `highTErrorControlled (xiResidualError M)`; §CCL wraps that into a
 `LocalXiCloudDensityErrorPackage` with `region := highComplementRegion`. -/
 noncomputable def highLocalPackage_of_XiHighResidualFormulaData
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (M : CloudDensityTailModelDecomposition)
     (hzeros : M.zeros = zeros100ceil)
@@ -60219,7 +60218,7 @@ noncomputable def highLocalPackage_of_XiHighResidualFormulaData
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (H : XiHighResidualFormulaData Dzero T0 hT0_pos hT0_le_140 M hHighLog) :
     LocalXiCloudDensityErrorPackage :=
@@ -60265,21 +60264,21 @@ Internally assembles low and high local packages, discharges the
 three-way cover automatically (high region IS the mid complement), and
 threads through §CCLXI. -/
 theorem XiPullbackAntiHerglotzTarget_of_residualPackages
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (us : List ℝ)
     (Tsmooth : ℝ) (hTsmooth_ge : 2 * Real.pi ≤ Tsmooth)
@@ -60362,21 +60361,21 @@ internally via §CCLXIII's chain. The final theorem takes exactly six
 named xi-specific inputs (plus the two parallel-agent Turing inputs
 and the standard structural setup). -/
 theorem XiPullbackAntiHerglotzTarget_of_honestPackages
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (us : List ℝ)
     (Tsmooth : ℝ) (hTsmooth_ge : 2 * Real.pi ≤ Tsmooth)
@@ -60424,7 +60423,7 @@ theorem XiPullbackAntiHerglotzTarget_of_honestPackages
 /-- ⭐ **PROVED — trivial constructor** for `XiHighResidualFormulaData`
 from a direct proof of `XiHighResidualTailIdentity`. -/
 def XiHighResidualFormulaData.of_identity
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (M : CloudDensityTailModelDecomposition)
     (hHighLog :
@@ -60432,7 +60431,7 @@ def XiHighResidualFormulaData.of_identity
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (H : XiHighResidualTailIdentity Dzero T0 hT0_pos hT0_le_140 M hHighLog) :
     XiHighResidualFormulaData Dzero T0 hT0_pos hT0_le_140 M hHighLog :=
@@ -60449,7 +60448,7 @@ This is the natural shape produced by a high-band explicit formula
 that derives the residual as an improper integral of the true kernel
 against the finite-fluctuation primitive. -/
 theorem xiHighResidualTailIdentity_of_complex_tendsto
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (M : CloudDensityTailModelDecomposition)
     (hHighLog :
@@ -60457,7 +60456,7 @@ theorem xiHighResidualTailIdentity_of_complex_tendsto
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (hResTendsto :
       ∀ {z : ℂ} {T : ℝ},
@@ -60466,14 +60465,14 @@ theorem xiHighResidualTailIdentity_of_complex_tendsto
         Tendsto
           (fun X : ℝ =>
             complexDensityTailPartial pairedCauchyComplexKernelTrue
-              (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+              (fun u => finiteFluctuationPrimitive Dzero T0 u)
               T X z)
           Filter.atTop
           (𝓝 (xiResidualError M z))) :
     XiHighResidualTailIdentity Dzero T0 hT0_pos hT0_le_140 M hHighLog := by
   intro z T hT140 hy hregime
   have hSlogEnv : ∀ᶠ u in Filter.atTop,
-      |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+      |finiteFluctuationPrimitive Dzero T0 u|
         ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ) := by
     filter_upwards [Filter.eventually_ge_atTop T] with u hu
     exact hHighLog hT140 hy hregime hu
@@ -60481,7 +60480,7 @@ theorem xiHighResidualTailIdentity_of_complex_tendsto
       Tendsto
         (fun X : ℝ =>
           (complexDensityTailPartial pairedCauchyComplexKernelTrue
-            (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+            (fun u => finiteFluctuationPrimitive Dzero T0 u)
             T X z).im)
         Filter.atTop (𝓝 (xiResidualError M z).im) :=
     (Complex.continuous_im.tendsto _).comp (hResTendsto hT140 hy hregime)
@@ -60494,7 +60493,7 @@ theorem xiHighResidualTailIdentity_of_complex_tendsto
       Tendsto
         (fun X : ℝ =>
           (complexDensityTailPartial pairedCauchyComplexKernelTrue
-            (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+            (fun u => finiteFluctuationPrimitive Dzero T0 u)
             T X z).im)
         Filter.atTop
         (𝓝 (trueKernelTailOfLogEnvelope
@@ -60509,7 +60508,7 @@ Tendsto witness.** Convenience composition of
 `xiHighResidualTailIdentity_of_complex_tendsto` with the trivial
 structure wrapper. -/
 def XiHighResidualFormulaData.of_complex_tendsto
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (M : CloudDensityTailModelDecomposition)
     (hHighLog :
@@ -60517,7 +60516,7 @@ def XiHighResidualFormulaData.of_complex_tendsto
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (hResTendsto :
       ∀ {z : ℂ} {T : ℝ},
@@ -60526,7 +60525,7 @@ def XiHighResidualFormulaData.of_complex_tendsto
         Tendsto
           (fun X : ℝ =>
             complexDensityTailPartial pairedCauchyComplexKernelTrue
-              (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+              (fun u => finiteFluctuationPrimitive Dzero T0 u)
               T X z)
           Filter.atTop
           (𝓝 (xiResidualError M z))) :
@@ -60565,14 +60564,14 @@ Tendsto.** Top-level wrapper around the `tendsto` field of
 reuse downstream. Direct re-extraction from
 `trueKernelComplexTail_converges_at` + `dif_pos`. -/
 theorem trueKernelAdaptiveTail_tendsto
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     {z : ℂ} {T : ℝ}
     (h10 : 10 ≤ T) (h140 : T ≤ 140) (hy : 0 < z.im)
@@ -60580,7 +60579,7 @@ theorem trueKernelAdaptiveTail_tendsto
     Tendsto
       (fun X : ℝ =>
         complexDensityTailPartial pairedCauchyComplexKernelTrue
-          (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+          (fun u => finiteFluctuationPrimitive Dzero T0 u)
           T X z)
       Filter.atTop
       (𝓝 (trueKernelAdaptiveTail
@@ -60602,14 +60601,14 @@ theorem trueKernelAdaptiveTail_tendsto
 For every mid-band UHP `z`, the canonical residual's Im equals the
 canonical-T true-kernel adaptive tail's Im. No T-uniform claim. -/
 structure XiResidualCanonicalFormulaData
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (M : CloudDensityTailModelDecomposition) : Prop where
   residual_im_eq_canonical_tail :
@@ -60625,14 +60624,14 @@ structure XiResidualCanonicalFormulaData
 /-- ⭐ **PROVED — trivial constructor** for
 `XiResidualCanonicalFormulaData` from a direct Im identity. -/
 def XiResidualCanonicalFormulaData.of_identity
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (M : CloudDensityTailModelDecomposition)
     (h : ∀ {z : ℂ},
@@ -60652,14 +60651,14 @@ partials starting at `canonicalAdaptiveT z` for every mid-band `z`,
 then taking `.im` and applying `trueKernelAdaptiveTail_tendsto` +
 uniqueness gives the canonical-T Im identity. -/
 theorem xiResidualCanonicalTailIdentity_of_complex_tendsto
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (M : CloudDensityTailModelDecomposition)
     (hResTendsto :
@@ -60670,7 +60669,7 @@ theorem xiResidualCanonicalTailIdentity_of_complex_tendsto
         Tendsto
           (fun X : ℝ =>
             complexDensityTailPartial pairedCauchyComplexKernelTrue
-              (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+              (fun u => finiteFluctuationPrimitive Dzero T0 u)
               (canonicalAdaptiveT z) X z)
           Filter.atTop (𝓝 (xiResidualError M z))) :
     ∀ {z : ℂ},
@@ -60687,7 +60686,7 @@ theorem xiResidualCanonicalTailIdentity_of_complex_tendsto
       Tendsto
         (fun X : ℝ =>
           (complexDensityTailPartial pairedCauchyComplexKernelTrue
-            (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+            (fun u => finiteFluctuationPrimitive Dzero T0 u)
             (canonicalAdaptiveT z) X z).im)
         Filter.atTop (𝓝 (xiResidualError M z).im) :=
     (Complex.continuous_im.tendsto _).comp (hResTendsto hy hmid)
@@ -60699,7 +60698,7 @@ theorem xiResidualCanonicalTailIdentity_of_complex_tendsto
       Tendsto
         (fun X : ℝ =>
           (complexDensityTailPartial pairedCauchyComplexKernelTrue
-            (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+            (fun u => finiteFluctuationPrimitive Dzero T0 u)
             (canonicalAdaptiveT z) X z).im)
         Filter.atTop
         (𝓝 (trueKernelAdaptiveTail
@@ -60713,14 +60712,14 @@ Tendsto witness.** Convenience composition of
 `xiResidualCanonicalTailIdentity_of_complex_tendsto` with the trivial
 structure wrapper. -/
 def XiResidualCanonicalFormulaData.of_complex_tendsto
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (M : CloudDensityTailModelDecomposition)
     (hResTendsto :
@@ -60731,7 +60730,7 @@ def XiResidualCanonicalFormulaData.of_complex_tendsto
         Tendsto
           (fun X : ℝ =>
             complexDensityTailPartial pairedCauchyComplexKernelTrue
-              (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+              (fun u => finiteFluctuationPrimitive Dzero T0 u)
               (canonicalAdaptiveT z) X z)
           Filter.atTop (𝓝 (xiResidualError M z))) :
     XiResidualCanonicalFormulaData Dzero T0 hT0_pos hT0_le_10 hTuring M :=
@@ -60761,14 +60760,14 @@ adaptive `T`.** Routes through §CCLV-3 + Tendsto uniqueness:
 the adaptive band (both are the X→∞ limit of the same complex
 partials), so the §CCLV-3 Im bound transfers. -/
 theorem trueKernelAdaptiveTail_im_bound
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     {z : ℂ} {T : ℝ}
     (h10 : 10 ≤ T) (h140 : T ≤ 140) (hy : 0 < z.im)
@@ -60779,11 +60778,11 @@ theorem trueKernelAdaptiveTail_im_bound
   have hT_ge_one : (1 : ℝ) ≤ T := by linarith
   have hT0_le_T : T0 ≤ T := le_trans hT0_le_10 h10
   have hS_T : ∀ u, T ≤ u →
-      |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+      |finiteFluctuationPrimitive Dzero T0 u|
         ≤ (slabCD T).1 * Real.log u + (slabCD T).2 :=
     fun u hu => hTuring h10 h140 hy hregime hu
   have hSlogEnv : ∀ᶠ u in Filter.atTop,
-      |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+      |finiteFluctuationPrimitive Dzero T0 u|
         ≤ (slabCD T).1 * Real.log u + (slabCD T).2 := by
     filter_upwards [Filter.eventually_ge_atTop T] with u hu
     exact hS_T u hu
@@ -60809,14 +60808,14 @@ theorem trueKernelAdaptiveTail_im_bound
 Combines `Rcanon` (residual.im = canonical tail.im) with §CCLXVI's
 `trueKernelAdaptiveTail_im_bound` at `T := canonicalAdaptiveT z`. -/
 theorem canonicalMidResidual_closedFormBound
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (M : CloudDensityTailModelDecomposition)
     (Rcanon : XiResidualCanonicalFormulaData
@@ -60841,14 +60840,14 @@ theorem canonicalMidResidual_closedFormBound
 Chains the closed-form bound (§CCLXVI step 2) with the slab cert
 (§CLXXXIVa `hclosed_on_10_140_zeros100ceil_slabCD`) at `T := canonicalAdaptiveT z`. -/
 theorem canonicalMidResidual_errorMargin
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (M : CloudDensityTailModelDecomposition)
     (hzeros : M.zeros = zeros100ceil)
@@ -60872,14 +60871,14 @@ whose `region` is the mid existential. No `Rmid` over-strong hypothesis;
 the canonical-T choice handles arbitrary `T` in the region via
 `canonicalAdaptiveT z`. -/
 noncomputable def midLocalPackage_of_canonicalResidualFormula
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (Tsmooth : ℝ) (hTsmooth_ge : 2 * Real.pi ≤ Tsmooth)
@@ -60906,21 +60905,21 @@ of the over-strong `Rmid : XiResidualFormulaData`. Assembles three
 local packages (low, mid via canonical, high) into a `XiCloudDensityCoveringFamily`
 covered by `low.region ∨ mid.region ∨ highComplementRegion`. -/
 theorem XiPullbackAntiHerglotzTarget_of_honestPackages_canonicalMid
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (us : List ℝ)
     (Tsmooth : ℝ) (hTsmooth_ge : 2 * Real.pi ≤ Tsmooth)
@@ -61040,21 +61039,21 @@ hTuring + hHighLog       (parallel agent)
 ```
 -/
 theorem XiPullbackAntiHerglotzTarget_of_honestPackages_lowCompact
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (us : List ℝ)
     (Tsmooth : ℝ) (hTsmooth_ge : 2 * Real.pi ≤ Tsmooth)
@@ -61097,7 +61096,7 @@ is purely the limit identity. The log envelope `hHighLog` is needed
 downstream when constructing `Rhigh : XiHighResidualFormulaData` to
 identify the limit value with `trueKernelTailOfLogEnvelope`. -/
 structure XiHighResidualAsTailLimit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition) : Prop where
   tendsto_high :
     ∀ {z : ℂ} {T : ℝ},
@@ -61106,7 +61105,7 @@ structure XiHighResidualAsTailLimit
       Tendsto
         (fun X : ℝ =>
           complexDensityTailPartial pairedCauchyComplexKernelTrue
-            (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+            (fun u => finiteFluctuationPrimitive Dzero T0 u)
             T X z)
         Filter.atTop
         (𝓝 (xiResidualError M z))
@@ -61116,7 +61115,7 @@ structure XiHighResidualAsTailLimit
 `XiHighResidualFormulaData.of_complex_tendsto`: a high-band tail-limit
 identity is exactly the input shape needed to inhabit `Rhigh`. -/
 def XiHighResidualFormulaData_of_tailLimit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (M : CloudDensityTailModelDecomposition)
     (hHighLog :
@@ -61124,7 +61123,7 @@ def XiHighResidualFormulaData_of_tailLimit
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (H : XiHighResidualAsTailLimit Dzero T0 M) :
     XiHighResidualFormulaData Dzero T0 hT0_pos hT0_le_140 M hHighLog :=
@@ -61214,21 +61213,21 @@ hTuring + hHighLog       (parallel agent)
 — five named xi-specific Props + two external Turing inputs. Every
 input is the result of a single sharp analytic theorem. -/
 theorem XiPullbackAntiHerglotzTarget_of_honestZeroDensity
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Tsmooth : ℝ) (hTsmooth_ge : 2 * Real.pi ≤ Tsmooth)
     (hLB : HonestSmoothTailRationalLB Tsmooth hTsmooth_ge)
@@ -62162,21 +62161,21 @@ internally by §CCLXXII-F3's `HonestSmoothTailRationalLB_twoPi`.
 `Tsmooth` is pinned to the canonical basepoint `2π`. No model-side
 obligations remain. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Rcanon : XiResidualCanonicalFormulaData
       Dzero T0 hT0_pos hT0_le_10 hTuring honestZeroDensityModelTwoPi)
@@ -62209,14 +62208,14 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel
 limit hypothesis.** Direct specialization of §CCLXVIII's
 `XiHighResidualFormulaData_of_tailLimit`. -/
 def Rhigh_twoPi_of_tailLimit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (H : XiHighResidualAsTailLimit Dzero T0 honestZeroDensityModelTwoPi) :
     XiHighResidualFormulaData
@@ -62245,21 +62244,21 @@ The `Hhigh_tailLimit` hypothesis is the natural shape produced by a
 Stieltjes-style high explicit formula. It does not mention
 `hHighLog`. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_highTailLimit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Rcanon : XiResidualCanonicalFormulaData
       Dzero T0 hT0_pos hT0_le_10 hTuring honestZeroDensityModelTwoPi)
@@ -62289,7 +62288,7 @@ analytic target. Says: for every mid-band UHP `z`, the canonical
 residual `xiResidualError M z` is the `X → ∞` complex limit of the
 true-kernel partials starting at `canonicalAdaptiveT z`. -/
 structure XiCanonicalResidualAsTailLimit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition) : Prop where
   tendsto_canonical :
     ∀ {z : ℂ},
@@ -62299,7 +62298,7 @@ structure XiCanonicalResidualAsTailLimit
       Tendsto
         (fun X : ℝ =>
           complexDensityTailPartial pairedCauchyComplexKernelTrue
-            (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+            (fun u => finiteFluctuationPrimitive Dzero T0 u)
             (canonicalAdaptiveT z) X z)
         Filter.atTop
         (𝓝 (xiResidualError M z))
@@ -62308,14 +62307,14 @@ structure XiCanonicalResidualAsTailLimit
 canonical tail-limit hypothesis.** Direct specialization of §CCLXV's
 `XiResidualCanonicalFormulaData.of_complex_tendsto`. -/
 def Rcanon_twoPi_of_tailLimit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (H : XiCanonicalResidualAsTailLimit Dzero T0 honestZeroDensityModelTwoPi) :
     XiResidualCanonicalFormulaData
@@ -62342,21 +62341,21 @@ All scaffolding is internalized. The four remaining xi-specific
 obligations are direct Tendsto / pointwise identities at the honest
 model — no `Rcanon` / `Rhigh` formula bundles to construct manually. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_tailLimits
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimit Dzero T0 honestZeroDensityModelTwoPi)
@@ -62490,21 +62489,21 @@ hTuring + hHighLog              (parallel agent)
 ```
 -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_compactLow
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimit Dzero T0 honestZeroDensityModelTwoPi)
@@ -62587,21 +62586,21 @@ hTuring + hHighLog              (parallel agent)
 ```
 -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimit Dzero T0 honestZeroDensityModelTwoPi)
@@ -62745,21 +62744,21 @@ The `Hlow_arith` input is `LowExplicitArithmeticBound` — no complex
 analysis, no `Λ[Ξ]`, just an inequality in `z.re`, `z.im`, and the
 100-element `zeros100ceil` list. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicit_arith
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimit Dzero T0 honestZeroDensityModelTwoPi)
@@ -62889,21 +62888,21 @@ hTuring + hHighLog              (parallel agent)
 Caller picks `(T, γ₁, D)`. Numerical recommendation: `(10, 14, 2/5)`.
 Safer fallback: `(11, 14, 1/2)`. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicitAt
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimit Dzero T0 honestZeroDensityModelTwoPi)
@@ -62928,21 +62927,21 @@ Combines the §CCLXXVIII structural reduction with the parameterized
 explicit bound: `Hlow_margin_At` is replaced by the pure arithmetic
 `Hlow_arith_At : LowExplicitArithmeticBoundAt T γ₁ D`. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicitAt_arith
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimit Dzero T0 honestZeroDensityModelTwoPi)
@@ -63189,7 +63188,7 @@ The `Dzero` and `T0` parameters are phantom at this layer; they are
 present so future bridge constructors that depend on the fluctuation
 primitive can attach without changing the bridge type. -/
 structure XiLowFirstZeroResidualBridge
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition) : Prop where
   residual_low_firstZero :
     XiLowResidualExplicitDataAt 11 14 (1 / 2) M
@@ -63197,13 +63196,13 @@ structure XiLowFirstZeroResidualBridge
 /-- 📦 **`XiLowFirstZeroResidualBridge_twoPi`** — twoPi-model
 specialization. -/
 abbrev XiLowFirstZeroResidualBridge_twoPi
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ) : Prop :=
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ) : Prop :=
   XiLowFirstZeroResidualBridge Dzero T0 honestZeroDensityModelTwoPi
 
 /-- ⭐ **PROVED — `XiLowResidualExplicitData_11_14_half` from the bridge.**
 Trivial projection. -/
 theorem XiLowResidualExplicitData_11_14_half_of_firstZeroBridge
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (H : XiLowFirstZeroResidualBridge Dzero T0 honestZeroDensityModelTwoPi) :
     XiLowResidualExplicitData_11_14_half honestZeroDensityModelTwoPi :=
   H.residual_low_firstZero
@@ -63287,7 +63286,7 @@ theorem XiLowResidualExplicitData_11_14_half_of_lowIBP
 --   (A) `abs_pairedCauchyImKernel_adaptive_8` — boundary kernel bound
 --       `|k(T)| ≤ 8y/T²` on the adaptive regime `2(1 + |x| + y) ≤ T`.
 --   (B) `lowFirstZeroIBPIntegrand` — the bounded IBP integrand
---       `S(u) · k'(u)` with `S := Phase1IBP.finiteFluctuationPrimitive`.
+--       `S(u) · k'(u)` with `S := finiteFluctuationPrimitive`.
 --   (C) `lowFirstZeroDerivativeSide` — bounded integral over `[T, γ]`
 --       with a `rfl` bridge to `Phase1IBP.derivativeSidePartial`.
 --   (D) `lowFirstZeroBoundaryTerm` — `k(T) · S(T)` boundary product.
@@ -63328,40 +63327,40 @@ lemma abs_pairedCauchyImKernel_adaptive_8
   linarith
 
 /-- **Bounded low IBP integrand**: `S(u) · k'(u)` with
-`S := Phase1IBP.finiteFluctuationPrimitive Dzero T0`. -/
+`S := finiteFluctuationPrimitive Dzero T0`. -/
 noncomputable def lowFirstZeroIBPIntegrand
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 x y : ℝ) :
+    (Dzero : OrderedFluctuationMeasureData) (T0 x y : ℝ) :
     ℝ → ℝ :=
   fun u =>
-    Phase1IBP.finiteFluctuationPrimitive Dzero T0 u *
+    finiteFluctuationPrimitive Dzero T0 u *
       pairedCauchyImKernelDeriv x y u
 
 /-- **Bounded low IBP derivative-side integral** over `[T, γ]`. -/
 noncomputable def lowFirstZeroDerivativeSide
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 x y T γ : ℝ) : ℝ :=
+    (Dzero : OrderedFluctuationMeasureData) (T0 x y T γ : ℝ) : ℝ :=
   ∫ u in T..γ, lowFirstZeroIBPIntegrand Dzero T0 x y u
 
 /-- ⭐ **PROVED — `rfl` bridge to `Phase1IBP.derivativeSidePartial`.** -/
 lemma lowFirstZeroDerivativeSide_eq_partial
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 x y T γ : ℝ) :
+    (Dzero : OrderedFluctuationMeasureData) (T0 x y T γ : ℝ) :
     lowFirstZeroDerivativeSide Dzero T0 x y T γ =
       Phase1IBP.derivativeSidePartial
-        (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u) x y T γ :=
+        (fun u => finiteFluctuationPrimitive Dzero T0 u) x y T γ :=
   rfl
 
 /-- **Bounded low IBP boundary term**: `k(T) · S(T)`. -/
 noncomputable def lowFirstZeroBoundaryTerm
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 x y T : ℝ) : ℝ :=
+    (Dzero : OrderedFluctuationMeasureData) (T0 x y T : ℝ) : ℝ :=
   pairedCauchyImKernel x y T *
-    Phase1IBP.finiteFluctuationPrimitive Dzero T0 T
+    finiteFluctuationPrimitive Dzero T0 T
 
 /-- ⭐ **PROVED — boundary absolute bound `≤ 8 y D / T²`** under
 `|S(T)| ≤ D` and the adaptive regime. -/
 theorem lowFirstZeroBoundaryTerm_abs_le
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 x y T D : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 x y T D : ℝ}
     (hy : 0 ≤ y)
     (h_reg : 2 * (1 + |x| + y) ≤ T)
-    (hS_T : |Phase1IBP.finiteFluctuationPrimitive Dzero T0 T| ≤ D) :
+    (hS_T : |finiteFluctuationPrimitive Dzero T0 T| ≤ D) :
     |lowFirstZeroBoundaryTerm Dzero T0 x y T| ≤ 8 * y * D / T ^ 2 := by
   unfold lowFirstZeroBoundaryTerm
   have hx_nn : 0 ≤ |x| := abs_nonneg x
@@ -63373,7 +63372,7 @@ theorem lowFirstZeroBoundaryTerm_abs_le
   have h_D_nn : 0 ≤ D := le_trans (abs_nonneg _) hS_T
   rw [abs_mul]
   calc |pairedCauchyImKernel x y T|
-        * |Phase1IBP.finiteFluctuationPrimitive Dzero T0 T|
+        * |finiteFluctuationPrimitive Dzero T0 T|
       ≤ (8 * y / T ^ 2) * D :=
         mul_le_mul h_k_bnd hS_T (abs_nonneg _) h_k_nn
     _ = 8 * y * D / T ^ 2 := by ring
@@ -63427,14 +63426,14 @@ lemma integral_eighteen_y_D_over_u3
 under pointwise `|S| ≤ D`, the adaptive regime, and integrability of
 `|S · k'|`. -/
 theorem lowFirstZeroDerivativeSide_abs_le_majorant
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     {x y T γ D : ℝ}
     (hy : 0 < y)
     (h_reg : 2 * (1 + |x| + y) ≤ T)
     (hTγ : T ≤ γ)
     (hD : 0 ≤ D)
     (hS : ∀ u, T ≤ u → u ≤ γ →
-      |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u| ≤ D)
+      |finiteFluctuationPrimitive Dzero T0 u| ≤ D)
     (hSint : IntervalIntegrable
               (fun u => |lowFirstZeroIBPIntegrand Dzero T0 x y u|)
               MeasureTheory.volume T γ) :
@@ -63453,13 +63452,13 @@ theorem lowFirstZeroDerivativeSide_abs_le_majorant
     obtain ⟨huT, huγ⟩ := hu
     unfold lowFirstZeroIBPIntegrand
     rw [abs_mul]
-    have hS_u : |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u| ≤ D :=
+    have hS_u : |finiteFluctuationPrimitive Dzero T0 u| ≤ D :=
       hS u huT huγ
     have h_k_bnd : |pairedCauchyImKernelDeriv x y u| ≤ 18 * y / u ^ 3 :=
       abs_pairedCauchyImKernelDeriv_le_adaptive_18 hy.le h_reg huT
     have hu_pos : 0 < u := lt_of_lt_of_le hT_pos huT
     have h_k_nn : 0 ≤ 18 * y / u ^ 3 := by positivity
-    calc |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+    calc |finiteFluctuationPrimitive Dzero T0 u|
           * |pairedCauchyImKernelDeriv x y u|
         ≤ D * (18 * y / u ^ 3) :=
           mul_le_mul hS_u h_k_bnd (abs_nonneg _) hD
@@ -63489,7 +63488,7 @@ theorem lowFirstZeroDerivativeSide_abs_le_majorant
 absolute bounds. Direct composition with
 `slabIBP_sum_le_closedFormFirstZeroErrorBound`. -/
 theorem lowFirstZeroIBP_sum_le_closedForm
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 x y T γ D : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 x y T γ D : ℝ}
     (hbdy :
       |lowFirstZeroBoundaryTerm Dzero T0 x y T| ≤ 8 * y * D / T ^ 2)
     (hderiv :
@@ -63545,7 +63544,7 @@ holding (the LHS integral is continuous in `z`, the RHS is the forced
 value `−M.model(ρ)`), so this guard is what makes the hypothesis
 genuinely weaker than RH. -/
 structure XiCanonicalResidualAsTailLimitAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition) : Prop where
   tendsto_canonical :
     ∀ {z : ℂ},
@@ -63556,14 +63555,14 @@ structure XiCanonicalResidualAsTailLimitAwayFromZeros
       Tendsto
         (fun X : ℝ =>
           complexDensityTailPartial pairedCauchyComplexKernelTrue
-            (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+            (fun u => finiteFluctuationPrimitive Dzero T0 u)
             (canonicalAdaptiveT z) X z)
         Filter.atTop
         (𝓝 (xiResidualError M z))
 
 /-- 📦 **Guarded high tail-limit.** -/
 structure XiHighResidualAsTailLimitAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition) : Prop where
   tendsto_high :
     ∀ {z : ℂ} {T : ℝ},
@@ -63573,14 +63572,14 @@ structure XiHighResidualAsTailLimitAwayFromZeros
       Tendsto
         (fun X : ℝ =>
           complexDensityTailPartial pairedCauchyComplexKernelTrue
-            (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+            (fun u => finiteFluctuationPrimitive Dzero T0 u)
             T X z)
         Filter.atTop
         (𝓝 (xiResidualError M z))
 
 /-- **Old unguarded mid tail-limit ⇒ guarded.** Trivial weakening. -/
 theorem XiCanonicalResidualAsTailLimitAwayFromZeros_of_unguarded
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {M : CloudDensityTailModelDecomposition}
     (H : XiCanonicalResidualAsTailLimit Dzero T0 M) :
     XiCanonicalResidualAsTailLimitAwayFromZeros Dzero T0 M :=
@@ -63588,7 +63587,7 @@ theorem XiCanonicalResidualAsTailLimitAwayFromZeros_of_unguarded
 
 /-- **Old unguarded high tail-limit ⇒ guarded.** Trivial weakening. -/
 theorem XiHighResidualAsTailLimitAwayFromZeros_of_unguarded
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {M : CloudDensityTailModelDecomposition}
     (H : XiHighResidualAsTailLimit Dzero T0 M) :
     XiHighResidualAsTailLimitAwayFromZeros Dzero T0 M :=
@@ -63600,14 +63599,14 @@ theorem XiHighResidualAsTailLimitAwayFromZeros_of_unguarded
 but the residual-equals-canonical-tail identity only holds at
 `XiPullback z ≠ 0`. -/
 structure XiResidualCanonicalFormulaDataAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (M : CloudDensityTailModelDecomposition) : Prop where
   residual_im_eq_canonical_tail :
@@ -63624,7 +63623,7 @@ structure XiResidualCanonicalFormulaDataAwayFromZeros
 /-- **Guarded high residual tail identity.** Same as
 `XiHighResidualTailIdentity` but only required at `XiPullback z ≠ 0`. -/
 def XiHighResidualTailIdentityAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (M : CloudDensityTailModelDecomposition)
     (hHighLog :
@@ -63632,7 +63631,7 @@ def XiHighResidualTailIdentityAwayFromZeros
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) : Prop :=
   ∀ {z : ℂ} {T : ℝ}
     (hT140 : 140 ≤ T) (hy : 0 < z.im)
@@ -63650,7 +63649,7 @@ def XiHighResidualTailIdentityAwayFromZeros
 
 /-- 📦 **Guarded high formula data.** -/
 structure XiHighResidualFormulaDataAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (M : CloudDensityTailModelDecomposition)
     (hHighLog :
@@ -63658,7 +63657,7 @@ structure XiHighResidualFormulaDataAwayFromZeros
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) : Prop where
   residual_im_eq_highTail :
     XiHighResidualTailIdentityAwayFromZeros
@@ -63671,14 +63670,14 @@ The proof copies `xiResidualCanonicalTailIdentity_of_complex_tendsto` but
 threads the `XiPullback z ≠ 0` guard through. The guard is consumed at
 the call to `hResTendsto`, not at the analysis step. -/
 def XiResidualCanonicalFormulaDataAwayFromZeros.of_complex_tendsto
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (M : CloudDensityTailModelDecomposition)
     (hResTendsto :
@@ -63690,7 +63689,7 @@ def XiResidualCanonicalFormulaDataAwayFromZeros.of_complex_tendsto
         Tendsto
           (fun X : ℝ =>
             complexDensityTailPartial pairedCauchyComplexKernelTrue
-              (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+              (fun u => finiteFluctuationPrimitive Dzero T0 u)
               (canonicalAdaptiveT z) X z)
           Filter.atTop (𝓝 (xiResidualError M z))) :
     XiResidualCanonicalFormulaDataAwayFromZeros
@@ -63702,7 +63701,7 @@ def XiResidualCanonicalFormulaDataAwayFromZeros.of_complex_tendsto
       Tendsto
         (fun X : ℝ =>
           (complexDensityTailPartial pairedCauchyComplexKernelTrue
-            (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+            (fun u => finiteFluctuationPrimitive Dzero T0 u)
             (canonicalAdaptiveT z) X z).im)
         Filter.atTop (𝓝 (xiResidualError M z).im) :=
     (Complex.continuous_im.tendsto _).comp (hResTendsto hy hmid hne)
@@ -63714,7 +63713,7 @@ def XiResidualCanonicalFormulaDataAwayFromZeros.of_complex_tendsto
       Tendsto
         (fun X : ℝ =>
           (complexDensityTailPartial pairedCauchyComplexKernelTrue
-            (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+            (fun u => finiteFluctuationPrimitive Dzero T0 u)
             (canonicalAdaptiveT z) X z).im)
         Filter.atTop
         (𝓝 (trueKernelAdaptiveTail
@@ -63727,7 +63726,7 @@ def XiResidualCanonicalFormulaDataAwayFromZeros.of_complex_tendsto
 Same chain as `xiHighResidualTailIdentity_of_complex_tendsto`, with the
 `XiPullback z ≠ 0` guard threaded through. -/
 def XiHighResidualFormulaDataAwayFromZeros.of_complex_tendsto
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (M : CloudDensityTailModelDecomposition)
     (hHighLog :
@@ -63735,7 +63734,7 @@ def XiHighResidualFormulaDataAwayFromZeros.of_complex_tendsto
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (H : XiHighResidualAsTailLimitAwayFromZeros Dzero T0 M) :
     XiHighResidualFormulaDataAwayFromZeros
@@ -63743,7 +63742,7 @@ def XiHighResidualFormulaDataAwayFromZeros.of_complex_tendsto
   refine ⟨?_⟩
   intro z T hT140 hy hregime hne
   have hSlogEnv : ∀ᶠ u in Filter.atTop,
-      |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+      |finiteFluctuationPrimitive Dzero T0 u|
         ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ) := by
     filter_upwards [Filter.eventually_ge_atTop T] with u hu
     exact hHighLog hT140 hy hregime hu
@@ -63751,7 +63750,7 @@ def XiHighResidualFormulaDataAwayFromZeros.of_complex_tendsto
       Tendsto
         (fun X : ℝ =>
           (complexDensityTailPartial pairedCauchyComplexKernelTrue
-            (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+            (fun u => finiteFluctuationPrimitive Dzero T0 u)
             T X z).im)
         Filter.atTop (𝓝 (xiResidualError M z).im) :=
     (Complex.continuous_im.tendsto _).comp
@@ -63765,7 +63764,7 @@ def XiHighResidualFormulaDataAwayFromZeros.of_complex_tendsto
       Tendsto
         (fun X : ℝ =>
           (complexDensityTailPartial pairedCauchyComplexKernelTrue
-            (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+            (fun u => finiteFluctuationPrimitive Dzero T0 u)
             T X z).im)
         Filter.atTop
         (𝓝 (trueKernelTailOfLogEnvelope
@@ -63780,14 +63779,14 @@ def XiHighResidualFormulaDataAwayFromZeros.of_complex_tendsto
 /-- 🌟 **PROVED — guarded `Rcanon` from guarded tail-limit, at `twoPi` model.**
 Direct guarded variant of `Rcanon_twoPi_of_tailLimit`. -/
 def Rcanon_twoPi_of_tailLimitAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (H : XiCanonicalResidualAsTailLimitAwayFromZeros
             Dzero T0 honestZeroDensityModelTwoPi) :
@@ -63800,7 +63799,7 @@ def Rcanon_twoPi_of_tailLimitAwayFromZeros
 /-- 🌟 **PROVED — guarded `Rhigh` from guarded tail-limit.** Direct guarded
 variant of `XiHighResidualFormulaData_of_tailLimit`. -/
 def XiHighResidualFormulaData_of_tailLimitAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (M : CloudDensityTailModelDecomposition)
     (hHighLog :
@@ -63808,7 +63807,7 @@ def XiHighResidualFormulaData_of_tailLimitAwayFromZeros
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (H : XiHighResidualAsTailLimitAwayFromZeros Dzero T0 M) :
     XiHighResidualFormulaDataAwayFromZeros
@@ -63824,14 +63823,14 @@ mid local package: at any `z` with `XiPullback z ≠ 0`, the guarded mid
 formula data gives the residual-equals-canonical-tail identity, and the
 existing closed-form + slab-cert chain delivers `|Im(error)| ≤ -Im(model)`. -/
 theorem canonicalMidResidual_errorMargin_AwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (M : CloudDensityTailModelDecomposition)
     (hzeros : M.zeros = zeros100ceil)
@@ -63858,14 +63857,14 @@ Internal `by_cases hzero : XiPullback z = 0`. Zero branch:
 `errorMargin_at_XiPullback_zero_of_decomp`. Non-zero branch: the guarded
 mid chain via `canonicalMidResidual_errorMargin_AwayFromZeros`. -/
 noncomputable def midLocalPackage_of_canonicalResidualFormulaAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (us : List ℝ)
     (Tsmooth : ℝ) (hTsmooth_ge : 2 * Real.pi ≤ Tsmooth)
@@ -63894,7 +63893,7 @@ noncomputable def midLocalPackage_of_canonicalResidualFormulaAwayFromZeros
 guarded log-envelope identity.** Guarded analog of
 `highTErrorControlled_of_highTuringLogEnvelope`. -/
 theorem highTErrorControlledAwayFromZeros_of_highTuringLogEnvelope
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (error : ℂ → ℂ)
     (hHighLog :
@@ -63902,7 +63901,7 @@ theorem highTErrorControlledAwayFromZeros_of_highTuringLogEnvelope
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (herror_high :
       ∀ {z : ℂ} {T : ℝ}
@@ -63939,7 +63938,7 @@ theorem highTErrorControlledAwayFromZeros_of_highTuringLogEnvelope
 guarded `XiHighResidualTailIdentityAwayFromZeros`.** Specialization of the
 above to the canonical residual identity. -/
 theorem highTErrorControlledAwayFromZeros_of_XiHighResidualTailIdentityAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (M : CloudDensityTailModelDecomposition)
     (hHighLog :
@@ -63947,7 +63946,7 @@ theorem highTErrorControlledAwayFromZeros_of_XiHighResidualTailIdentityAwayFromZ
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (hIdentity :
       XiHighResidualTailIdentityAwayFromZeros
@@ -63960,7 +63959,7 @@ theorem highTErrorControlledAwayFromZeros_of_XiHighResidualTailIdentityAwayFromZ
 /-- 🌟🌟🌟🌟 **PROVED — guarded high `LocalXiCloudDensityErrorPackage`
 from guarded `XiHighResidualFormulaDataAwayFromZeros`.** -/
 noncomputable def highLocalPackage_of_XiHighResidualFormulaDataAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (M : CloudDensityTailModelDecomposition)
     (hzeros : M.zeros = zeros100ceil)
@@ -63970,7 +63969,7 @@ noncomputable def highLocalPackage_of_XiHighResidualFormulaDataAwayFromZeros
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (H : XiHighResidualFormulaDataAwayFromZeros
       Dzero T0 hT0_pos hT0_le_140 M hHighLog) :
@@ -64037,21 +64036,21 @@ theorem XiLowResidualMargin_of_explicitAtAwayFromZeros_and_marginAt
 Same shape as `XiPullbackAntiHerglotzTarget_of_honestPackages_canonicalMid`
 but consumes guarded `Rcanon` / `Rhigh`. -/
 theorem XiPullbackAntiHerglotzTarget_of_honestPackages_canonicalMidAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (us : List ℝ)
     (Tsmooth : ℝ) (hTsmooth_ge : 2 * Real.pi ≤ Tsmooth)
@@ -64100,21 +64099,21 @@ theorem XiPullbackAntiHerglotzTarget_of_honestPackages_canonicalMidAwayFromZeros
 Specializes the guarded canonical-mid front door to a compact-region
 `Hlow : XiLowResidualMargin HModel.M`. -/
 theorem XiPullbackAntiHerglotzTarget_of_honestPackages_lowCompactAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (us : List ℝ)
     (Tsmooth : ℝ) (hTsmooth_ge : 2 * Real.pi ≤ Tsmooth)
@@ -64134,21 +64133,21 @@ theorem XiPullbackAntiHerglotzTarget_of_honestPackages_lowCompactAwayFromZeros
 
 /-- 🌟🌟🌟🌟🌟🌟🌟 **PROVED — guarded `_of_honestZeroDensity`.** -/
 theorem XiPullbackAntiHerglotzTarget_of_honestZeroDensityAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Tsmooth : ℝ) (hTsmooth_ge : 2 * Real.pi ≤ Tsmooth)
     (hLB : HonestSmoothTailRationalLB Tsmooth hTsmooth_ge)
@@ -64170,21 +64169,21 @@ theorem XiPullbackAntiHerglotzTarget_of_honestZeroDensityAwayFromZeros
 
 /-- 🌟🌟🌟🌟🌟🌟🌟🌟 **PROVED — guarded `_of_twoPiModel`.** -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModelAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (RcanonAFZ : XiResidualCanonicalFormulaDataAwayFromZeros
       Dzero T0 hT0_pos hT0_le_10 hTuring honestZeroDensityModelTwoPi)
@@ -64204,21 +64203,21 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModelAwayFromZeros
 Public Path B residual-route headline (pre-explicit), with the
 analytic Tendsto hypotheses fully guarded. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_tailLimitsAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimitAwayFromZeros
@@ -64241,21 +64240,21 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_tailLimitsAwayFromZeros
 /-- 🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟 **PROVED — guarded
 `_of_twoPiModel_lowExplicitAt`.** -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicitAtAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimitAwayFromZeros
@@ -64281,21 +64280,21 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicitAtAwayFromZeros
 analytic inputs guarded by `XiPullback z ≠ 0`. The arithmetic
 `Hlow_arith_At` is pure model arithmetic; no guard needed. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicitAt_arithAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimitAwayFromZeros
@@ -64334,21 +64333,21 @@ hTuring + hHighLog              (parallel agent)
 ```
 -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicit_11_14_halfAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimitAwayFromZeros
@@ -64398,7 +64397,7 @@ is dominated by the bounded-IBP boundary + derivative pieces at the
 canonical first-zero cutoffs `T = 11`, `γ = 14`. This isolates the
 **xi-side analytic content** from the already-proved IBP estimates. -/
 structure XiLowResidualFiniteIBPDomination
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition) : Prop where
   residual_le_finite_ibp :
     ∀ z : ℂ,
@@ -64412,19 +64411,19 @@ for the fluctuation primitive: on `[2π, γ]` the finite fluctuation
 primitive coincides with `−smoothZeroCountingN0` (i.e., the discrete
 counting part vanishes because all zeros lie strictly above `γ`). -/
 structure FirstZeroGapForDzero
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 γ : ℝ) : Prop where
+    (Dzero : OrderedFluctuationMeasureData) (T0 γ : ℝ) : Prop where
   fluct_eq_neg_N0 :
     ∀ u : ℝ, 2 * Real.pi ≤ u → u ≤ γ →
-      Phase1IBP.finiteFluctuationPrimitive Dzero T0 u
+      finiteFluctuationPrimitive Dzero T0 u
         = -smoothZeroCountingN0 u
 
 /-- ⭐ **PROVED — `|S(u)| ≤ 1/2` on `[11, 14]`** from `FirstZeroGapForDzero`
 at `γ = 14` and `abs_smoothZeroCountingN0_le_half_on_first_band_14`. -/
 theorem finiteFluctuation_abs_le_half_on_11_14
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     (Hgap : FirstZeroGapForDzero Dzero T0 14)
     {u : ℝ} (hu11 : 11 ≤ u) (hu14 : u ≤ 14) :
-    |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u| ≤ (1 / 2 : ℝ) := by
+    |finiteFluctuationPrimitive Dzero T0 u| ≤ (1 / 2 : ℝ) := by
   have h_2pi_lt_11 : 2 * Real.pi ≤ 11 := by
     have : Real.pi < 4 := Real.pi_lt_four
     linarith
@@ -64443,7 +64442,7 @@ Internally chains the §CCLXXXI `|N₀| ≤ 1/2` bound, the §CCLXXXIV
 bounded-IBP estimates, and the closed-form algebraic combination
 `slabIBP_sum_le_closedFormFirstZeroErrorBound`. -/
 theorem XiResidualLowIBPRepresentationAt_11_14_half_of_finiteIBP
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (Hdom : XiLowResidualFiniteIBPDomination Dzero T0 honestZeroDensityModelTwoPi)
     (Hgap : FirstZeroGapForDzero Dzero T0 14)
     (Hint : ∀ z : ℂ, lowCompactRegion z →
@@ -64458,10 +64457,10 @@ theorem XiResidualLowIBPRepresentationAt_11_14_half_of_finiteIBP
   have hregime10 : 2 * (1 + |z.re| + z.im) ≤ 10 := hz.2
   have hregime11 : 2 * (1 + |z.re| + z.im) ≤ 11 := by linarith
   have hS : ∀ u : ℝ, 11 ≤ u → u ≤ 14 →
-      |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u| ≤ (1 / 2 : ℝ) :=
+      |finiteFluctuationPrimitive Dzero T0 u| ≤ (1 / 2 : ℝ) :=
     fun u hu11 hu14 =>
       finiteFluctuation_abs_le_half_on_11_14 Hgap hu11 hu14
-  have hS11 : |Phase1IBP.finiteFluctuationPrimitive Dzero T0 11| ≤ (1 / 2 : ℝ) :=
+  have hS11 : |finiteFluctuationPrimitive Dzero T0 11| ≤ (1 / 2 : ℝ) :=
     hS 11 le_rfl (by norm_num)
   have hbdy : |lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11|
               ≤ 8 * z.im * (1 / 2 : ℝ) / (11 : ℝ) ^ 2 :=
@@ -64506,7 +64505,7 @@ theorem XiResidualLowIBPRepresentationAt_11_14_half_of_finiteIBP
 generic real fluctuation-times-kernel-derivative integrability
 `finiteFluctuationPrimitive_kernelDeriv_intervalIntegrable_generic`. -/
 theorem lowFirstZeroIBPIntegrand_intervalIntegrable_11_14
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     {z : ℂ} (hz : lowCompactRegion z) :
     IntervalIntegrable
@@ -64522,7 +64521,7 @@ theorem lowFirstZeroIBPIntegrand_intervalIntegrable_11_14
 /-- ⭐ **PROVED — `|lowFirstZeroIBPIntegrand|` is interval-integrable on
 `[11, 14]`** by `IntervalIntegrable.abs` applied to the previous lemma. -/
 theorem lowFirstZeroIBPIntegrand_abs_intervalIntegrable_11_14
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     {z : ℂ} (hz : lowCompactRegion z) :
     IntervalIntegrable
@@ -64535,7 +64534,7 @@ theorem lowFirstZeroIBPIntegrand_abs_intervalIntegrable_11_14
 `XiResidualLowIBPRepresentationAt_11_14_half_of_finiteIBP` but the
 integrability hypothesis is discharged internally via §CCLXXXVI. -/
 theorem XiResidualLowIBPRepresentationAt_11_14_half_of_finiteIBP_noHint
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (Hdom : XiLowResidualFiniteIBPDomination Dzero T0 honestZeroDensityModelTwoPi)
     (Hgap : FirstZeroGapForDzero Dzero T0 14) :
@@ -64558,14 +64557,14 @@ theorem XiResidualLowIBPRepresentationAt_11_14_half_of_finiteIBP_noHint
 
 /-- 📦 **Guarded `XiLowFirstZeroResidualBridge`.** -/
 structure XiLowFirstZeroResidualBridgeAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition) : Prop where
   residual_low_firstZero :
     XiLowResidualExplicitDataAtAwayFromZeros 11 14 (1 / 2) M
 
 /-- ⭐ **PROVED — guarded explicit data from guarded bridge.** -/
 theorem XiLowResidualExplicitData_11_14_halfAwayFromZeros_of_firstZeroBridge
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (H : XiLowFirstZeroResidualBridgeAwayFromZeros
             Dzero T0 honestZeroDensityModelTwoPi) :
     XiLowResidualExplicitData_11_14_halfAwayFromZeros
@@ -64575,21 +64574,21 @@ theorem XiLowResidualExplicitData_11_14_halfAwayFromZeros_of_firstZeroBridge
 /-- 🌟🌟🌟 **GUARDED PATH B FRONT DOOR (bridge-based).** AFZ replacement
 for `_of_twoPiModel_lowBridge_11_14_half`. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowBridge_11_14_halfAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimitAwayFromZeros
@@ -64638,21 +64637,21 @@ theorem XiLowResidualExplicitData_11_14_halfAwayFromZeros_of_lowIBP
 /-- 🌟🌟🌟 **GUARDED PATH B FRONT DOOR (bounded-IBP based).** AFZ
 replacement for `_of_twoPiModel_lowIBP_11_14_half`. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowIBP_11_14_halfAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimitAwayFromZeros
@@ -64673,7 +64672,7 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowIBP_11_14_halfAwayFromZero
 
 /-- 📦 **Guarded `XiLowResidualFiniteIBPDomination`.** -/
 structure XiLowResidualFiniteIBPDominationAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition) : Prop where
   residual_le_finite_ibp :
     ∀ z : ℂ,
@@ -64686,7 +64685,7 @@ structure XiLowResidualFiniteIBPDominationAwayFromZeros
 /-- 🌟🌟🌟 **PROVED — guarded bounded-IBP representation from guarded
 domination + gap + integrability.** -/
 theorem XiResidualLowIBPRepresentationAtAwayFromZeros_11_14_half_of_finiteIBP
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (Hdom : XiLowResidualFiniteIBPDominationAwayFromZeros
               Dzero T0 honestZeroDensityModelTwoPi)
     (Hgap : FirstZeroGapForDzero Dzero T0 14)
@@ -64702,10 +64701,10 @@ theorem XiResidualLowIBPRepresentationAtAwayFromZeros_11_14_half_of_finiteIBP
   have hregime10 : 2 * (1 + |z.re| + z.im) ≤ 10 := hz.2
   have hregime11 : 2 * (1 + |z.re| + z.im) ≤ 11 := by linarith
   have hS : ∀ u : ℝ, 11 ≤ u → u ≤ 14 →
-      |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u| ≤ (1 / 2 : ℝ) :=
+      |finiteFluctuationPrimitive Dzero T0 u| ≤ (1 / 2 : ℝ) :=
     fun u hu11 hu14 =>
       finiteFluctuation_abs_le_half_on_11_14 Hgap hu11 hu14
-  have hS11 : |Phase1IBP.finiteFluctuationPrimitive Dzero T0 11| ≤ (1 / 2 : ℝ) :=
+  have hS11 : |finiteFluctuationPrimitive Dzero T0 11| ≤ (1 / 2 : ℝ) :=
     hS 11 le_rfl (by norm_num)
   have hbdy : |lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11|
               ≤ 8 * z.im * (1 / 2 : ℝ) / (11 : ℝ) ^ 2 :=
@@ -64726,21 +64725,21 @@ theorem XiResidualLowIBPRepresentationAtAwayFromZeros_11_14_half_of_finiteIBP
 /-- 🌟🌟🌟 **GUARDED PATH B FRONT DOOR (bounded finite-IBP).** AFZ
 replacement for `_of_twoPiModel_lowFiniteIBP_11_14_half`. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_halfAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimitAwayFromZeros
@@ -64767,21 +64766,21 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_halfAwayFr
 
 /-- 🌟 **PROVED — `Hint`-free guarded finite-IBP front door.** -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_noHintAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimitAwayFromZeros
@@ -64830,12 +64829,12 @@ theorem lowResidualMargin_zero_branch_guard_test
 all atoms lie strictly above `γ ≥ u`. Each `if T0 ≤ Z_j ∧ Z_j ≤ u`
 term is false because `u < Z_j`. -/
 lemma discreteCountingPrimitive_eq_zero_of_startsAfter
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 γ u : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 γ u : ℝ}
     (H : DzeroStartsAfter Dzero γ) (hu : u ≤ γ) :
-    Phase1IBP.discreteCountingPrimitive
+    discreteCountingPrimitive
         Dzero.toFluctuationMeasureData T0 u = 0 := by
   classical
-  unfold Phase1IBP.discreteCountingPrimitive discreteCountingPrimitive
+  unfold discreteCountingPrimitive
   apply Finset.sum_eq_zero
   intro j _
   have hZj : γ < Dzero.toFluctuationMeasureData.Z j := H.z_gt_gamma j
@@ -64852,9 +64851,9 @@ lemma discreteCountingPrimitive_eq_zero_of_startsAfter
 positive `T0 ≤ u`, via FTC and `hasDerivAt_smoothZeroCountingN0`. -/
 lemma smoothCountingPrimitive_eq_N0_diff
     {T0 u : ℝ} (hT0 : 0 < T0) (hT0u : T0 ≤ u) :
-    Phase1IBP.smoothCountingPrimitive T0 u
+    smoothCountingPrimitive T0 u
       = smoothZeroCountingN0 u - smoothZeroCountingN0 T0 := by
-  unfold Phase1IBP.smoothCountingPrimitive smoothCountingPrimitive
+  unfold smoothCountingPrimitive
   have h_deriv : ∀ v ∈ Set.uIcc T0 u,
       HasDerivAt smoothZeroCountingN0 (zeroDensityRho v) v := by
     intro v hv
@@ -64873,21 +64872,21 @@ This is the exact bridge needed by the Path B `hTuring` side: the smooth
 part is already handled by `smoothCountingPrimitive_eq_N0_diff`; the
 remaining hard input is the discrete finite-data statement `hdisc`. -/
 theorem finiteFluctuationPrimitive_eq_concreteS_sub_concreteS_of_discreteCount
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 u : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 u : ℝ}
     (hT0_pos : 0 < T0) (hT0u : T0 ≤ u)
     (hdisc :
-      Phase1IBP.discreteCountingPrimitive
+      discreteCountingPrimitive
           Dzero.toFluctuationMeasureData T0 u =
         (BacklundTuring.zetaWeightedZeroCountUpToHeight u
             (le_trans (le_of_lt hT0_pos) hT0u) : ℝ)
           - (BacklundTuring.zetaWeightedZeroCountUpToHeight T0
               (le_of_lt hT0_pos) : ℝ)) :
-    Phase1IBP.finiteFluctuationPrimitive Dzero T0 u
+    finiteFluctuationPrimitive Dzero T0 u
       = BacklundTuring.concreteS u
           - BacklundTuring.concreteS T0 := by
   have hT0_nonneg : 0 ≤ T0 := le_of_lt hT0_pos
   have hu_nonneg : 0 ≤ u := le_trans hT0_nonneg hT0u
-  unfold Phase1IBP.finiteFluctuationPrimitive finiteFluctuationPrimitive
+  unfold finiteFluctuationPrimitive
   rw [hdisc, smoothCountingPrimitive_eq_N0_diff hT0_pos hT0u,
     BacklundTuring.concreteS_eq_weighted_count_sub_smoothMainTerm hu_nonneg,
     BacklundTuring.concreteS_eq_weighted_count_sub_smoothMainTerm hT0_nonneg]
@@ -64903,11 +64902,11 @@ For `u ≥ T ≥ 140`, the equality
 turns the high-side Path B envelope into the public Backlund/Turing
 bound for `concreteS u`, plus a separate basepoint bound at `T0`. -/
 theorem finiteFluctuationPrimitive_highLogEnvelope_of_discreteCount_and_concreteS
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (hdisc :
       ∀ u : ℝ, (hu : T0 ≤ u) →
-        Phase1IBP.discreteCountingPrimitive
+        discreteCountingPrimitive
             Dzero.toFluctuationMeasureData T0 u =
           (BacklundTuring.zetaWeightedZeroCountUpToHeight u
               (le_trans (le_of_lt hT0_pos) hu) : ℝ)
@@ -64925,7 +64924,7 @@ theorem finiteFluctuationPrimitive_highLogEnvelope_of_discreteCount_and_concrete
     (_hy : 0 < z.im)
     (_hregime : 2 * (1 + |z.re| + z.im) ≤ T)
     (hTu : T ≤ u) :
-    |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+    |finiteFluctuationPrimitive Dzero T0 u|
       ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ) := by
   have hT0u : T0 ≤ u := le_trans hT0_le_140 (le_trans hT140 hTu)
   have heq :=
@@ -64945,7 +64944,7 @@ theorem finiteFluctuationPrimitive_highLogEnvelope_of_discreteCount_and_concrete
   have hu140 : (140 : ℝ) ≤ u := le_trans hT140 hTu
   have hu_bound := hconcrete u hu140
   calc
-    |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+    |finiteFluctuationPrimitive Dzero T0 u|
         =
       |BacklundTuring.concreteS u
           - BacklundTuring.concreteS T0| := by
@@ -64959,12 +64958,12 @@ theorem finiteFluctuationPrimitive_highLogEnvelope_of_discreteCount_and_concrete
 on the first-zero gap under `DzeroStartsAfter`:
 `S(T0, u) = N₀(T0) − N₀(u)`. -/
 theorem finiteFluctuationPrimitive_eq_N0_diff_of_startsAfter
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 γ u : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 γ u : ℝ}
     (H : DzeroStartsAfter Dzero γ)
     (hT0_pos : 0 < T0) (hT0u : T0 ≤ u) (hu : u ≤ γ) :
-    Phase1IBP.finiteFluctuationPrimitive Dzero T0 u
+    finiteFluctuationPrimitive Dzero T0 u
       = smoothZeroCountingN0 T0 - smoothZeroCountingN0 u := by
-  unfold Phase1IBP.finiteFluctuationPrimitive finiteFluctuationPrimitive
+  unfold finiteFluctuationPrimitive
   rw [discreteCountingPrimitive_eq_zero_of_startsAfter H hu,
       smoothCountingPrimitive_eq_N0_diff hT0_pos hT0u]
   ring
@@ -64982,7 +64981,7 @@ The `hN0_T0` hypothesis pins `T0` to the unique root `u₀ ≈ 9.74` of
 `N₀` in `(2π, ∞)`. A future refactor of §CCLXXXV's Hgap shape to
 `S(T0, u) = N₀(T0) − N₀(u)` would eliminate this constraint. -/
 theorem FirstZeroGapForDzero_of_startsAfter_at_root
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     (H : DzeroStartsAfter Dzero 14)
     (hT0_pos : 0 < T0)
     (hT0_le_2pi : T0 ≤ 2 * Real.pi)
@@ -65017,7 +65016,7 @@ hTuring + hHighLog
 The structural side `Hstarts` is the cheap win — for `zeros100ceil`
 the first entry is `15`, so `14 < 15` discharges `Hstarts` directly. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_startsAfterAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hT0_le_2pi : T0 ≤ 2 * Real.pi)
     (hN0_T0 : smoothZeroCountingN0 T0 = 0)
@@ -65026,14 +65025,14 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_start
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimitAwayFromZeros
@@ -65089,17 +65088,17 @@ correct first-zero gap identity: on `[2π, γ]`,
 `finiteFluctuationPrimitive Dzero T0 u = N₀(T0) − N₀(u)`. No hidden
 `N₀(T0) = 0` constraint. -/
 structure FirstZeroGapForDzeroAdjusted
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 γ : ℝ) : Prop where
+    (Dzero : OrderedFluctuationMeasureData) (T0 γ : ℝ) : Prop where
   fluct_eq_N0_diff :
     ∀ u : ℝ, 2 * Real.pi ≤ u → u ≤ γ →
-      Phase1IBP.finiteFluctuationPrimitive Dzero T0 u
+      finiteFluctuationPrimitive Dzero T0 u
         = smoothZeroCountingN0 T0 - smoothZeroCountingN0 u
 
 /-- 🌟🌟 **PROVED — `FirstZeroGapForDzeroAdjusted` from `DzeroStartsAfter`**
 without any `N₀(T0) = 0` requirement. Direct wrap of
 `finiteFluctuationPrimitive_eq_N0_diff_of_startsAfter` from §CCLXXXVII. -/
 theorem FirstZeroGapForDzeroAdjusted_of_startsAfter
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 γ : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 γ : ℝ}
     (Hstarts : DzeroStartsAfter Dzero γ)
     (hT0_pos : 0 < T0)
     (hT0_le_2pi : T0 ≤ 2 * Real.pi) :
@@ -65114,16 +65113,16 @@ theorem FirstZeroGapForDzeroAdjusted_of_startsAfter
 `|finiteFluctuationPrimitive Dzero T0 u| ≤ D` on `[11, γ]`. This is
 the shape actually consumed by the IBP closure. -/
 structure FirstZeroAdjustedSBound
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 γ D : ℝ) : Prop where
+    (Dzero : OrderedFluctuationMeasureData) (T0 γ D : ℝ) : Prop where
   fluct_abs_le :
     ∀ u : ℝ, 11 ≤ u → u ≤ γ →
-      |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u| ≤ D
+      |finiteFluctuationPrimitive Dzero T0 u| ≤ D
 
 /-- 🌟 **PROVED — `FirstZeroAdjustedSBound` from the adjusted gap +
 direct `|N₀(T0) − N₀(u)|` bound.** Uses `2π < 11` (from `π < 4`) to
 extend the gap regime from `[2π, γ]` to `[11, γ]`. -/
 theorem FirstZeroAdjustedSBound_of_AdjustedGap_and_diffBound
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 γ D : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 γ D : ℝ}
     (Hgap : FirstZeroGapForDzeroAdjusted Dzero T0 γ)
     (hdiff :
       ∀ u : ℝ, 11 ≤ u → u ≤ γ →
@@ -65144,7 +65143,7 @@ theorem FirstZeroAdjustedSBound_of_AdjustedGap_and_diffBound
 to `XiResidualLowIBPRepresentationAtAwayFromZeros_11_14_half_of_finiteIBP`
 but uses `HSbound.fluct_abs_le` for the `|S| ≤ 1/2` bound. -/
 theorem XiResidualLowIBPRepresentationAtAwayFromZeros_11_14_half_of_finiteIBP_SBound
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (Hdom : XiLowResidualFiniteIBPDominationAwayFromZeros
               Dzero T0 honestZeroDensityModelTwoPi)
     (HSbound : FirstZeroAdjustedSBound Dzero T0 14 (1 / 2))
@@ -65160,9 +65159,9 @@ theorem XiResidualLowIBPRepresentationAtAwayFromZeros_11_14_half_of_finiteIBP_SB
   have hregime10 : 2 * (1 + |z.re| + z.im) ≤ 10 := hz.2
   have hregime11 : 2 * (1 + |z.re| + z.im) ≤ 11 := by linarith
   have hS : ∀ u : ℝ, 11 ≤ u → u ≤ 14 →
-      |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u| ≤ (1 / 2 : ℝ) :=
+      |finiteFluctuationPrimitive Dzero T0 u| ≤ (1 / 2 : ℝ) :=
     fun u hu11 hu14 => HSbound.fluct_abs_le u hu11 hu14
-  have hS11 : |Phase1IBP.finiteFluctuationPrimitive Dzero T0 11| ≤ (1 / 2 : ℝ) :=
+  have hS11 : |finiteFluctuationPrimitive Dzero T0 11| ≤ (1 / 2 : ℝ) :=
     hS 11 le_rfl (by norm_num)
   have hbdy : |lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11|
               ≤ 8 * z.im * (1 / 2 : ℝ) / (11 : ℝ) ^ 2 :=
@@ -65203,21 +65202,21 @@ on `[11, 14]` via the bridge
 `FirstZeroAdjustedSBound_of_AdjustedGap_and_diffBound` composed with
 `FirstZeroGapForDzeroAdjusted_of_startsAfter`. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_SBoundAwayFromZeros
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimitAwayFromZeros
@@ -65485,17 +65484,17 @@ zero bracket table kills both actual endpoint counts. -/
 theorem discreteCountingPrimitive_eq_zetaWeighted_count_sub_of_startsAfter_le_fourteen_grid2First182ZeroBracketTable
     (C :
       BacklundTuring.BacklundGrid2First182ZeroBracketTableCertificate140_369075049_1000000)
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hstarts : DzeroStartsAfter Dzero 14)
     {u : ℝ} (hu10 : (10 : ℝ) ≤ u) (hu14 : u ≤ 14) :
-    Phase1IBP.discreteCountingPrimitive
+    discreteCountingPrimitive
         Dzero.toFluctuationMeasureData 10 u =
       (BacklundTuring.zetaWeightedZeroCountUpToHeight u
           (le_trans (by norm_num : (0 : ℝ) ≤ 10) hu10) : ℝ)
         - (BacklundTuring.zetaWeightedZeroCountUpToHeight 10
             (by norm_num : (0 : ℝ) ≤ 10) : ℝ) := by
   have hleft :
-      Phase1IBP.discreteCountingPrimitive
+      discreteCountingPrimitive
           Dzero.toFluctuationMeasureData 10 u = 0 :=
     discreteCountingPrimitive_eq_zero_of_startsAfter Hstarts hu14
   have hu_nonneg : (0 : ℝ) ≤ u :=
@@ -65516,10 +65515,10 @@ theorem discreteCountingPrimitive_eq_zetaWeighted_count_sub_of_startsAfter_le_fo
 theorem discreteCountingPrimitive_eq_zetaWeighted_count_sub_of_startsAfter_le_fourteen_grid2First182ZeroBracketExistence
     (C :
       BacklundTuring.BacklundGrid2First182ZeroBracketExistenceCertificate140_369075049_1000000)
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hstarts : DzeroStartsAfter Dzero 14)
     {u : ℝ} (hu10 : (10 : ℝ) ≤ u) (hu14 : u ≤ 14) :
-    Phase1IBP.discreteCountingPrimitive
+    discreteCountingPrimitive
         Dzero.toFluctuationMeasureData 10 u =
       (BacklundTuring.zetaWeightedZeroCountUpToHeight u
           (le_trans (by norm_num : (0 : ℝ) ≤ 10) hu10) : ℝ)
@@ -65533,10 +65532,10 @@ of the concrete Backlund/Turing fluctuation `S`. -/
 theorem finiteFluctuationPrimitive_eq_concreteS_sub_concreteS_of_startsAfter_le_fourteen_grid2First182ZeroBracketTable
     (C :
       BacklundTuring.BacklundGrid2First182ZeroBracketTableCertificate140_369075049_1000000)
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hstarts : DzeroStartsAfter Dzero 14)
     {u : ℝ} (hu10 : (10 : ℝ) ≤ u) (hu14 : u ≤ 14) :
-    Phase1IBP.finiteFluctuationPrimitive Dzero 10 u =
+    finiteFluctuationPrimitive Dzero 10 u =
       BacklundTuring.concreteS u - BacklundTuring.concreteS 10 :=
   finiteFluctuationPrimitive_eq_concreteS_sub_concreteS_of_discreteCount
     (Dzero := Dzero) (T0 := (10 : ℝ)) (u := u)
@@ -65549,10 +65548,10 @@ bridge. -/
 theorem finiteFluctuationPrimitive_eq_concreteS_sub_concreteS_of_startsAfter_le_fourteen_grid2First182ZeroBracketExistence
     (C :
       BacklundTuring.BacklundGrid2First182ZeroBracketExistenceCertificate140_369075049_1000000)
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hstarts : DzeroStartsAfter Dzero 14)
     {u : ℝ} (hu10 : (10 : ℝ) ≤ u) (hu14 : u ≤ 14) :
-    Phase1IBP.finiteFluctuationPrimitive Dzero 10 u =
+    finiteFluctuationPrimitive Dzero 10 u =
       BacklundTuring.concreteS u - BacklundTuring.concreteS 10 :=
   finiteFluctuationPrimitive_eq_concreteS_sub_concreteS_of_startsAfter_le_fourteen_grid2First182ZeroBracketTable
     C.toTableCertificate Hstarts hu10 hu14
@@ -65632,7 +65631,7 @@ theorem abs_N0_10_sub_N0_le_half_on_11_14
 identity (no atoms ⇒ `S(10, u) = N₀(10) − N₀(u)`) with the uniform
 diff bound from §CCXC. -/
 theorem FirstZeroAdjustedSBound_10_14_half_of_startsAfter
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (Hstarts : DzeroStartsAfter Dzero 14) :
     FirstZeroAdjustedSBound Dzero 10 14 (1 / 2) := by
   refine ⟨?_⟩
@@ -65640,7 +65639,7 @@ theorem FirstZeroAdjustedSBound_10_14_half_of_startsAfter
   have hT0_pos : (0 : ℝ) < 10 := by norm_num
   have hT0u : (10 : ℝ) ≤ u := by linarith
   have h_identity :
-      Phase1IBP.finiteFluctuationPrimitive Dzero 10 u
+      finiteFluctuationPrimitive Dzero 10 u
         = smoothZeroCountingN0 10 - smoothZeroCountingN0 u :=
     finiteFluctuationPrimitive_eq_N0_diff_of_startsAfter
       Hstarts hT0_pos hT0u hu14
@@ -65669,20 +65668,20 @@ T0 = 10 is pinned. Internally:
   discharge `|S(10, u)| ≤ 1/2`;
 * §CCLXXXIX's SBound-based front door composes everything. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_T0_10_startsAfterAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimitAwayFromZeros
@@ -65733,7 +65732,7 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_T0_10
 /-- ⭐ **PROVED — `DzeroStartsAfter Dzero 14`** from the atom-level
 bound `∀ i, 15 ≤ Dzero.Z i`. Trivial chain: `15 ≤ Z i` gives `14 < Z i`. -/
 theorem DzeroStartsAfter_of_Z_ge_15
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i) :
     DzeroStartsAfter Dzero 14 := by
   refine ⟨?_⟩
@@ -65745,10 +65744,10 @@ theorem DzeroStartsAfter_of_Z_ge_15
 theorem discreteCountingPrimitive_eq_zetaWeighted_count_sub_of_Z_ge_15_le_fourteen_grid2First182ZeroBracketTable
     (C :
       BacklundTuring.BacklundGrid2First182ZeroBracketTableCertificate140_369075049_1000000)
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     {u : ℝ} (hu10 : (10 : ℝ) ≤ u) (hu14 : u ≤ 14) :
-    Phase1IBP.discreteCountingPrimitive
+    discreteCountingPrimitive
         Dzero.toFluctuationMeasureData 10 u =
       (BacklundTuring.zetaWeightedZeroCountUpToHeight u
           (le_trans (by norm_num : (0 : ℝ) ≤ 10) hu10) : ℝ)
@@ -65762,10 +65761,10 @@ discrete-count bridge. -/
 theorem discreteCountingPrimitive_eq_zetaWeighted_count_sub_of_Z_ge_15_le_fourteen_grid2First182ZeroBracketExistence
     (C :
       BacklundTuring.BacklundGrid2First182ZeroBracketExistenceCertificate140_369075049_1000000)
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     {u : ℝ} (hu10 : (10 : ℝ) ≤ u) (hu14 : u ≤ 14) :
-    Phase1IBP.discreteCountingPrimitive
+    discreteCountingPrimitive
         Dzero.toFluctuationMeasureData 10 u =
       (BacklundTuring.zetaWeightedZeroCountUpToHeight u
           (le_trans (by norm_num : (0 : ℝ) ≤ 10) hu10) : ℝ)
@@ -65779,10 +65778,10 @@ bridge. -/
 theorem finiteFluctuationPrimitive_eq_concreteS_sub_concreteS_of_Z_ge_15_le_fourteen_grid2First182ZeroBracketTable
     (C :
       BacklundTuring.BacklundGrid2First182ZeroBracketTableCertificate140_369075049_1000000)
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     {u : ℝ} (hu10 : (10 : ℝ) ≤ u) (hu14 : u ≤ 14) :
-    Phase1IBP.finiteFluctuationPrimitive Dzero 10 u =
+    finiteFluctuationPrimitive Dzero 10 u =
       BacklundTuring.concreteS u - BacklundTuring.concreteS 10 :=
   finiteFluctuationPrimitive_eq_concreteS_sub_concreteS_of_startsAfter_le_fourteen_grid2First182ZeroBracketTable
     C (DzeroStartsAfter_of_Z_ge_15 Dzero h_Z_ge_15) hu10 hu14
@@ -65792,10 +65791,10 @@ finite-fluctuation bridge. -/
 theorem finiteFluctuationPrimitive_eq_concreteS_sub_concreteS_of_Z_ge_15_le_fourteen_grid2First182ZeroBracketExistence
     (C :
       BacklundTuring.BacklundGrid2First182ZeroBracketExistenceCertificate140_369075049_1000000)
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     {u : ℝ} (hu10 : (10 : ℝ) ≤ u) (hu14 : u ≤ 14) :
-    Phase1IBP.finiteFluctuationPrimitive Dzero 10 u =
+    finiteFluctuationPrimitive Dzero 10 u =
       BacklundTuring.concreteS u - BacklundTuring.concreteS 10 :=
   finiteFluctuationPrimitive_eq_concreteS_sub_concreteS_of_Z_ge_15_le_fourteen_grid2First182ZeroBracketTable
     C.toTableCertificate h_Z_ge_15 hu10 hu14
@@ -65817,21 +65816,21 @@ hTuring + hHighLog
 For any `Dzero` whose atom sequence majorizes `15` (true for any
 `zeros100ceil`-style Dzero), this discharges `Hstarts` automatically. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_T0_10_Z_ge_15_AFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimitAwayFromZeros
@@ -66234,21 +66233,21 @@ theorem LowExplicitArithmeticBound_11_14_half_proved :
 /-- 🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟 **PATH B
 FINAL FRONT DOOR (`HlowArith` discharged)**. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_T0_10_Z_ge_15_AFZ_noArith
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hcanon_tailLimit :
       XiCanonicalResidualAsTailLimitAwayFromZeros
@@ -66294,7 +66293,7 @@ low finite-IBP domination). All three are AwayFromZeros-guarded.
 This is the single substantive xi-side analytic input remaining for
 the Route B capstone. -/
 structure XiResidualStieltjesFormulaData
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition) : Prop where
   mid_tail :
     XiCanonicalResidualAsTailLimitAwayFromZeros Dzero T0 M
@@ -66315,21 +66314,21 @@ hTuring + hHighLog                          (parallel agent)
 
 Direct composition of `..._noArith` with the three bundle projections. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_xiStieltjesFormula
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (X : XiResidualStieltjesFormulaData
           Dzero 10 honestZeroDensityModelTwoPi) :
@@ -66363,7 +66362,7 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_xiStieltjesFormula
 
 /-- ⭐ **PROVED — unguarded high-tail ⟹ AFZ high-tail.** -/
 theorem XiHighResidualAsTailLimitAwayFromZeros_of_unprotected
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {M : CloudDensityTailModelDecomposition}
     (H : XiHighResidualAsTailLimit Dzero T0 M) :
     XiHighResidualAsTailLimitAwayFromZeros Dzero T0 M := by
@@ -66373,7 +66372,7 @@ theorem XiHighResidualAsTailLimitAwayFromZeros_of_unprotected
 
 /-- ⭐ **PROVED — unguarded canonical-tail ⟹ AFZ canonical-tail.** -/
 theorem XiCanonicalResidualAsTailLimitAwayFromZeros_of_unprotected
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {M : CloudDensityTailModelDecomposition}
     (H : XiCanonicalResidualAsTailLimit Dzero T0 M) :
     XiCanonicalResidualAsTailLimitAwayFromZeros Dzero T0 M := by
@@ -66383,7 +66382,7 @@ theorem XiCanonicalResidualAsTailLimitAwayFromZeros_of_unprotected
 
 /-- ⭐ **PROVED — unguarded low finite-IBP ⟹ AFZ low finite-IBP.** -/
 theorem XiLowResidualFiniteIBPDominationAwayFromZeros_of_unprotected
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {M : CloudDensityTailModelDecomposition}
     (H : XiLowResidualFiniteIBPDomination Dzero T0 M) :
     XiLowResidualFiniteIBPDominationAwayFromZeros Dzero T0 M := by
@@ -66394,7 +66393,7 @@ theorem XiLowResidualFiniteIBPDominationAwayFromZeros_of_unprotected
 /-- 🌟 **PROVED — `XiResidualStieltjesFormulaData` constructor**
 from three unguarded pieces. -/
 theorem XiResidualStieltjesFormulaData.of_unprotectedPieces
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {M : CloudDensityTailModelDecomposition}
     (Hmid : XiCanonicalResidualAsTailLimit Dzero T0 M)
     (Hhigh : XiHighResidualAsTailLimit Dzero T0 M)
@@ -66425,21 +66424,21 @@ hTuring + hHighLog
 Each xi-side input is the cleanest possible (no `XiPullback z ≠ 0`
 guards) since the AFZ versions are strictly weaker. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_xiStieltjesFormula_unprotected
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hmid :
       XiCanonicalResidualAsTailLimit Dzero 10 honestZeroDensityModelTwoPi)
@@ -66469,7 +66468,7 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_xiStieltjesFormula_unprotecte
 /-- 🌟 **PROVED — `XiHighResidualAsTailLimit` from a log-derivative
 decomposition.** -/
 theorem XiHighResidualAsTailLimit_of_logDerivativeDecomposition
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {M : CloudDensityTailModelDecomposition}
     (H :
       ∀ {z : ℂ} {T : ℝ},
@@ -66480,7 +66479,7 @@ theorem XiHighResidualAsTailLimit_of_logDerivativeDecomposition
           Tendsto
             (fun X : ℝ =>
               complexDensityTailPartial pairedCauchyComplexKernelTrue
-                (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+                (fun u => finiteFluctuationPrimitive Dzero T0 u)
                 T X z)
             Filter.atTop
             (𝓝 L) ∧
@@ -66499,7 +66498,7 @@ theorem XiHighResidualAsTailLimit_of_logDerivativeDecomposition
 /-- 🌟 **PROVED — `XiCanonicalResidualAsTailLimit` from a log-derivative
 decomposition.** -/
 theorem XiCanonicalResidualAsTailLimit_of_logDerivativeDecomposition
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {M : CloudDensityTailModelDecomposition}
     (H :
       ∀ {z : ℂ},
@@ -66509,7 +66508,7 @@ theorem XiCanonicalResidualAsTailLimit_of_logDerivativeDecomposition
           Tendsto
             (fun X : ℝ =>
               complexDensityTailPartial pairedCauchyComplexKernelTrue
-                (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+                (fun u => finiteFluctuationPrimitive Dzero T0 u)
                 (canonicalAdaptiveT z) X z)
             Filter.atTop
             (𝓝 L) ∧
@@ -66541,7 +66540,7 @@ theorem XiCanonicalResidualAsTailLimit_of_logDerivativeDecomposition
 /-- 📦 **`XiLogDerivativeModelTailDecomposition`** — bundles the two
 explicit-formula identities (high and mid) into a single Prop. -/
 structure XiLogDerivativeModelTailDecomposition
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition) : Prop where
   decomp_high :
     ∀ {z : ℂ} {T : ℝ},
@@ -66552,7 +66551,7 @@ structure XiLogDerivativeModelTailDecomposition
         Tendsto
           (fun X : ℝ =>
             complexDensityTailPartial pairedCauchyComplexKernelTrue
-              (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+              (fun u => finiteFluctuationPrimitive Dzero T0 u)
               T X z)
           Filter.atTop
           (𝓝 L) ∧
@@ -66565,7 +66564,7 @@ structure XiLogDerivativeModelTailDecomposition
         Tendsto
           (fun X : ℝ =>
             complexDensityTailPartial pairedCauchyComplexKernelTrue
-              (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+              (fun u => finiteFluctuationPrimitive Dzero T0 u)
               (canonicalAdaptiveT z) X z)
           Filter.atTop
           (𝓝 L) ∧
@@ -66573,7 +66572,7 @@ structure XiLogDerivativeModelTailDecomposition
 
 /-- 🌟🌟🌟 **PROVED — bridge to master `XiResidualStieltjesFormulaData`.** -/
 theorem XiResidualStieltjesFormulaData_of_logDerivativeModelTailDecomposition
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {M : CloudDensityTailModelDecomposition}
     (Htail : XiLogDerivativeModelTailDecomposition Dzero T0 M)
     (Hlow : XiLowResidualFiniteIBPDomination Dzero T0 M) :
@@ -66601,21 +66600,21 @@ hTuring + hHighLog
 ```
 -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_logDerivativeDecomposition
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Htail :
       XiLogDerivativeModelTailDecomposition
@@ -66649,7 +66648,7 @@ finite IBP target. Says `Im(residual) = boundary + deriv side` on
 `lowCompactRegion`. Strictly stronger than `XiLowResidualFiniteIBPDomination`
 (which gives only the absolute-value inequality). -/
 structure XiLowResidualFiniteIBPEquality
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition) : Prop where
   residual_im_eq_boundary_add_deriv :
     ∀ z : ℂ,
@@ -66660,7 +66659,7 @@ structure XiLowResidualFiniteIBPEquality
 
 /-- ⭐ **PROVED — equality ⟹ domination.** Direct via `abs_add`. -/
 theorem XiLowResidualFiniteIBPDomination_of_equality
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {M : CloudDensityTailModelDecomposition}
     (H : XiLowResidualFiniteIBPEquality Dzero T0 M) :
     XiLowResidualFiniteIBPDomination Dzero T0 M := by
@@ -66674,14 +66673,14 @@ equality split. Says `Im(residual) = Im(finite true-kernel integral
 on [11, 14])`. This is the xi explicit-formula content; piece B
 converts the integral into boundary + derivative side via IBP. -/
 structure XiLowResidualFiniteIntegralEquality
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition) : Prop where
   residual_im_eq_integral :
     ∀ z : ℂ,
       lowCompactRegion z →
       (xiResidualError M z).im
         = (complexDensityTailPartial pairedCauchyComplexKernelTrue
-            (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+            (fun u => finiteFluctuationPrimitive Dzero T0 u)
             11 14 z).im
 
 /-- 📦 **`LowFiniteIntegralIBPEquality`** — piece B of the split.
@@ -66690,12 +66689,12 @@ equals `boundary + deriv side`. Independent of `M` (the residual);
 purely a Stieltjes-IBP identity for the kernel against the
 fluctuation primitive. -/
 structure LowFiniteIntegralIBPEquality
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ) : Prop where
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ) : Prop where
   integral_im_eq_boundary_add_deriv :
     ∀ z : ℂ,
       lowCompactRegion z →
       (complexDensityTailPartial pairedCauchyComplexKernelTrue
-          (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+          (fun u => finiteFluctuationPrimitive Dzero T0 u)
           11 14 z).im
         = lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11
           + lowFirstZeroDerivativeSide Dzero T0 z.re z.im 11 14
@@ -66703,7 +66702,7 @@ structure LowFiniteIntegralIBPEquality
 /-- ⭐ **PROVED — equality from A + B.** Composes the xi-side integral
 identification (A) with the IBP integral-to-boundary identity (B). -/
 theorem XiLowResidualFiniteIBPEquality_of_integralEquality
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {M : CloudDensityTailModelDecomposition}
     (HA : XiLowResidualFiniteIntegralEquality Dzero T0 M)
     (HB : LowFiniteIntegralIBPEquality Dzero T0) :
@@ -66730,21 +66729,21 @@ Or further refined into A + B:
 + HlowB  : LowFiniteIntegralIBPEquality           (pure IBP identity)
 ``` -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_logDerivativeDecomposition_lowEquality
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Htail :
       XiLogDerivativeModelTailDecomposition
@@ -66805,11 +66804,11 @@ Chain:
    (`complexDensityTailPartial_im_eq_derivativeSidePartial`);
 5. `lowFirstZeroDerivativeSide_eq_partial` is `rfl`. -/
 theorem lowFiniteIntegralIm_eq_derivativeSide
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     {z : ℂ} (hy : 0 < z.im) :
     (complexDensityTailPartial pairedCauchyComplexKernelTrue
-        (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+        (fun u => finiteFluctuationPrimitive Dzero T0 u)
         11 14 z).im
       = lowFirstZeroDerivativeSide Dzero T0 z.re z.im 11 14 := by
   have hzUHP : upperHalfPoint z.re z.im = z := upperHalfPoint_re_im z
@@ -66818,14 +66817,14 @@ theorem lowFiniteIntegralIm_eq_derivativeSide
   have h_true_int :
       IntervalIntegrable
         (fun u => pairedCauchyComplexKernelTrue u (upperHalfPoint z.re z.im)
-                    * ((Phase1IBP.finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ))
+                    * ((finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ))
         MeasureTheory.volume 11 14 := by
     rw [hzUHP]
     exact finiteFluctuationPrimitive_trueKernel_intervalIntegrable
       Dzero T0 11 14 z hT0_pos hT0_le_11 h11_le_14 (ne_of_gt hy)
   have hreal :
       IntervalIntegrable
-        (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u
+        (fun u => finiteFluctuationPrimitive Dzero T0 u
                     * pairedCauchyImKernelDeriv z.re z.im u)
         MeasureTheory.volume 11 14 :=
     finiteFluctuationPrimitive_kernelDeriv_intervalIntegrable_generic
@@ -66833,44 +66832,44 @@ theorem lowFiniteIntegralIm_eq_derivativeSide
   have h_deriv_int :
       IntervalIntegrable
         (fun u => pairedCauchyComplexKernelDeriv u (upperHalfPoint z.re z.im)
-                    * ((Phase1IBP.finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ))
+                    * ((finiteFluctuationPrimitive Dzero T0 u : ℝ) : ℂ))
         MeasureTheory.volume 11 14 :=
     wrapKernel_intervalIntegrable_of_real_derivative_integrable
-      (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+      (fun u => finiteFluctuationPrimitive Dzero T0 u)
       z.re z.im 11 14 hreal
   have h_im_eq :
       (complexDensityTailPartial pairedCauchyComplexKernelTrue
-          (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u) 11 14
+          (fun u => finiteFluctuationPrimitive Dzero T0 u) 11 14
           (upperHalfPoint z.re z.im)).im
         =
       (complexDensityTailPartial pairedCauchyComplexKernelDeriv
-          (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u) 11 14
+          (fun u => finiteFluctuationPrimitive Dzero T0 u) 11 14
           (upperHalfPoint z.re z.im)).im :=
     complexDensityTailPartial_im_eq_of_kernelImCompatible
       pairedCauchyComplexKernelTrue_imCompatible
-      (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+      (fun u => finiteFluctuationPrimitive Dzero T0 u)
       z.re z.im 11 14 h_true_int h_deriv_int
   have h_deriv_eq :
       (complexDensityTailPartial pairedCauchyComplexKernelDeriv
-          (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u) 11 14
+          (fun u => finiteFluctuationPrimitive Dzero T0 u) 11 14
           (upperHalfPoint z.re z.im)).im
         =
       Phase1IBP.derivativeSidePartial
-        (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+        (fun u => finiteFluctuationPrimitive Dzero T0 u)
         z.re z.im 11 14 :=
     complexDensityTailPartial_im_eq_derivativeSidePartial
-      (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+      (fun u => finiteFluctuationPrimitive Dzero T0 u)
       z.re z.im 11 14
   calc (complexDensityTailPartial pairedCauchyComplexKernelTrue
-          (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u) 11 14 z).im
+          (fun u => finiteFluctuationPrimitive Dzero T0 u) 11 14 z).im
       = (complexDensityTailPartial pairedCauchyComplexKernelTrue
-          (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u) 11 14
+          (fun u => finiteFluctuationPrimitive Dzero T0 u) 11 14
           (upperHalfPoint z.re z.im)).im := by rw [hzUHP]
     _ = (complexDensityTailPartial pairedCauchyComplexKernelDeriv
-          (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u) 11 14
+          (fun u => finiteFluctuationPrimitive Dzero T0 u) 11 14
           (upperHalfPoint z.re z.im)).im := h_im_eq
     _ = Phase1IBP.derivativeSidePartial
-        (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+        (fun u => finiteFluctuationPrimitive Dzero T0 u)
         z.re z.im 11 14 := h_deriv_eq
     _ = lowFirstZeroDerivativeSide Dzero T0 z.re z.im 11 14 :=
         (lowFirstZeroDerivativeSide_eq_partial Dzero T0 z.re z.im 11 14).symm
@@ -66883,7 +66882,7 @@ formula on the bounded interval — the boundary `k(11)·S(T0, 11)` comes
 from the residual decomposition itself, not from any IBP rearrangement
 of the integral. -/
 structure XiLowResidualImEqBoundaryAddIntegralIm
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition) : Prop where
   residual_im_eq_boundary_add_integral :
     ∀ z : ℂ,
@@ -66891,7 +66890,7 @@ structure XiLowResidualImEqBoundaryAddIntegralIm
       (xiResidualError M z).im
         = lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11
           + (complexDensityTailPartial pairedCauchyComplexKernelTrue
-              (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+              (fun u => finiteFluctuationPrimitive Dzero T0 u)
               11 14 z).im
 
 /-- 🌟🌟🌟 **PROVED — bridge from corrected split to master
@@ -66899,7 +66898,7 @@ equality.** Combines A' (xi-side residual = boundary + integral) with
 B' (the proved integral = derivative-side identity) to produce
 `XiLowResidualFiniteIBPEquality`. -/
 theorem XiLowResidualFiniteIBPEquality_of_correctedSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     {M : CloudDensityTailModelDecomposition}
     (HA : XiLowResidualImEqBoundaryAddIntegralIm Dzero T0 M) :
@@ -66929,21 +66928,21 @@ This is the cleanest form of Path B: three explicit-formula identifications
 (`decomp_high`, `decomp_mid`, `residual_im_eq_boundary_add_integral`),
 each of the canonical shape, plus the trivial data-side gap. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_logDerivativeDecomposition_lowCorrectedSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Htail :
       XiLogDerivativeModelTailDecomposition
@@ -66974,13 +66973,13 @@ the true-kernel partials against the fluctuation primitive starting at
 cutoff `T`. Used to avoid premature `Classical.choose` while still
 referring to a specific limit. -/
 structure XiFluctuationTailValue
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 T : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 T : ℝ)
     (z L : ℂ) : Prop where
   tendsto_tail :
     Tendsto
       (fun X : ℝ =>
         complexDensityTailPartial pairedCauchyComplexKernelTrue
-          (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+          (fun u => finiteFluctuationPrimitive Dzero T0 u)
           T X z)
       Filter.atTop
       (𝓝 L)
@@ -66991,7 +66990,7 @@ The Stieltjes fluctuation tail is represented by a `Tendsto` statement;
 in the Hausdorff target `ℂ`, two such named values for the same
 partials must agree. -/
 theorem XiFluctuationTailValue.unique
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 T : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 T : ℝ}
     {z L₁ L₂ : ℂ}
     (H₁ : XiFluctuationTailValue Dzero T0 T z L₁)
     (H₂ : XiFluctuationTailValue Dzero T0 T z L₂) :
@@ -67001,7 +67000,7 @@ theorem XiFluctuationTailValue.unique
 /-- 🌟🌟 **PROVED — a named fluctuation tail value can be transported
 across equality of limits.** -/
 theorem XiFluctuationTailValue.congr
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 T : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 T : ℝ}
     {z L₁ L₂ : ℂ}
     (H : XiFluctuationTailValue Dzero T0 T z L₁)
     (hL : L₁ = L₂) :
@@ -67017,14 +67016,14 @@ tail-value interface: inside the adaptive band, the `Classical.choose`
 tail used by `trueKernelAdaptiveTail` is exactly an
 `XiFluctuationTailValue`. -/
 theorem XiFluctuationTailValue.of_trueKernelAdaptiveTail
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     {z : ℂ} {T : ℝ}
     (h10 : 10 ≤ T) (h140 : T ≤ 140) (hy : 0 < z.im)
@@ -67038,14 +67037,14 @@ theorem XiFluctuationTailValue.of_trueKernelAdaptiveTail
 /-- 🌟🌟🌟 **PROVED — canonical mid-band `trueKernelAdaptiveTail` is a
 named fluctuation tail value.** -/
 theorem XiFluctuationTailValue.trueKernelAdaptiveTail_mid
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     {z : ℂ}
     (hy : 0 < z.im)
@@ -67065,14 +67064,14 @@ theorem XiFluctuationTailValue.trueKernelAdaptiveTail_mid
 /-- 🌟🌟🌟 **PROVED — high-band `trueKernelAdaptiveTail` is a named
 fluctuation tail value.** -/
 theorem XiFluctuationTailValue.trueKernelAdaptiveTail_high
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     {z : ℂ} {T : ℝ}
     (h10 : 10 ≤ T) (h140 : T ≤ 140) (hy : 0 < z.im)
@@ -67087,7 +67086,7 @@ theorem XiFluctuationTailValue.trueKernelAdaptiveTail_high
 and `decomp_mid`. Says for every `(z, T)` in the adaptive regime,
 there is a tail-limit value `L` with `Λ[Ξ](z) = M.model z + L`. -/
 structure XiModelTailExplicitFormula
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition) : Prop where
   explicit_formula :
     ∀ {z : ℂ} {T : ℝ},
@@ -67100,7 +67099,7 @@ structure XiModelTailExplicitFormula
 /-- 🌟🌟 **PROVED — `decomp_high` bridge from `XiModelTailExplicitFormula`.**
 Specializes the master formula to `T ≥ 140`. -/
 theorem decomp_high_of_modelTailFormula
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {M : CloudDensityTailModelDecomposition}
     (H : XiModelTailExplicitFormula Dzero T0 M) :
     ∀ {z : ℂ} {T : ℝ},
@@ -67111,7 +67110,7 @@ theorem decomp_high_of_modelTailFormula
         Tendsto
           (fun X : ℝ =>
             complexDensityTailPartial pairedCauchyComplexKernelTrue
-              (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+              (fun u => finiteFluctuationPrimitive Dzero T0 u)
               T X z)
           Filter.atTop
           (𝓝 L) ∧
@@ -67123,7 +67122,7 @@ theorem decomp_high_of_modelTailFormula
 /-- 🌟🌟 **PROVED — `decomp_mid` bridge from `XiModelTailExplicitFormula`.**
 Specializes the master formula to the canonical adaptive cutoff. -/
 theorem decomp_mid_of_modelTailFormula
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {M : CloudDensityTailModelDecomposition}
     (H : XiModelTailExplicitFormula Dzero T0 M) :
     ∀ {z : ℂ},
@@ -67133,7 +67132,7 @@ theorem decomp_mid_of_modelTailFormula
         Tendsto
           (fun X : ℝ =>
             complexDensityTailPartial pairedCauchyComplexKernelTrue
-              (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+              (fun u => finiteFluctuationPrimitive Dzero T0 u)
               (canonicalAdaptiveT z) X z)
           Filter.atTop
           (𝓝 L) ∧
@@ -67147,7 +67146,7 @@ theorem decomp_mid_of_modelTailFormula
 `XiModelTailExplicitFormula`.** Bundles high + mid into the §CCXCVII
 master Prop. -/
 theorem XiLogDerivativeModelTailDecomposition_of_modelTailFormula
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {M : CloudDensityTailModelDecomposition}
     (H : XiModelTailExplicitFormula Dzero T0 M) :
     XiLogDerivativeModelTailDecomposition Dzero T0 M :=
@@ -67168,7 +67167,7 @@ where `residual := Λ[Ξ] - M.model`. The boundary comes from the
 xi-side residual decomposition itself; the integral is the
 true-kernel finite Stieltjes integral on `[11, 14]`. -/
 structure XiLowModelFiniteExplicitFormula
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition) : Prop where
   low_formula :
     ∀ z : ℂ,
@@ -67176,13 +67175,13 @@ structure XiLowModelFiniteExplicitFormula
       (xiResidualError M z).im
         = lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11
           + (complexDensityTailPartial pairedCauchyComplexKernelTrue
-              (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+              (fun u => finiteFluctuationPrimitive Dzero T0 u)
               11 14 z).im
 
 /-- 🌟🌟 **PROVED — `XiLowResidualImEqBoundaryAddIntegralIm` from
 the low source formula.** Trivial repackaging. -/
 theorem XiLowResidualImEqBoundaryAddIntegralIm_of_lowModelFiniteFormula
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {M : CloudDensityTailModelDecomposition}
     (H : XiLowModelFiniteExplicitFormula Dzero T0 M) :
     XiLowResidualImEqBoundaryAddIntegralIm Dzero T0 M :=
@@ -67199,7 +67198,7 @@ theorem XiLowResidualImEqBoundaryAddIntegralIm_of_lowModelFiniteFormula
 source formulas. The single object that the future Hadamard / Stieltjes
 analytic chain must inhabit to close Path B. -/
 structure XiExplicitFormulaPackage
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition) : Prop where
   tail_formula : XiModelTailExplicitFormula Dzero T0 M
   low_formula  : XiLowModelFiniteExplicitFormula Dzero T0 M
@@ -67220,21 +67219,21 @@ The xi-side analytic content is now a single `XiExplicitFormulaPackage`
 inhabitant, which is exactly the theorem the future Hadamard /
 Stieltjes chain must prove. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_explicitFormulaPackage
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (X : XiExplicitFormulaPackage Dzero 10 honestZeroDensityModelTwoPi) :
     XiPullbackAntiHerglotzTarget :=
@@ -67268,7 +67267,7 @@ contribution is boundary + finite integral + model. The substantive
 analytic content is the **Stieltjes conversion** of the zero sum into
 true-kernel partials against the fluctuation primitive. -/
 structure XiZeroContributionSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition)
     (ZC : ℂ → ℂ) : Prop where
   high_tail_split :
@@ -67284,7 +67283,7 @@ structure XiZeroContributionSplit
       (ZC z - M.model z).im
         = lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11
           + (complexDensityTailPartial pairedCauchyComplexKernelTrue
-              (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+              (fun u => finiteFluctuationPrimitive Dzero T0 u)
               11 14 z).im
 
 /-- 🌟🌟🌟 **PROVED — `XiExplicitFormulaPackage` from Hadamard source
@@ -67296,7 +67295,7 @@ The substantive analytic content is now exactly:
 * `XiHadamardLogDerivativeSource` — Hadamard product / log-derivative source
 * `XiZeroContributionSplit` — Stieltjes decomposition of the zero sum -/
 theorem XiExplicitFormulaPackage_of_hadamardSource_and_zeroSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {M : CloudDensityTailModelDecomposition}
     (Hsrc : XiHadamardLogDerivativeSource)
     (Hsplit : XiZeroContributionSplit Dzero T0 M Hsrc.zeroContribution) :
@@ -67333,21 +67332,21 @@ The Hadamard source is **the** xi explicit-formula theorem; the
 zero-contribution split is **the** Stieltjes conversion. These are
 the two genuinely open analytic pieces. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_hadamardSourceAndZeroSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hsrc : XiHadamardLogDerivativeSource)
     (Hsplit :
@@ -67374,7 +67373,7 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_hadamardSourceAndZeroSplit
 /-- 📦 **`XiZeroContributionTailSplit`** — high/mid part of
 `XiZeroContributionSplit`. -/
 structure XiZeroContributionTailSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition)
     (ZC : ℂ → ℂ) : Prop where
   tail_split :
@@ -67388,7 +67387,7 @@ structure XiZeroContributionTailSplit
 /-- 📦 **`XiZeroContributionLowFiniteSplit`** — low part of
 `XiZeroContributionSplit`. -/
 structure XiZeroContributionLowFiniteSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition)
     (ZC : ℂ → ℂ) : Prop where
   low_split :
@@ -67397,12 +67396,12 @@ structure XiZeroContributionLowFiniteSplit
       (ZC z - M.model z).im
         = lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11
           + (complexDensityTailPartial pairedCauchyComplexKernelTrue
-              (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+              (fun u => finiteFluctuationPrimitive Dzero T0 u)
               11 14 z).im
 
 /-- 🌟🌟 **PROVED — `XiZeroContributionSplit` from tail + low pieces.** -/
 theorem XiZeroContributionSplit_of_tail_and_low
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {M : CloudDensityTailModelDecomposition} {ZC : ℂ → ℂ}
     (Htail : XiZeroContributionTailSplit Dzero T0 M ZC)
     (Hlow : XiZeroContributionLowFiniteSplit Dzero T0 M ZC) :
@@ -67419,7 +67418,7 @@ theorem XiZeroContributionSplit_of_tail_and_low
 /-- 📦 **`ZeroContributionTailStieltjesFormula`** — Stieltjes-side
 identification of the zero contribution in the tail region. -/
 structure ZeroContributionTailStieltjesFormula
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   formula :
     ∀ {z : ℂ} {T : ℝ},
@@ -67436,7 +67435,7 @@ structure ZeroContributionTailStieltjesFormula
 Stieltjes formula** (at the honest twoPi model). Uses the model `rfl`
 decomposition to identify `cloud + smoothTail` with `honest.model`. -/
 theorem XiZeroContributionTailSplit_of_stieltjesFormula
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ZC : ℂ → ℂ}
     (H : ZeroContributionTailStieltjesFormula Dzero T0 ZC) :
     XiZeroContributionTailSplit Dzero T0 honestZeroDensityModelTwoPi ZC := by
@@ -67454,7 +67453,7 @@ theorem XiZeroContributionTailSplit_of_stieltjesFormula
 identification on the low compact region. The Im of `ZC - (cloud + smoothTail)`
 equals `boundary + Im(finite true-kernel integral on [11, 14])`. -/
 structure ZeroContributionLowFiniteStieltjesFormula
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   formula :
     ∀ z : ℂ,
@@ -67464,13 +67463,13 @@ structure ZeroContributionLowFiniteStieltjesFormula
             + zeroDensitySmoothTailModel (2 * Real.pi) le_rfl z)).im
         = lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11
           + (complexDensityTailPartial pairedCauchyComplexKernelTrue
-              (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+              (fun u => finiteFluctuationPrimitive Dzero T0 u)
               11 14 z).im
 
 /-- 🌟🌟🌟 **PROVED — `XiZeroContributionLowFiniteSplit` from the
 Stieltjes formula** (at the honest twoPi model). -/
 theorem XiZeroContributionLowFiniteSplit_of_stieltjesFormula
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ZC : ℂ → ℂ}
     (H : ZeroContributionLowFiniteStieltjesFormula Dzero T0 ZC) :
     XiZeroContributionLowFiniteSplit Dzero T0 honestZeroDensityModelTwoPi ZC := by
@@ -67488,7 +67487,7 @@ theorem XiZeroContributionLowFiniteSplit_of_stieltjesFormula
 formula bundle: tail + low. This is **the** Stieltjes conversion
 theorem the future analytic chain must inhabit. -/
 structure ZeroContributionStieltjesFormula
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   tail_formula : ZeroContributionTailStieltjesFormula Dzero T0 ZC
   low_formula  : ZeroContributionLowFiniteStieltjesFormula Dzero T0 ZC
@@ -67497,7 +67496,7 @@ structure ZeroContributionStieltjesFormula
 bundle** (at the honest twoPi model). Composes the two Stieltjes
 formula pieces with the model `rfl` decomposition. -/
 theorem XiZeroContributionSplit_of_stieltjesFormula
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ZC : ℂ → ℂ}
     (H : ZeroContributionStieltjesFormula Dzero T0 ZC) :
     XiZeroContributionSplit Dzero T0 honestZeroDensityModelTwoPi ZC :=
@@ -67523,21 +67522,21 @@ hTuring + hHighLog                                  (parallel agent)
 The model cancellation is absorbed into the `rfl` decomposition of
 `honestZeroDensityModelTwoPi.model`. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_hadamardAndStieltjesFormula
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hsrc : XiHadamardLogDerivativeSource)
     (Hstieltjes :
@@ -67559,7 +67558,7 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_hadamardAndStieltjesFormula
 identification of the zero contribution. Mirrors
 `ZeroContributionTailStieltjesFormula.formula` as a standalone Prop. -/
 structure StieltjesTailContributionData
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   tail_value :
     ∀ {z : ℂ} {T : ℝ},
@@ -67576,7 +67575,7 @@ structure StieltjesTailContributionData
 identification of the zero contribution. Mirrors
 `ZeroContributionLowFiniteStieltjesFormula.formula` as a standalone Prop. -/
 structure StieltjesLowContributionData
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   low_value :
     ∀ z : ℂ,
@@ -67586,13 +67585,13 @@ structure StieltjesLowContributionData
             + zeroDensitySmoothTailModel (2 * Real.pi) le_rfl z)).im
         = lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11
           + (complexDensityTailPartial pairedCauchyComplexKernelTrue
-              (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+              (fun u => finiteFluctuationPrimitive Dzero T0 u)
               11 14 z).im
 
 /-- 🌟🌟 **PROVED — `ZeroContributionStieltjesFormula` from tail + low
 data.** -/
 theorem ZeroContributionStieltjesFormula_of_tail_low_data
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ} {ZC : ℂ → ℂ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ} {ZC : ℂ → ℂ}
     (Htail : StieltjesTailContributionData Dzero T0 ZC)
     (Hlow : StieltjesLowContributionData Dzero T0 ZC) :
     ZeroContributionStieltjesFormula Dzero T0 ZC :=
@@ -67610,7 +67609,7 @@ theorem ZeroContributionStieltjesFormula_of_tail_low_data
 data: a zero contribution `ZC : ℂ → ℂ` together with the tail and
 low Stieltjes identifications. -/
 structure StieltjesZeroContributionData
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ) : Type where
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ) : Type where
   ZC : ℂ → ℂ
   tail_value :
     ∀ {z : ℂ} {T : ℝ},
@@ -67630,13 +67629,13 @@ structure StieltjesZeroContributionData
             + zeroDensitySmoothTailModel (2 * Real.pi) le_rfl z)).im
         = lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11
           + (complexDensityTailPartial pairedCauchyComplexKernelTrue
-              (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+              (fun u => finiteFluctuationPrimitive Dzero T0 u)
               11 14 z).im
 
 /-- 🌟🌟 **PROVED — `ZeroContributionStieltjesFormula` from
 `StieltjesZeroContributionData`.** -/
 theorem ZeroContributionStieltjesFormula_of_data
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     (S : StieltjesZeroContributionData Dzero T0) :
     ZeroContributionStieltjesFormula Dzero T0 S.ZC :=
   { tail_formula := ⟨S.tail_value⟩
@@ -67660,21 +67659,21 @@ hTuring + hHighLog                                 (parallel agent — log envel
 
 B1 (tail) and B2 (low) can be attacked independently. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_hadamardAndStieltjesTailLow
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hsrc : XiHadamardLogDerivativeSource)
     (Htail : StieltjesTailContributionData Dzero 10 Hsrc.zeroContribution)
@@ -67703,7 +67702,7 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_hadamardAndStieltjesTailLow
 `XiModelTailExplicitFormula`. Covers mid (at `canonicalAdaptiveT z`)
 and high (`T ≥ 140`) only — matches actual use cases. -/
 structure XiMidHighTailExplicitFormula
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (M : CloudDensityTailModelDecomposition) : Prop where
   mid_formula :
     ∀ {z : ℂ},
@@ -67727,7 +67726,7 @@ structure XiMidHighTailExplicitFormula
 mid/high fields. Bypasses the over-strong global
 `XiModelTailExplicitFormula`. -/
 theorem XiLogDerivativeModelTailDecomposition_of_midHighTailFormula
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {M : CloudDensityTailModelDecomposition}
     (H : XiMidHighTailExplicitFormula Dzero T0 M) :
     XiLogDerivativeModelTailDecomposition Dzero T0 M := by
@@ -67743,7 +67742,7 @@ theorem XiLogDerivativeModelTailDecomposition_of_midHighTailFormula
 identification of the zero contribution. Mid uses `canonicalAdaptiveT z`,
 high uses any `T ≥ 140`. -/
 structure StieltjesMidHighTailContributionData
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   mid_tail :
     ∀ {z : ℂ},
@@ -67771,7 +67770,7 @@ structure StieltjesMidHighTailContributionData
 /-- 🌟🌟🌟 **PROVED — `XiMidHighTailExplicitFormula` from Hadamard
 source + regional Stieltjes data** (at the honest twoPi model). -/
 theorem XiMidHighTailExplicitFormula_of_hadamardSource_and_midHighTailData
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     (Hsrc : XiHadamardLogDerivativeSource)
     (Htail :
       StieltjesMidHighTailContributionData
@@ -67794,7 +67793,7 @@ theorem XiMidHighTailExplicitFormula_of_hadamardSource_and_midHighTailData
 given a converged `L`. Separates the equality content from the
 convergence content (which comes from log envelopes / Turing). -/
 structure StieltjesMidHighTailEquality
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   mid_eq :
     ∀ {z : ℂ} {L : ℂ},
@@ -67825,7 +67824,7 @@ The convergence hypothesis `Hconv_mid` / `Hconv_high` is exactly what
 the existing `trueKernelComplexTail_converges_at_of_logEnvelope` machinery
 discharges from `hTuring` / `hHighLog` log envelopes. -/
 theorem StieltjesMidHighTailContributionData_of_convergence_and_equality
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ} {ZC : ℂ → ℂ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ} {ZC : ℂ → ℂ}
     (Hconv_mid :
       ∀ {z : ℂ},
         0 < z.im →
@@ -67868,21 +67867,21 @@ hTuring + hHighLog                                      (parallel agent)
 
 The mid/high Stieltjes target is now matched to actual regimes. -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_hadamardAndStieltjesMidHighTailLow
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hsrc : XiHadamardLogDerivativeSource)
     (HtailMidHi :
@@ -67931,14 +67930,14 @@ For every `z` in the adaptive region, `XiFluctuationTailValue` exists at
 `canonicalAdaptiveT z`. Convergence is supplied by the log-envelope
 machinery applied to the Turing bound at the canonical T. -/
 theorem XiFluctuationTailValue_exists_mid_of_turing
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2) :
     ∀ {z : ℂ},
       0 < z.im →
@@ -67955,7 +67954,7 @@ theorem XiFluctuationTailValue_exists_mid_of_turing
   have hTpos : 0 < canonicalAdaptiveT z := by linarith
   have hEnv :
       ∀ᶠ u in Filter.atTop,
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD (canonicalAdaptiveT z)).1 * Real.log u
               + (slabCD (canonicalAdaptiveT z)).2 := by
     filter_upwards [Filter.eventually_ge_atTop (canonicalAdaptiveT z)] with u hu
@@ -67969,14 +67968,14 @@ theorem XiFluctuationTailValue_exists_mid_of_turing
 For every `z` with `0 < z.im` and any `T ≥ 140` in the regime,
 `XiFluctuationTailValue` exists at `T`. -/
 theorem XiFluctuationTailValue_exists_high_of_highLog
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     ∀ {z : ℂ} {T : ℝ},
       140 ≤ T →
@@ -67989,7 +67988,7 @@ theorem XiFluctuationTailValue_exists_high_of_highLog
   have hTpos : 0 < T := by linarith
   have hEnv :
       ∀ᶠ u in Filter.atTop,
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ) := by
     filter_upwards [Filter.eventually_ge_atTop T] with u hu
     exact hHighLog hT140 hy hregime hu
@@ -68003,7 +68002,7 @@ Turing + highLog + equality.** Composes the two convergence theorems
 (mid, high) with `StieltjesMidHighTailEquality` via the
 `_of_convergence_and_equality` constructor. -/
 theorem StieltjesMidHighTailContributionData_of_turing_highLog_and_equality
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     {ZC : ℂ → ℂ}
     (hTuring :
@@ -68011,14 +68010,14 @@ theorem StieltjesMidHighTailContributionData_of_turing_highLog_and_equality
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Heq : StieltjesMidHighTailEquality Dzero T0 ZC) :
     StieltjesMidHighTailContributionData Dzero T0 ZC := by
@@ -68052,21 +68051,21 @@ The remaining xi-side analytic content is now three theorems:
 * `StieltjesMidHighTailEquality` (Stieltjes equality, given convergence)
 * `StieltjesLowContributionData` (low finite Stieltjes split) -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_hadamardAndStieltjesMidHighEqLow
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hsrc : XiHadamardLogDerivativeSource)
     (HtailEq :
@@ -68100,17 +68099,17 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_hadamardAndStieltjesMidHighEq
 /-- **Low finite fluctuation contribution** — the RHS of B2 as a single
 real-valued object. -/
 noncomputable def lowFiniteFluctuationContribution
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (z : ℂ) : ℝ :=
   lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11
     + (complexDensityTailPartial pairedCauchyComplexKernelTrue
-        (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u)
+        (fun u => finiteFluctuationPrimitive Dzero T0 u)
         11 14 z).im
 
 /-- ⭐ **PROVED — `StieltjesLowContributionData` iff Im equality with
 the named contribution.** Compact target for the analytic equality. -/
 theorem StieltjesLowContributionData_iff_lowFiniteContribution
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ} {ZC : ℂ → ℂ} :
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ} {ZC : ℂ → ℂ} :
     StieltjesLowContributionData Dzero T0 ZC ↔
       ∀ z, lowCompactRegion z →
         (ZC z - (cloudModel zeros100ceil z
@@ -68129,7 +68128,7 @@ imaginary-part identification on `lowCompactRegion`, using the named
 `lowFiniteFluctuationContribution`. Equivalent to
 `StieltjesLowContributionData`. -/
 structure LowZeroContributionImaginarySplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   im_split :
     ∀ z : ℂ,
@@ -68141,7 +68140,7 @@ structure LowZeroContributionImaginarySplit
 /-- ⭐ **PROVED — `StieltjesLowContributionData` from
 `LowZeroContributionImaginarySplit`.** -/
 theorem StieltjesLowContributionData_of_lowImaginarySplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ} {ZC : ℂ → ℂ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : LowZeroContributionImaginarySplit Dzero T0 ZC) :
     StieltjesLowContributionData Dzero T0 ZC :=
   StieltjesLowContributionData_iff_lowFiniteContribution.mpr H.im_split
@@ -68151,17 +68150,17 @@ fluctuation primitive over a sub-interval `[T, γ]`:
 `S(T0, u) = N₀(T0) − N₀(u)`. The general shape (no T0-root condition);
 inhabited under `DzeroStartsAfter`. -/
 structure FirstZeroGapIdentityOn
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (T0 T γ : ℝ) : Prop where
   fluct_eq_N0_diff :
     ∀ u : ℝ, T ≤ u → u ≤ γ →
-      Phase1IBP.finiteFluctuationPrimitive Dzero T0 u
+      finiteFluctuationPrimitive Dzero T0 u
         = smoothZeroCountingN0 T0 - smoothZeroCountingN0 u
 
 /-- 🌟🌟 **PROVED — `FirstZeroGapIdentityOn` from `DzeroStartsAfter`.**
 For any `T0 ≤ T ≤ γ` with `0 < T0` and no atoms below `γ`. -/
 theorem FirstZeroGapIdentityOn_of_startsAfter
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 T γ : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 T γ : ℝ}
     (H : DzeroStartsAfter Dzero γ)
     (hT0_pos : 0 < T0) (hT0_le_T : T0 ≤ T) :
     FirstZeroGapIdentityOn Dzero T0 T γ := by
@@ -68177,7 +68176,7 @@ splits as boundary + finite true-kernel integral. The gap hypothesis
 makes the discrete part vanish, so the formula is the pure smooth
 Stieltjes identity. -/
 structure LowFiniteStieltjesFormulaOnFirstZeroGap
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   formula :
     FirstZeroGapIdentityOn Dzero T0 11 14 →
@@ -68191,7 +68190,7 @@ structure LowFiniteStieltjesFormulaOnFirstZeroGap
 first-zero-gap formula + `DzeroStartsAfter`.** Discharges the gap
 hypothesis via `FirstZeroGapIdentityOn_of_startsAfter`. -/
 theorem StieltjesLowContributionData_of_firstZeroGapFormula
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ} {ZC : ℂ → ℂ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ} {ZC : ℂ → ℂ}
     (Hstarts : DzeroStartsAfter Dzero 14)
     (hT0_pos : 0 < T0) (hT0_le_11 : T0 ≤ 11)
     (Hformula : LowFiniteStieltjesFormulaOnFirstZeroGap Dzero T0 ZC) :
@@ -68205,7 +68204,7 @@ theorem StieltjesLowContributionData_of_firstZeroGapFormula
 /-- 🌟🌟🌟 **PROVED — `StieltjesLowContributionData` from the
 first-zero-gap formula using the standard `Z ≥ 15` first-zero gap.** -/
 theorem StieltjesLowContributionData_of_firstZeroGapFormula_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ} {ZC : ℂ → ℂ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ} {ZC : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hT0_pos : 0 < T0) (hT0_le_11 : T0 ≤ 11)
     (Hformula : LowFiniteStieltjesFormulaOnFirstZeroGap Dzero T0 ZC) :
@@ -68235,21 +68234,21 @@ The data-side gap discharge (`DzeroStartsAfter Dzero 14`) is internalized
 via `h_Z_ge_15` (any `Dzero` whose zero list starts at `15` or above
 satisfies `14 < Z_i`). -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_hadamard_midHighEq_lowFirstZeroFormula
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hsrc : XiHadamardLogDerivativeSource)
     (HtailEq :
@@ -68297,7 +68296,7 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_hadamard_midHighEq_lowFirstZe
 B1-eq + B2-eq into a single source. The single Stieltjes equality
 target paired with `XiHadamardLogDerivativeSource`. -/
 structure XiZeroContributionStieltjesEqualitySource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   midHigh_eq : StieltjesMidHighTailEquality Dzero T0 ZC
   low_eq     : LowFiniteStieltjesFormulaOnFirstZeroGap Dzero T0 ZC
@@ -68318,21 +68317,21 @@ hTuring + hHighLog                               (parallel agent — envelopes)
 ⟹ XiPullbackAntiHerglotzTarget
 ``` -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_hadamardAndStieltjesEqualitySource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hsrc : XiHadamardLogDerivativeSource)
     (Hstieltjes :
@@ -68357,7 +68356,7 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_hadamardAndStieltjesEqualityS
 
 /-- 📦 **`StieltjesMidHighTailEqualityAFZ`** — AFZ B1-eq. -/
 structure StieltjesMidHighTailEqualityAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   mid_eq :
     ∀ {z : ℂ} {L : ℂ},
@@ -68384,7 +68383,7 @@ structure StieltjesMidHighTailEqualityAFZ
 
 /-- 📦 **`LowFiniteStieltjesFormulaOnFirstZeroGapAFZ`** — AFZ B2-eq. -/
 structure LowFiniteStieltjesFormulaOnFirstZeroGapAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   formula :
     ∀ z : ℂ,
@@ -68399,7 +68398,7 @@ structure LowFiniteStieltjesFormulaOnFirstZeroGapAFZ
 /-- 📦 **`XiZeroContributionStieltjesEqualitySourceAFZ`** — unified AFZ
 Stieltjes source. -/
 structure XiZeroContributionStieltjesEqualitySourceAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   midHigh_eq : StieltjesMidHighTailEqualityAFZ Dzero T0 ZC
   low_eq     : LowFiniteStieltjesFormulaOnFirstZeroGapAFZ Dzero T0 ZC
@@ -68415,14 +68414,14 @@ structure XiZeroContributionStieltjesEqualitySourceAFZ
 /-- 🌟🌟🌟 **PROVED — AFZ canonical (mid) tail-limit from AFZ source
 + AFZ mid_eq + Turing envelope.** -/
 theorem XiCanonicalResidualAsTailLimitAwayFromZeros_of_AFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (Hsrc : XiHadamardLogDerivativeSourceAFZ)
     (HmidHigh : StieltjesMidHighTailEqualityAFZ Dzero T0 Hsrc.zeroContribution) :
@@ -68446,14 +68445,14 @@ theorem XiCanonicalResidualAsTailLimitAwayFromZeros_of_AFZ
 /-- 🌟🌟🌟 **PROVED — AFZ high tail-limit from AFZ source + AFZ
 high_eq + highLog envelope.** -/
 theorem XiHighResidualAsTailLimitAwayFromZeros_of_AFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_140 : T0 ≤ 140)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hsrc : XiHadamardLogDerivativeSourceAFZ)
     (HmidHigh : StieltjesMidHighTailEqualityAFZ Dzero T0 Hsrc.zeroContribution) :
@@ -68477,7 +68476,7 @@ theorem XiHighResidualAsTailLimitAwayFromZeros_of_AFZ
 /-- 🌟🌟🌟 **PROVED — AFZ low finite-IBP domination from AFZ source +
 AFZ low_eq + first-zero gap.** -/
 theorem XiLowResidualFiniteIBPDominationAwayFromZeros_of_AFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (Hstarts : DzeroStartsAfter Dzero 14)
     (Hsrc : XiHadamardLogDerivativeSourceAFZ)
@@ -68514,7 +68513,7 @@ theorem XiLowResidualFiniteIBPDominationAwayFromZeros_of_AFZ
 /-- 🌟🌟🌟 **PROVED — `XiResidualStieltjesFormulaData` from AFZ source
 + AFZ unified Stieltjes equality source + envelopes + gap.** -/
 theorem XiResidualStieltjesFormulaData_of_AFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (Hstarts : DzeroStartsAfter Dzero 14)
     (hTuring :
@@ -68522,14 +68521,14 @@ theorem XiResidualStieltjesFormulaData_of_AFZ
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hsrc : XiHadamardLogDerivativeSourceAFZ)
     (Hstieltjes :
@@ -68552,7 +68551,7 @@ theorem XiResidualStieltjesFormulaData_of_AFZ
 /-- 🌟🌟🌟 **PROVED — `XiResidualStieltjesFormulaData` from AFZ source
 and Stieltjes identities using the standard `Z ≥ 15` first-zero gap.** -/
 theorem XiResidualStieltjesFormulaData_of_AFZ_Z_ge_15
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (hT0_pos : 0 < T0) (hT0_le_10 : T0 ≤ 10)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -68560,14 +68559,14 @@ theorem XiResidualStieltjesFormulaData_of_AFZ_Z_ge_15
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero T0 u|
+        |finiteFluctuationPrimitive Dzero T0 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hsrc : XiHadamardLogDerivativeSourceAFZ)
     (Hstieltjes :
@@ -68595,21 +68594,21 @@ hTuring + hHighLog                             (parallel agent — envelopes)
 ⟹ XiPullbackAntiHerglotzTarget
 ``` -/
 theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_hadamardAFZAndStieltjesAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (HsrcAFZ : XiHadamardLogDerivativeSourceAFZ)
     (HstieltjesAFZ :
@@ -68665,21 +68664,21 @@ hTuring + hHighLog                                       (parallel agent)
 ⟹ XiPullbackAntiHerglotzTarget
 ``` -/
 theorem XiPullbackAntiHerglotzTarget_of_completedXiHadamardAndStieltjesAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hhad : CompletedXiLogDerivativeSourceAFZ)
     (Hstieltjes :
@@ -68864,7 +68863,7 @@ After this, the work splits cleanly:
 * Stieltjes side: inhabit `XiZeroContributionStieltjesEqualitySourceAFZ`
   matched to `pullbackZeroContribution Hclassical.toCompletedXiSourceAFZ`. -/
 theorem XiPullbackAntiHerglotzTarget_of_classicalPathBInputs
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -68872,14 +68871,14 @@ theorem XiPullbackAntiHerglotzTarget_of_classicalPathBInputs
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hclassical : ClassicalPathBAnalyticInputs ι)
     (Hstieltjes :
@@ -68918,7 +68917,7 @@ structure CompletedXiZeroIndexPackage where
 /-- 📦 **`StieltjesMidTailEqualityAFZ`** — AFZ Stieltjes equality
 in the MID band (canonical adaptive T). -/
 structure StieltjesMidTailEqualityAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   mid_eq :
     ∀ {z : ℂ} {L : ℂ},
@@ -68935,7 +68934,7 @@ structure StieltjesMidTailEqualityAFZ
 /-- 📦 **`StieltjesHighTailEqualityAFZ`** — AFZ Stieltjes equality
 in the HIGH band (`T ≥ 140`). -/
 structure StieltjesHighTailEqualityAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   high_eq :
     ∀ {z : ℂ} {T : ℝ} {L : ℂ},
@@ -68956,7 +68955,7 @@ This is the equality an IBP/explicit-formula proof naturally gives:
 after subtracting the finite cloud and the smooth density model, the
 remaining zero contribution is the named fluctuation tail value. -/
 structure StieltjesMidTailResidualIdentityAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   residual_eq :
     ∀ {z : ℂ} {L : ℂ},
@@ -68973,7 +68972,7 @@ structure StieltjesMidTailResidualIdentityAFZ
 /-- 📦 **`StieltjesHighTailResidualIdentityAFZ`** — the bare high-band
 residual form of the Stieltjes explicit formula. -/
 structure StieltjesHighTailResidualIdentityAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   residual_eq :
     ∀ {z : ℂ} {T : ℝ} {L : ℂ},
@@ -68992,7 +68991,7 @@ residual form of the mid/high Stieltjes explicit formula. This is the
 natural single target for the explicit-formula proof before projecting
 to the separate mid and high AFZ interfaces. -/
 structure StieltjesMidHighTailResidualIdentityAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   mid_residual_eq :
     ∀ {z : ℂ} {L : ℂ},
@@ -69020,7 +69019,7 @@ structure StieltjesMidHighTailResidualIdentityAFZ
 /-- 🌟🌟 **PROVED — combined mid/high residual identity gives the older
 combined mid/high tail equality interface.** -/
 theorem StieltjesMidHighTailEqualityAFZ.of_residualIdentity
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : StieltjesMidHighTailResidualIdentityAFZ Dzero T0 ZC) :
     StieltjesMidHighTailEqualityAFZ Dzero T0 ZC := by
@@ -69039,7 +69038,7 @@ This is the algebraic direction used by an explicit-formula proof that
 first establishes `ZC = cloud + smooth + L`: subtracting the cloud and
 smooth model leaves exactly the fluctuation tail value `L`. -/
 theorem StieltjesMidHighTailResidualIdentityAFZ.of_tailEquality
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : StieltjesMidHighTailEqualityAFZ Dzero T0 ZC) :
     StieltjesMidHighTailResidualIdentityAFZ Dzero T0 ZC := by
@@ -69054,7 +69053,7 @@ theorem StieltjesMidHighTailResidualIdentityAFZ.of_tailEquality
 /-- 🌟🌟 **PROVED — combined mid/high equality is equivalent to the
 combined bare residual identity.** -/
 theorem stieltjesMidHighTailEqualityAFZ_iff_residualIdentity
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ} :
     StieltjesMidHighTailEqualityAFZ Dzero T0 ZC
       ↔ StieltjesMidHighTailResidualIdentityAFZ Dzero T0 ZC :=
@@ -69064,7 +69063,7 @@ theorem stieltjesMidHighTailEqualityAFZ_iff_residualIdentity
 /-- 🌟🌟 **PROVED — combined mid/high residual identity projects to the
 split mid residual target.** -/
 theorem StieltjesMidTailResidualIdentityAFZ.of_midHighResidualIdentity
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : StieltjesMidHighTailResidualIdentityAFZ Dzero T0 ZC) :
     StieltjesMidTailResidualIdentityAFZ Dzero T0 ZC :=
@@ -69073,7 +69072,7 @@ theorem StieltjesMidTailResidualIdentityAFZ.of_midHighResidualIdentity
 /-- 🌟🌟 **PROVED — combined mid/high residual identity projects to the
 split high residual target.** -/
 theorem StieltjesHighTailResidualIdentityAFZ.of_midHighResidualIdentity
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : StieltjesMidHighTailResidualIdentityAFZ Dzero T0 ZC) :
     StieltjesHighTailResidualIdentityAFZ Dzero T0 ZC :=
@@ -69082,7 +69081,7 @@ theorem StieltjesHighTailResidualIdentityAFZ.of_midHighResidualIdentity
 /-- 🌟🌟 **PROVED — assemble the combined residual identity from the split
 mid and high residual targets.** -/
 theorem StieltjesMidHighTailResidualIdentityAFZ.of_mid_high
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (Hmid : StieltjesMidTailResidualIdentityAFZ Dzero T0 ZC)
     (Hhigh : StieltjesHighTailResidualIdentityAFZ Dzero T0 ZC) :
@@ -69093,7 +69092,7 @@ theorem StieltjesMidHighTailResidualIdentityAFZ.of_mid_high
 /-- 🌟🌟 **PROVED — mid residual identity gives the usual mid Stieltjes
 tail equality.** -/
 theorem StieltjesMidTailEqualityAFZ.of_residualIdentity
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : StieltjesMidTailResidualIdentityAFZ Dzero T0 ZC) :
     StieltjesMidTailEqualityAFZ Dzero T0 ZC := by
@@ -69105,7 +69104,7 @@ theorem StieltjesMidTailEqualityAFZ.of_residualIdentity
 /-- 🌟🌟 **PROVED — mid Stieltjes tail equality gives the bare residual
 identity.** -/
 theorem StieltjesMidTailResidualIdentityAFZ.of_tailEquality
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : StieltjesMidTailEqualityAFZ Dzero T0 ZC) :
     StieltjesMidTailResidualIdentityAFZ Dzero T0 ZC := by
@@ -69117,7 +69116,7 @@ theorem StieltjesMidTailResidualIdentityAFZ.of_tailEquality
 /-- 🌟🌟 **PROVED — mid Stieltjes equality is equivalent to the bare
 residual identity.** -/
 theorem stieltjesMidTailEqualityAFZ_iff_residualIdentity
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ} :
     StieltjesMidTailEqualityAFZ Dzero T0 ZC
       ↔ StieltjesMidTailResidualIdentityAFZ Dzero T0 ZC :=
@@ -69127,7 +69126,7 @@ theorem stieltjesMidTailEqualityAFZ_iff_residualIdentity
 /-- 🌟🌟 **PROVED — high residual identity gives the usual high Stieltjes
 tail equality.** -/
 theorem StieltjesHighTailEqualityAFZ.of_residualIdentity
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : StieltjesHighTailResidualIdentityAFZ Dzero T0 ZC) :
     StieltjesHighTailEqualityAFZ Dzero T0 ZC := by
@@ -69139,7 +69138,7 @@ theorem StieltjesHighTailEqualityAFZ.of_residualIdentity
 /-- 🌟🌟 **PROVED — high Stieltjes tail equality gives the bare residual
 identity.** -/
 theorem StieltjesHighTailResidualIdentityAFZ.of_tailEquality
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : StieltjesHighTailEqualityAFZ Dzero T0 ZC) :
     StieltjesHighTailResidualIdentityAFZ Dzero T0 ZC := by
@@ -69151,7 +69150,7 @@ theorem StieltjesHighTailResidualIdentityAFZ.of_tailEquality
 /-- 🌟🌟 **PROVED — high Stieltjes equality is equivalent to the bare
 residual identity.** -/
 theorem stieltjesHighTailEqualityAFZ_iff_residualIdentity
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ} :
     StieltjesHighTailEqualityAFZ Dzero T0 ZC
       ↔ StieltjesHighTailResidualIdentityAFZ Dzero T0 ZC :=
@@ -69163,7 +69162,7 @@ LOW band (bounded `[11, 14]`). Wraps
 `LowFiniteStieltjesFormulaOnFirstZeroGapAFZ` for symmetry with
 mid/high. -/
 structure StieltjesLowEqualityAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   low_eq : LowFiniteStieltjesFormulaOnFirstZeroGapAFZ Dzero T0 ZC
 
@@ -69171,7 +69170,7 @@ structure StieltjesLowEqualityAFZ
 `XiZeroContributionStieltjesEqualitySourceAFZ` from the three split
 Props.** -/
 theorem XiZeroContributionStieltjesEqualitySourceAFZ.of_mid_high_low
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (Hmid : StieltjesMidTailEqualityAFZ Dzero T0 ZC)
     (Hhigh : StieltjesHighTailEqualityAFZ Dzero T0 ZC)
@@ -69190,7 +69189,7 @@ theorem XiZeroContributionStieltjesEqualitySourceAFZ.of_mid_high_low
 classical-input bundle. Three independently-provable AFZ Stieltjes
 equalities. -/
 structure ClassicalPathBStieltjesInputsAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   mid : StieltjesMidTailEqualityAFZ Dzero T0 ZC
   high : StieltjesHighTailEqualityAFZ Dzero T0 ZC
@@ -69199,7 +69198,7 @@ structure ClassicalPathBStieltjesInputsAFZ
 /-- 🌟🌟 **PROVED — `XiZeroContributionStieltjesEqualitySourceAFZ`
 from the Stieltjes input bundle.** -/
 theorem ClassicalPathBStieltjesInputsAFZ.toEqualitySource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : ClassicalPathBStieltjesInputsAFZ Dzero T0 ZC) :
     XiZeroContributionStieltjesEqualitySourceAFZ Dzero T0 ZC :=
@@ -69227,7 +69226,7 @@ hTuring + hHighLog                                              (parallel agent)
 ⟹ XiPullbackAntiHerglotzTarget
 ``` -/
 theorem XiPullbackAntiHerglotzTarget_of_classicalPathBHadamardAndStieltjesInputs
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -69235,14 +69234,14 @@ theorem XiPullbackAntiHerglotzTarget_of_classicalPathBHadamardAndStieltjesInputs
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hhadamard : ClassicalPathBAnalyticInputs ι)
     (Hstieltjes :
@@ -69263,7 +69262,7 @@ theorem XiPullbackAntiHerglotzTarget_of_classicalPathBHadamardAndStieltjesInputs
 /-- ⭐ **PROVED — `StieltjesLowEqualityAFZ` from
 `LowFiniteStieltjesFormulaOnFirstZeroGapAFZ`.** -/
 theorem StieltjesLowEqualityAFZ.of_lowFiniteFormula
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : LowFiniteStieltjesFormulaOnFirstZeroGapAFZ Dzero T0 ZC) :
     StieltjesLowEqualityAFZ Dzero T0 ZC :=
@@ -69272,7 +69271,7 @@ theorem StieltjesLowEqualityAFZ.of_lowFiniteFormula
 /-- ⭐ **PROVED — unwrap `StieltjesLowEqualityAFZ` to its low finite
 formula.** -/
 theorem StieltjesLowEqualityAFZ.to_lowFiniteFormula
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : StieltjesLowEqualityAFZ Dzero T0 ZC) :
     LowFiniteStieltjesFormulaOnFirstZeroGapAFZ Dzero T0 ZC :=
@@ -69281,7 +69280,7 @@ theorem StieltjesLowEqualityAFZ.to_lowFiniteFormula
 /-- 🌟🌟 **PROVED — `StieltjesLowEqualityAFZ` is exactly the wrapped low
 finite first-zero-gap formula.** -/
 theorem stieltjesLowEqualityAFZ_iff_lowFiniteFormula
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ} :
     StieltjesLowEqualityAFZ Dzero T0 ZC
       ↔ LowFiniteStieltjesFormulaOnFirstZeroGapAFZ Dzero T0 ZC :=
@@ -69295,7 +69294,7 @@ theorem stieltjesLowEqualityAFZ_iff_lowFiniteFormula
 /-- 📦 **`LowFiniteStieltjesContributionIdentityAFZ`** — the bare
 low Stieltjes contribution identity under AFZ + first-zero-gap. -/
 structure LowFiniteStieltjesContributionIdentityAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   identity :
     ∀ z : ℂ,
@@ -69309,7 +69308,7 @@ structure LowFiniteStieltjesContributionIdentityAFZ
 
 /-- ⭐ **PROVED — bridge from contribution identity to low formula.** -/
 theorem LowFiniteStieltjesFormulaOnFirstZeroGapAFZ.of_contributionIdentity
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : LowFiniteStieltjesContributionIdentityAFZ Dzero T0 ZC) :
     LowFiniteStieltjesFormulaOnFirstZeroGapAFZ Dzero T0 ZC := by
@@ -69320,7 +69319,7 @@ theorem LowFiniteStieltjesFormulaOnFirstZeroGapAFZ.of_contributionIdentity
 /-- ⭐ **PROVED — reverse bridge from low finite formula to contribution
 identity.** -/
 theorem LowFiniteStieltjesContributionIdentityAFZ.of_lowFiniteFormula
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : LowFiniteStieltjesFormulaOnFirstZeroGapAFZ Dzero T0 ZC) :
     LowFiniteStieltjesContributionIdentityAFZ Dzero T0 ZC := by
@@ -69331,7 +69330,7 @@ theorem LowFiniteStieltjesContributionIdentityAFZ.of_lowFiniteFormula
 /-- 🌟🌟 **PROVED — low finite formula and contribution identity are
 equivalent.** -/
 theorem lowFiniteStieltjesFormulaOnFirstZeroGapAFZ_iff_contributionIdentity
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ} :
     LowFiniteStieltjesFormulaOnFirstZeroGapAFZ Dzero T0 ZC
       ↔ LowFiniteStieltjesContributionIdentityAFZ Dzero T0 ZC :=
@@ -69341,7 +69340,7 @@ theorem lowFiniteStieltjesFormulaOnFirstZeroGapAFZ_iff_contributionIdentity
 /-- 🌟🌟 **PROVED — low Stieltjes equality and contribution identity are
 equivalent.** -/
 theorem stieltjesLowEqualityAFZ_iff_contributionIdentity
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ} :
     StieltjesLowEqualityAFZ Dzero T0 ZC
       ↔ LowFiniteStieltjesContributionIdentityAFZ Dzero T0 ZC :=
@@ -69355,7 +69354,7 @@ theorem stieltjesLowEqualityAFZ_iff_contributionIdentity
 /-- 🌟🌟🌟 **PROVED — `ClassicalPathBStieltjesInputsAFZ` from
 mid + high + low-contribution-identity.** -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_mid_high_lowContribution
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (Hmid : StieltjesMidTailEqualityAFZ Dzero T0 ZC)
     (Hhigh : StieltjesHighTailEqualityAFZ Dzero T0 ZC)
@@ -69377,21 +69376,21 @@ theorem ClassicalPathBStieltjesInputsAFZ.of_mid_high_lowContribution
 /-- **Low finite boundary term (complex)**: real boundary value lifted
 to `ℂ` via multiplication by `I`. Its `.im` equals the real boundary. -/
 noncomputable def lowFiniteBoundaryTerm
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (z : ℂ) : ℂ :=
   ((lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11 : ℝ) : ℂ) * Complex.I
 
 /-- **Low finite kernel integral (complex)**: the true-kernel complex
 density tail partial on `[11, 14]`. -/
 noncomputable def lowFiniteKernelIntegral
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (z : ℂ) : ℂ :=
   complexDensityTailPartial pairedCauchyComplexKernelTrue
-    (fun u => Phase1IBP.finiteFluctuationPrimitive Dzero T0 u) 11 14 z
+    (fun u => finiteFluctuationPrimitive Dzero T0 u) 11 14 z
 
 /-- ⭐ **PROVED — `lowFiniteBoundaryTerm.im` = real boundary value.** -/
 lemma lowFiniteBoundaryTerm_im
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ) (z : ℂ) :
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ) (z : ℂ) :
     (lowFiniteBoundaryTerm Dzero T0 z).im
       = lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11 := by
   unfold lowFiniteBoundaryTerm
@@ -69399,7 +69398,7 @@ lemma lowFiniteBoundaryTerm_im
 
 /-- ⭐ **PROVED — sum's `.im` matches `lowFiniteFluctuationContribution`.** -/
 lemma lowFiniteBoundary_add_kernelIntegral_im
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ) (z : ℂ) :
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ) (z : ℂ) :
     (lowFiniteBoundaryTerm Dzero T0 z
         + lowFiniteKernelIntegral Dzero T0 z).im
       = lowFiniteFluctuationContribution Dzero T0 z := by
@@ -69410,7 +69409,7 @@ lemma lowFiniteBoundary_add_kernelIntegral_im
 low Stieltjes contribution identity, using the complex boundary +
 kernel integral helpers. -/
 structure LowFiniteStieltjesIBPIdentityAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   ibp_identity :
     ∀ z : ℂ,
@@ -69425,7 +69424,7 @@ structure LowFiniteStieltjesIBPIdentityAFZ
 
 /-- ⭐ **PROVED — bridge: IBP identity → contribution identity.** -/
 theorem LowFiniteStieltjesContributionIdentityAFZ.of_ibp
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : LowFiniteStieltjesIBPIdentityAFZ Dzero T0 ZC) :
     LowFiniteStieltjesContributionIdentityAFZ Dzero T0 ZC := by
@@ -69437,7 +69436,7 @@ theorem LowFiniteStieltjesContributionIdentityAFZ.of_ibp
 /-- ⭐ **PROVED — reverse bridge from contribution identity to the complex
 IBP-imaginary identity.** -/
 theorem LowFiniteStieltjesIBPIdentityAFZ.of_contributionIdentity
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : LowFiniteStieltjesContributionIdentityAFZ Dzero T0 ZC) :
     LowFiniteStieltjesIBPIdentityAFZ Dzero T0 ZC := by
@@ -69449,7 +69448,7 @@ theorem LowFiniteStieltjesIBPIdentityAFZ.of_contributionIdentity
 /-- 🌟🌟 **PROVED — low contribution identity and low IBP-imaginary
 identity are equivalent.** -/
 theorem lowFiniteStieltjesContributionIdentityAFZ_iff_ibpIdentity
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ} :
     LowFiniteStieltjesContributionIdentityAFZ Dzero T0 ZC
       ↔ LowFiniteStieltjesIBPIdentityAFZ Dzero T0 ZC :=
@@ -69459,7 +69458,7 @@ theorem lowFiniteStieltjesContributionIdentityAFZ_iff_ibpIdentity
 /-- 🌟🌟 **PROVED — low Stieltjes equality and low IBP-imaginary identity
 are equivalent.** -/
 theorem stieltjesLowEqualityAFZ_iff_ibpIdentity
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ} :
     StieltjesLowEqualityAFZ Dzero T0 ZC
       ↔ LowFiniteStieltjesIBPIdentityAFZ Dzero T0 ZC :=
@@ -69473,7 +69472,7 @@ theorem stieltjesLowEqualityAFZ_iff_ibpIdentity
 /-- 📦 **`LowFiniteZeroSumStieltjesFormulaAFZ`** — complex-equality
 form of the low Stieltjes contribution. -/
 structure LowFiniteZeroSumStieltjesFormulaAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   zero_sum_formula :
     ∀ z : ℂ,
@@ -69488,7 +69487,7 @@ structure LowFiniteZeroSumStieltjesFormulaAFZ
 
 /-- ⭐ **PROVED — bridge: zero-sum complex formula → IBP identity.** -/
 theorem LowFiniteStieltjesIBPIdentityAFZ.of_zero_sum_formula
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : LowFiniteZeroSumStieltjesFormulaAFZ Dzero T0 ZC) :
     LowFiniteStieltjesIBPIdentityAFZ Dzero T0 ZC := by
@@ -69507,7 +69506,7 @@ theorem LowFiniteStieltjesIBPIdentityAFZ.of_zero_sum_formula
 finite zero-sum Stieltjes formula.** Composes all four low-side
 bridges into one clean stride. -/
 theorem StieltjesLowEqualityAFZ.of_lowZeroSumFormula
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : LowFiniteZeroSumStieltjesFormulaAFZ Dzero T0 ZC) :
     StieltjesLowEqualityAFZ Dzero T0 ZC :=
@@ -69526,13 +69525,13 @@ theorem StieltjesLowEqualityAFZ.of_lowZeroSumFormula
 /-- **Low Stieltjes residual model**: the sum of boundary and kernel
 integral on `[11, 14]`. -/
 noncomputable def lowFiniteStieltjesResidualModel
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (T0 : ℝ) (z : ℂ) : ℂ :=
   lowFiniteBoundaryTerm Dzero T0 z + lowFiniteKernelIntegral Dzero T0 z
 
 /-- ⭐ **PROVED — `rfl` unfold of `lowFiniteStieltjesResidualModel`.** -/
 theorem lowFiniteStieltjesResidualModel_eq
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (T0 : ℝ) (z : ℂ) :
     lowFiniteStieltjesResidualModel Dzero T0 z
       = lowFiniteBoundaryTerm Dzero T0 z + lowFiniteKernelIntegral Dzero T0 z := rfl
@@ -69546,7 +69545,7 @@ theorem lowFiniteStieltjesResidualModel_eq
 /-- 📦 **`LowZeroContributionDecompositionAFZ`** — three-term
 decomposition `ZC = cloud + smooth + residual` (AFZ). -/
 structure LowZeroContributionDecompositionAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   decomp :
     ∀ z : ℂ,
@@ -69561,7 +69560,7 @@ structure LowZeroContributionDecompositionAFZ
 /-- ⭐ **PROVED — bridge: three-term decomposition → four-term
 zero-sum formula.** -/
 theorem LowFiniteZeroSumStieltjesFormulaAFZ.of_decomposition
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : LowZeroContributionDecompositionAFZ Dzero T0 ZC) :
     LowFiniteZeroSumStieltjesFormulaAFZ Dzero T0 ZC := by
@@ -69581,7 +69580,7 @@ theorem LowFiniteZeroSumStieltjesFormulaAFZ.of_decomposition
 /-- 📦 **`LowStieltjesResidualEqualityAFZ`** — bare residual equality:
 `ZC z - cloud - smooth = lowFiniteStieltjesResidualModel`. -/
 structure LowStieltjesResidualEqualityAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   residual_eq :
     ∀ z : ℂ,
@@ -69596,7 +69595,7 @@ structure LowStieltjesResidualEqualityAFZ
 /-- ⭐ **PROVED — bridge: residual equality → three-term
 decomposition.** -/
 theorem LowZeroContributionDecompositionAFZ.of_residualEquality
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : LowStieltjesResidualEqualityAFZ Dzero T0 ZC) :
     LowZeroContributionDecompositionAFZ Dzero T0 ZC := by
@@ -69614,7 +69613,7 @@ theorem LowZeroContributionDecompositionAFZ.of_residualEquality
 explicit-formula identity on `[11, 14]`: `ZC z = cloud + smooth +
 residual`. The natural shape produced by the Stieltjes IBP. -/
 structure LowFiniteStieltjesResidualSourceAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   residual_source :
     ∀ z : ℂ,
@@ -69628,7 +69627,7 @@ structure LowFiniteStieltjesResidualSourceAFZ
 
 /-- ⭐ **PROVED — bridge: residual source → residual equality.** -/
 theorem LowStieltjesResidualEqualityAFZ.of_residualSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : LowFiniteStieltjesResidualSourceAFZ Dzero T0 ZC) :
     LowStieltjesResidualEqualityAFZ Dzero T0 ZC := by
@@ -69640,7 +69639,7 @@ theorem LowStieltjesResidualEqualityAFZ.of_residualSource
 
 /-- ⭐ **PROVED — `LowFirstZeroGapNoAtoms` from `DzeroStartsAfter`.** -/
 theorem LowFirstZeroGapNoAtoms.of_startsAfter
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : DzeroStartsAfter Dzero 14) :
     LowFirstZeroGapNoAtoms Dzero := by
   refine ⟨?_⟩
@@ -69651,7 +69650,7 @@ theorem LowFirstZeroGapNoAtoms.of_startsAfter
 /-- ⭐ **PROVED — `LowFirstZeroGapNoAtoms` directly from the standard
 `Z ≥ 15` hypothesis.** -/
 theorem LowFirstZeroGapNoAtoms.of_Z_ge_15
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i) :
     LowFirstZeroGapNoAtoms Dzero :=
   LowFirstZeroGapNoAtoms.of_startsAfter
@@ -69664,7 +69663,7 @@ theorem LowFirstZeroGapNoAtoms.of_Z_ge_15
 /-- 📦 **`LowFiniteStieltjesIBPSourceAFZ`** — the real analytic
 target: finite Stieltjes IBP source under AFZ + no-atoms. -/
 structure LowFiniteStieltjesIBPSourceAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   ibp :
     ∀ z : ℂ,
@@ -69679,7 +69678,7 @@ structure LowFiniteStieltjesIBPSourceAFZ
 /-- 🌟🌟🌟 **PROVED — bridge: IBP source + `DzeroStartsAfter`
 → residual source.** -/
 theorem LowFiniteStieltjesResidualSourceAFZ.of_ibpSource_and_startsAfter
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ZC : ℂ → ℂ}
     (Hstarts : DzeroStartsAfter Dzero 14)
     (H : LowFiniteStieltjesIBPSourceAFZ Dzero T0 ZC) :
@@ -69692,7 +69691,7 @@ theorem LowFiniteStieltjesResidualSourceAFZ.of_ibpSource_and_startsAfter
 → residual source.** This removes the explicit `DzeroStartsAfter`
 intermediate from low-side Stieltjes call sites. -/
 theorem LowFiniteStieltjesResidualSourceAFZ.of_ibpSource_and_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ZC : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (H : LowFiniteStieltjesIBPSourceAFZ Dzero T0 ZC) :
@@ -69709,7 +69708,7 @@ IBP source gives the residual model, and the definition of
 `lowFiniteStieltjesResidualModel` expands that residual into the
 boundary plus kernel integral appearing in the complex zero-sum formula. -/
 theorem LowFiniteZeroSumStieltjesFormulaAFZ.of_ibpSource_and_startsAfter
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (Hstarts : DzeroStartsAfter Dzero 14)
     (H : LowFiniteStieltjesIBPSourceAFZ Dzero T0 ZC) :
@@ -69724,7 +69723,7 @@ theorem LowFiniteZeroSumStieltjesFormulaAFZ.of_ibpSource_and_startsAfter
 /-- 🌟🌟🌟 **PROVED — finite zero-sum Stieltjes formula from the low IBP
 source and the standard `Z ≥ 15` first-zero-gap hypothesis.** -/
 theorem LowFiniteZeroSumStieltjesFormulaAFZ.of_ibpSource_and_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (H : LowFiniteStieltjesIBPSourceAFZ Dzero T0 ZC) :
@@ -69740,7 +69739,7 @@ The finite IBP source gives `ZC = cloud + smooth + residual`; cancelling
 the model terms leaves exactly the residual model, whose definition is
 the boundary-plus-kernel integral on `[11, 14]`. -/
 theorem LowFiniteStieltjesIBPIdentityAFZ.of_ibpSource_and_startsAfter
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (Hstarts : DzeroStartsAfter Dzero 14)
     (H : LowFiniteStieltjesIBPSourceAFZ Dzero T0 ZC) :
@@ -69764,7 +69763,7 @@ theorem LowFiniteStieltjesIBPIdentityAFZ.of_ibpSource_and_startsAfter
 /-- 🌟🌟🌟 **PROVED — low IBP-imaginary identity directly from the low
 finite IBP source and standard `Z ≥ 15`.** -/
 theorem LowFiniteStieltjesIBPIdentityAFZ.of_ibpSource_and_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (H : LowFiniteStieltjesIBPSourceAFZ Dzero T0 ZC) :
@@ -69781,7 +69780,7 @@ four-term zero-sum wrapper: the IBP source identifies `ZC` as
 cloud + smooth + residual, and the residual's imaginary part is exactly
 `lowFiniteFluctuationContribution`. -/
 theorem LowFiniteStieltjesContributionIdentityAFZ.of_ibpSource_and_startsAfter
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (Hstarts : DzeroStartsAfter Dzero 14)
     (H : LowFiniteStieltjesIBPSourceAFZ Dzero T0 ZC) :
@@ -69793,7 +69792,7 @@ theorem LowFiniteStieltjesContributionIdentityAFZ.of_ibpSource_and_startsAfter
 /-- 🌟🌟🌟 **PROVED — low Stieltjes contribution identity directly from
 the low finite IBP source and standard `Z ≥ 15`.** -/
 theorem LowFiniteStieltjesContributionIdentityAFZ.of_ibpSource_and_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (H : LowFiniteStieltjesIBPSourceAFZ Dzero T0 ZC) :
@@ -69809,7 +69808,7 @@ This routes the genuine low explicit-formula source through the newly
 proved complex zero-sum formula rather than through the longer residual
 decomposition chain. -/
 theorem StieltjesLowEqualityAFZ.of_lowIBPSource_and_startsAfter
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (Hstarts : DzeroStartsAfter Dzero 14)
     (H : LowFiniteStieltjesIBPSourceAFZ Dzero T0 ZC) :
@@ -69822,7 +69821,7 @@ theorem StieltjesLowEqualityAFZ.of_lowIBPSource_and_startsAfter
 /-- 🌟🌟🌟 **PROVED — low Stieltjes equality directly from the low IBP
 source and the standard `Z ≥ 15` first-zero-gap hypothesis.** -/
 theorem StieltjesLowEqualityAFZ.of_lowIBPSource_and_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (H : LowFiniteStieltjesIBPSourceAFZ Dzero T0 ZC) :
@@ -69834,7 +69833,7 @@ theorem StieltjesLowEqualityAFZ.of_lowIBPSource_and_Z_ge_15
 /-- 🌟🌟🌟 **PROVED — low first-zero AFZ formula directly from the low
 IBP source and first-zero start condition.** -/
 theorem LowFiniteStieltjesFormulaOnFirstZeroGapAFZ.of_lowIBPSource_and_startsAfter
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (Hstarts : DzeroStartsAfter Dzero 14)
     (H : LowFiniteStieltjesIBPSourceAFZ Dzero T0 ZC) :
@@ -69846,7 +69845,7 @@ theorem LowFiniteStieltjesFormulaOnFirstZeroGapAFZ.of_lowIBPSource_and_startsAft
 /-- 🌟🌟🌟 **PROVED — low first-zero AFZ formula directly from the low
 IBP source and the standard `Z ≥ 15` first-zero-gap hypothesis.** -/
 theorem LowFiniteStieltjesFormulaOnFirstZeroGapAFZ.of_lowIBPSource_and_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (H : LowFiniteStieltjesIBPSourceAFZ Dzero T0 ZC) :
@@ -69862,7 +69861,7 @@ theorem LowFiniteStieltjesFormulaOnFirstZeroGapAFZ.of_lowIBPSource_and_Z_ge_15
 /-- **Low tail zero contribution** = `smoothTailModel + residualModel`.
 The complementary tail to the finite cloud. -/
 noncomputable def lowTailZeroContribution
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (z : ℂ) : ℂ :=
   zeroDensitySmoothTailModel (2 * Real.pi) le_rfl z
     + lowFiniteStieltjesResidualModel Dzero T0 z
@@ -69870,7 +69869,7 @@ noncomputable def lowTailZeroContribution
 /-- 📦 **`LowZeroContributionSplitAFZ`** — the genuine zero-index
 splitting: `ZC z = cloudModel zeros100ceil z + lowTailZeroContribution`. -/
 structure LowZeroContributionSplitAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) : Prop where
   split :
     ∀ z : ℂ,
@@ -69886,7 +69885,7 @@ structure LowZeroContributionSplitAFZ
 /-- 📦 **`LowTailStieltjesResidualFormulaAFZ`** — the structural
 identity `lowTailZeroContribution = smoothTail + residual`. -/
 structure LowTailStieltjesResidualFormulaAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ) : Prop where
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ) : Prop where
   tail_formula :
     ∀ z : ℂ,
       lowCompactRegion z →
@@ -69898,7 +69897,7 @@ structure LowTailStieltjesResidualFormulaAFZ
 /-- ⭐ **PROVED — `LowTailStieltjesResidualFormulaAFZ` holds
 unconditionally** by definition of `lowTailZeroContribution`. -/
 theorem LowTailStieltjesResidualFormulaAFZ.trivial
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ) :
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ) :
     LowTailStieltjesResidualFormulaAFZ Dzero T0 := by
   refine ⟨?_⟩
   intro z _ _
@@ -69907,7 +69906,7 @@ theorem LowTailStieltjesResidualFormulaAFZ.trivial
 /-- 🌟🌟🌟 **PROVED — bridge: zero-split + tail formula
 → `LowFiniteStieltjesIBPSourceAFZ`.** -/
 theorem LowFiniteStieltjesIBPSourceAFZ.of_zeroSplit_and_tailFormula
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ZC : ℂ → ℂ}
     (Hsplit : LowZeroContributionSplitAFZ Dzero T0 ZC)
     (Htail : LowTailStieltjesResidualFormulaAFZ Dzero T0) :
@@ -69920,7 +69919,7 @@ theorem LowFiniteStieltjesIBPSourceAFZ.of_zeroSplit_and_tailFormula
 /-- ⭐ **PROVED — bridge from just the zero-split** (tail formula
 discharged trivially). -/
 theorem LowFiniteStieltjesIBPSourceAFZ.of_zeroSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ZC : ℂ → ℂ}
     (Hsplit : LowZeroContributionSplitAFZ Dzero T0 ZC) :
     LowFiniteStieltjesIBPSourceAFZ Dzero T0 ZC :=
@@ -69931,7 +69930,7 @@ theorem LowFiniteStieltjesIBPSourceAFZ.of_zeroSplit
 This is just the definition of `lowTailZeroContribution` in the other
 direction. -/
 theorem LowZeroContributionSplitAFZ.of_ibpSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ZC : ℂ → ℂ}
     (Hibp : LowFiniteStieltjesIBPSourceAFZ Dzero T0 ZC) :
     LowZeroContributionSplitAFZ Dzero T0 ZC := by
@@ -69943,7 +69942,7 @@ theorem LowZeroContributionSplitAFZ.of_ibpSource
 
 /-- 🌟🌟 **PROVED — low IBP source and low zero split are equivalent.** -/
 theorem lowFiniteStieltjesIBPSourceAFZ_iff_lowZeroContributionSplitAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ZC : ℂ → ℂ} :
     LowFiniteStieltjesIBPSourceAFZ Dzero T0 ZC
       ↔ LowZeroContributionSplitAFZ Dzero T0 ZC :=
@@ -69953,7 +69952,7 @@ theorem lowFiniteStieltjesIBPSourceAFZ_iff_lowZeroContributionSplitAFZ
 /-- 🌟🌟 **PROVED — the low IBP/zero-split bridge round-trips back to the
 same IBP source.** -/
 @[simp] theorem LowFiniteStieltjesIBPSourceAFZ.of_zeroSplit_of_ibpSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ZC : ℂ → ℂ}
     (H : LowFiniteStieltjesIBPSourceAFZ Dzero T0 ZC) :
     LowFiniteStieltjesIBPSourceAFZ.of_zeroSplit
@@ -69963,7 +69962,7 @@ same IBP source.** -/
 /-- 🌟🌟 **PROVED — the low zero-split/IBP bridge round-trips back to the
 same zero-split source.** -/
 @[simp] theorem LowZeroContributionSplitAFZ.of_ibpSource_of_zeroSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ZC : ℂ → ℂ}
     (H : LowZeroContributionSplitAFZ Dzero T0 ZC) :
     LowZeroContributionSplitAFZ.of_ibpSource
@@ -69989,7 +69988,7 @@ structure LowCloudExactnessAFZ (ZC_cloud : ℂ → ℂ) : Prop where
 /-- 🌟🌟🌟 **PROVED — low capstone**: `LowZeroContributionSplitAFZ` +
 `DzeroStartsAfter Dzero 14` ⟹ `StieltjesLowEqualityAFZ`. -/
 theorem StieltjesLowEqualityAFZ.of_lowZeroContributionSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (Hsplit : LowZeroContributionSplitAFZ Dzero T0 ZC)
     (Hstarts : DzeroStartsAfter Dzero 14) :
@@ -70001,7 +70000,7 @@ theorem StieltjesLowEqualityAFZ.of_lowZeroContributionSplit
 /-- 🌟🌟🌟 **PROVED — low capstone directly from low zero split plus the
 standard `Z ≥ 15` first-zero-gap hypothesis.** -/
 theorem StieltjesLowEqualityAFZ.of_lowZeroContributionSplit_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsplit : LowZeroContributionSplitAFZ Dzero T0 ZC) :
@@ -70017,7 +70016,7 @@ theorem StieltjesLowEqualityAFZ.of_lowZeroContributionSplit_Z_ge_15
 /-- 🌟🌟🌟 **PROVED — `ClassicalPathBStieltjesInputsAFZ` from
 mid/high/low-split + startsAfter.** -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_mid_high_lowSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (Hmid : StieltjesMidTailEqualityAFZ Dzero T0 ZC)
     (Hhigh : StieltjesHighTailEqualityAFZ Dzero T0 ZC)
@@ -70032,7 +70031,7 @@ theorem ClassicalPathBStieltjesInputsAFZ.of_mid_high_lowSplit
 /-- 🌟🌟🌟 **PROVED — `ClassicalPathBStieltjesInputsAFZ` from
 mid/high/low-split plus the standard `Z ≥ 15` hypothesis.** -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_mid_high_lowSplit_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hmid : StieltjesMidTailEqualityAFZ Dzero T0 ZC)
@@ -70052,7 +70051,7 @@ This is the Stieltjes-facing formulation closest to the explicit formula:
 mid/high identify the residual after subtracting cloud and smooth terms,
 while low supplies the bounded first-gap cloud/tail split. -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_midHighResidual_lowSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (Hmid : StieltjesMidTailResidualIdentityAFZ Dzero T0 ZC)
     (Hhigh : StieltjesHighTailResidualIdentityAFZ Dzero T0 ZC)
@@ -70068,7 +70067,7 @@ theorem ClassicalPathBStieltjesInputsAFZ.of_midHighResidual_lowSplit
 /-- 🌟🌟🌟 **PROVED — standard `Z ≥ 15` version of the bare-residual
 Stieltjes constructor.** -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_midHighResidual_lowSplit_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hmid : StieltjesMidTailResidualIdentityAFZ Dzero T0 ZC)
@@ -70084,7 +70083,7 @@ theorem ClassicalPathBStieltjesInputsAFZ.of_midHighResidual_lowSplit_Z_ge_15
 /-- 🌟🌟🌟 **PROVED — `ClassicalPathBStieltjesInputsAFZ` from the
 combined mid/high residual identity plus the low zero split.** -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_midHighResidualIdentity_lowSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (HmidHigh :
       StieltjesMidHighTailResidualIdentityAFZ Dzero T0 ZC)
@@ -70100,7 +70099,7 @@ theorem ClassicalPathBStieltjesInputsAFZ.of_midHighResidualIdentity_lowSplit
 /-- 🌟🌟🌟 **PROVED — standard `Z ≥ 15` version of the combined
 mid/high residual identity plus low zero split constructor.** -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_midHighResidualIdentity_lowSplit_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh :
@@ -70119,7 +70118,7 @@ This is the Stieltjes target in bare explicit-formula form: mid/high are
 residual identities, and low is the genuine first-zero-gap IBP
 decomposition. -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_midHighResidualIdentity_lowIBPSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (HmidHigh :
       StieltjesMidHighTailResidualIdentityAFZ Dzero T0 ZC)
@@ -70134,7 +70133,7 @@ theorem ClassicalPathBStieltjesInputsAFZ.of_midHighResidualIdentity_lowIBPSource
 /-- 🌟🌟🌟 **PROVED — standard `Z ≥ 15` version of combined mid/high
 residual identity plus low finite IBP source.** -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_midHighResidualIdentity_lowIBPSource_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh :
@@ -70163,7 +70162,7 @@ hTuring + hHighLog                                              (parallel agent)
 ⟹ XiPullbackAntiHerglotzTarget
 ``` -/
 theorem XiPullbackAntiHerglotzTarget_of_classicalPathBHadamard_midHigh_lowSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -70171,14 +70170,14 @@ theorem XiPullbackAntiHerglotzTarget_of_classicalPathBHadamard_midHigh_lowSplit
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hhadamard : ClassicalPathBAnalyticInputs ι)
     (Hmid :
@@ -70294,7 +70293,7 @@ classification has been violated and this section must be updated
 *and* the offending hypothesis must be relocated to the
 `PathBSignOrEnvelopeInputs` boundary (§CCCLXVIII). -/
 structure StieltjesInputsArePureIdentities
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (_H : ClassicalPathBStieltjesInputsAFZ Dzero T0 ZC) : Prop where
   mid_is_equality_only : True
@@ -70305,7 +70304,7 @@ structure StieltjesInputsArePureIdentities
 pure-identity bundle.** Discoverable trivially; named so consumers
 can record the classification at the call site. -/
 theorem StieltjesInputsArePureIdentities.holds
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : ClassicalPathBStieltjesInputsAFZ Dzero T0 ZC) :
     StieltjesInputsArePureIdentities H :=
@@ -70347,7 +70346,7 @@ This is the entire allowed surface area for RH-flavored hypotheses to
 enter Path B. The Hadamard and Stieltjes bundles must remain
 identity-only (§§CCCLXVI–CCCLXVII). -/
 structure PathBSignOrEnvelopeInputs
-    (_Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Prop where
+    (_Dzero : OrderedFluctuationMeasureData) : Prop where
   turing_envelope : True
   high_log_envelope : True
   zero_gap_data : True
@@ -70356,7 +70355,7 @@ structure PathBSignOrEnvelopeInputs
 Trivial; named so consumers can record that they have a complete
 sign/envelope/control bundle at the call site. -/
 theorem PathBSignOrEnvelopeInputs.holds
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) :
+    (Dzero : OrderedFluctuationMeasureData) :
     PathBSignOrEnvelopeInputs Dzero :=
   ⟨trivial, trivial, trivial⟩
 
@@ -70389,7 +70388,7 @@ atomic three-field split of `LowZeroContributionSplitAFZ`:
 
 All three fields are identity-shaped — no inequality, no sign claim. -/
 structure LowCloudTailSplitAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ)
     (finiteCloudContribution : ℂ → ℂ)
     (tailContribution : ℂ → ℂ) : Prop where
@@ -70410,7 +70409,7 @@ contribution is literally the sum of a cloud contribution and a tail
 contribution.** The remaining obligations are the two analytic
 identifications of those summands. -/
 theorem LowCloudTailSplitAFZ.of_fun_sum
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ZC finiteCloudContribution tailContribution : ℂ → ℂ}
     (hZC :
       ∀ z : ℂ,
@@ -70434,7 +70433,7 @@ theorem LowCloudTailSplitAFZ.of_fun_sum
 split by definition.** This is the normalized target for the low-band
 Stieltjes explicit formula. -/
 theorem LowCloudTailSplitAFZ.explicit_lowModel
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ) :
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ) :
     LowCloudTailSplitAFZ
       Dzero T0
       (fun z : ℂ =>
@@ -70455,7 +70454,7 @@ theorem LowCloudTailSplitAFZ.explicit_lowModel
 cloud/tail split.** Reduces the §CCCLX target to three independent
 identities. -/
 theorem LowZeroContributionSplitAFZ.of_cloudTailSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ZC : ℂ → ℂ} {finiteCloudContribution tailContribution : ℂ → ℂ}
     (H : LowCloudTailSplitAFZ Dzero T0 ZC
             finiteCloudContribution tailContribution) :
@@ -70469,7 +70468,7 @@ theorem LowZeroContributionSplitAFZ.of_cloudTailSplit
 the bare low zero-contribution split when the cloud and tail are the
 canonical low pieces.** -/
 theorem LowCloudTailSplitAFZ.of_zeroContributionSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ZC : ℂ → ℂ}
     (H : LowZeroContributionSplitAFZ Dzero T0 ZC) :
     LowCloudTailSplitAFZ
@@ -70489,7 +70488,7 @@ theorem LowCloudTailSplitAFZ.of_zeroContributionSplit
 /-- 🌟🌟🌟 **PROVED — canonical low cloud/tail split iff bare low
 zero-contribution split.** -/
 theorem lowCloudTailSplitAFZ_iff_zeroContributionSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ZC : ℂ → ℂ} :
     LowCloudTailSplitAFZ
       Dzero T0 ZC
@@ -70503,7 +70502,7 @@ theorem lowCloudTailSplitAFZ_iff_zeroContributionSplit
 /-- 🌟🌟 **PROVED — the explicit low model satisfies the genuine
 low zero-contribution split.** -/
 theorem LowZeroContributionSplitAFZ.explicit_lowModel
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ) :
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ) :
     LowZeroContributionSplitAFZ
       Dzero T0
       (fun z : ℂ =>
@@ -70514,7 +70513,7 @@ theorem LowZeroContributionSplitAFZ.explicit_lowModel
 /-- 🌟🌟 **PROVED — the explicit low model satisfies the low Stieltjes
 equality once the first-zero start condition is available.** -/
 theorem StieltjesLowEqualityAFZ.explicit_lowModel_of_startsAfter
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     (Hstarts : DzeroStartsAfter Dzero 14) :
     StieltjesLowEqualityAFZ
       Dzero T0
@@ -70527,7 +70526,7 @@ theorem StieltjesLowEqualityAFZ.explicit_lowModel_of_startsAfter
 /-- 🌟🌟 **PROVED — the explicit low model satisfies the low Stieltjes
 equality under the standard `Z ≥ 15` first-zero-gap hypothesis.** -/
 theorem StieltjesLowEqualityAFZ.explicit_lowModel_of_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     (h_Z_ge_15 :
       ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i) :
     StieltjesLowEqualityAFZ
@@ -70540,7 +70539,7 @@ theorem StieltjesLowEqualityAFZ.explicit_lowModel_of_Z_ge_15
 /-- ⭐ **PROVED — atomic split is identity-shaped.** Records that the
 new atomic reducer fits the §CCCLXVII "pure identities" classification. -/
 example
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ZC finiteCloudContribution tailContribution : ℂ → ℂ}
     (_H : LowCloudTailSplitAFZ Dzero T0 ZC
             finiteCloudContribution tailContribution) : True := trivial
@@ -70681,7 +70680,7 @@ noncomputable def ConcreteCompletedXiHadamardInputs.toCompletedXiSourceAFZ
 Uses the §CCCLXIX `LowCloudTailSplitAFZ` for the low side and the
 §CCCLXXV `ConcreteCompletedXiHadamardInputs` for the Hadamard side. -/
 theorem XiPullbackAntiHerglotzTarget_of_concreteHadamard_midHigh_cloudTailLow
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -70689,14 +70688,14 @@ theorem XiPullbackAntiHerglotzTarget_of_concreteHadamard_midHigh_cloudTailLow
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hhad : ConcreteCompletedXiHadamardInputs ι)
     (Hmid :
@@ -71062,7 +71061,7 @@ noncomputable def CompletedXiLogDerivativeSourceAFZ.of_lucLogDerivDataHadamard
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B FRONT DOOR (direct Hadamard source from
 `{ξ ≠ 0}` LUC data + assembled AFZ Stieltjes source).** -/
 theorem XiPullbackAntiHerglotzTarget_of_lucOnXiNonzeroHadamardSource_and_stieltjesAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -71070,14 +71069,14 @@ theorem XiPullbackAntiHerglotzTarget_of_lucOnXiNonzeroHadamardSource_and_stieltj
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (HZ : ConcreteCompletedXiZeroSystem ι)
     (prefactor : ℂ → ℂ)
@@ -71105,7 +71104,7 @@ theorem XiPullbackAntiHerglotzTarget_of_lucOnXiNonzeroHadamardSource_and_stieltj
 arbitrary-region LUC data covering `{ξ ≠ 0}` + assembled AFZ
 Stieltjes source).** -/
 theorem XiPullbackAntiHerglotzTarget_of_lucLogDerivDataHadamardSource_and_stieltjesAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -71113,14 +71112,14 @@ theorem XiPullbackAntiHerglotzTarget_of_lucLogDerivDataHadamardSource_and_stielt
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (HZ : ConcreteCompletedXiZeroSystem ι)
     (prefactor : ℂ → ℂ)
@@ -71153,7 +71152,7 @@ theorem XiPullbackAntiHerglotzTarget_of_lucLogDerivDataHadamardSource_and_stielt
 /-- 📦 **`ClassicalStieltjesExplicitFormulaInputs`** — the
 publication-level Stieltjes inputs bundle. -/
 structure ClassicalStieltjesExplicitFormulaInputs
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (ZC : ℂ → ℂ) (finiteCloud tail : ℂ → ℂ) : Prop where
   mid : StieltjesMidTailEqualityAFZ Dzero T0 ZC
   high : StieltjesHighTailEqualityAFZ Dzero T0 ZC
@@ -71174,7 +71173,7 @@ hTuring + hHighLog
 ⟹ XiPullbackAntiHerglotzTarget
 ``` -/
 theorem XiPullbackAntiHerglotzTarget_of_classicalHadamard_and_classicalStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -71182,14 +71181,14 @@ theorem XiPullbackAntiHerglotzTarget_of_classicalHadamard_and_classicalStieltjes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hhad : CompletedXiClassicalHadamardTheorem ι)
     {finiteCloud tail : ℂ → ℂ}
@@ -71212,7 +71211,7 @@ This is the tighter Hadamard-side front door: LUC/log-derivative
 interchange is stated directly on the nonzero set of `completedXiFunction`,
 so the region-cover and no-collision fields are discharged here. -/
 theorem XiPullbackAntiHerglotzTarget_of_lucOnXiNonzeroHadamard_and_classicalStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -71220,14 +71219,14 @@ theorem XiPullbackAntiHerglotzTarget_of_lucOnXiNonzeroHadamard_and_classicalStie
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (HZ : ConcreteCompletedXiZeroSystem ι)
     (prefactor : ℂ → ℂ)
@@ -71256,7 +71255,7 @@ theorem XiPullbackAntiHerglotzTarget_of_lucOnXiNonzeroHadamard_and_classicalStie
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B PUBLICATION THEOREM (Hadamard LUC on
 `ξ ≠ 0` + assembled AFZ Stieltjes source).** -/
 theorem XiPullbackAntiHerglotzTarget_of_lucOnXiNonzeroHadamard_and_stieltjesAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -71264,14 +71263,14 @@ theorem XiPullbackAntiHerglotzTarget_of_lucOnXiNonzeroHadamard_and_stieltjesAFZ
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (HZ : ConcreteCompletedXiZeroSystem ι)
     (prefactor : ℂ → ℂ)
@@ -71298,7 +71297,7 @@ theorem XiPullbackAntiHerglotzTarget_of_lucOnXiNonzeroHadamard_and_stieltjesAFZ
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B PUBLICATION THEOREM (arbitrary-region
 Hadamard LUC covering `{ξ ≠ 0}` + classical Stieltjes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_lucLogDerivDataHadamard_and_classicalStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -71306,14 +71305,14 @@ theorem XiPullbackAntiHerglotzTarget_of_lucLogDerivDataHadamard_and_classicalSti
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (HZ : ConcreteCompletedXiZeroSystem ι)
     (prefactor : ℂ → ℂ)
@@ -71344,7 +71343,7 @@ theorem XiPullbackAntiHerglotzTarget_of_lucLogDerivDataHadamard_and_classicalSti
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B PUBLICATION THEOREM (arbitrary-region
 Hadamard LUC covering `{ξ ≠ 0}` + assembled AFZ Stieltjes source).** -/
 theorem XiPullbackAntiHerglotzTarget_of_lucLogDerivDataHadamard_and_stieltjesAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -71352,14 +71351,14 @@ theorem XiPullbackAntiHerglotzTarget_of_lucLogDerivDataHadamard_and_stieltjesAFZ
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (HZ : ConcreteCompletedXiZeroSystem ι)
     (prefactor : ℂ → ℂ)
@@ -75213,7 +75212,7 @@ For each mid-band tail value `L`, it supplies finite tails converging to
 `L`, and a finite explicit-formula decomposition at every finite
 Hadamard truncation. -/
 structure ExpAffineHadamardFiniteStieltjesMidSourceAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     {ι : Type} (H : EntireXiClassicalHadamardTheorem ι)
     (Hbridge : EntireXiToCompletedXiLogDerivBridge) (b : ℂ) : Prop where
   finite_mid :
@@ -75236,7 +75235,7 @@ structure ExpAffineHadamardFiniteStieltjesMidSourceAFZ
 /-- 📦 **Finite-truncation high Stieltjes source for the expanded
 exp-affine Hadamard contribution.** -/
 structure ExpAffineHadamardFiniteStieltjesHighSourceAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     {ι : Type} (H : EntireXiClassicalHadamardTheorem ι)
     (Hbridge : EntireXiToCompletedXiLogDerivBridge) (b : ℂ) : Prop where
   finite_high :
@@ -75264,7 +75263,7 @@ finite Hadamard truncation splits into the finite zero cloud plus a
 finite low tail, and those finite low tails converge to the explicit
 low residual tail. -/
 structure ExpAffineHadamardFiniteStieltjesLowSourceAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     {ι : Type} (H : EntireXiClassicalHadamardTheorem ι)
     (Hbridge : EntireXiToCompletedXiLogDerivBridge) (b : ℂ) : Prop where
   finite_low :
@@ -75287,7 +75286,7 @@ This is the sharper finite Stieltjes input: the finite decomposition is
 now definitional, so the analytic obligation is only convergence of the
 named residual tail. -/
 structure ExpAffineHadamardResidualTailConvergenceMidAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     {ι : Type} (H : EntireXiClassicalHadamardTheorem ι)
     (b : ℂ) : Prop where
   tendsto_mid_tail :
@@ -75306,7 +75305,7 @@ structure ExpAffineHadamardResidualTailConvergenceMidAFZ
 
 /-- 📦 **High-band residual-tail convergence source.** -/
 structure ExpAffineHadamardResidualTailConvergenceHighAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     {ι : Type} (H : EntireXiClassicalHadamardTheorem ι)
     (b : ℂ) : Prop where
   tendsto_high_tail :
@@ -75325,7 +75324,7 @@ structure ExpAffineHadamardResidualTailConvergenceHighAFZ
 
 /-- 📦 **Low-band residual-tail convergence source.** -/
 structure ExpAffineHadamardResidualTailConvergenceLowAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (T0 : ℝ)
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     {ι : Type} (H : EntireXiClassicalHadamardTheorem ι)
     (b : ℂ) : Prop where
   tendsto_low_tail :
@@ -75343,7 +75342,7 @@ structure ExpAffineHadamardResidualTailConvergenceLowAFZ
 /-- 🌟🌟🌟 **PROVED — mid residual-tail convergence from convergence of
 the concrete finite product-log-derivative residual tails.** -/
 theorem ExpAffineHadamardResidualTailConvergenceMidAFZ.of_finiteProductResidualTailConvergence
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hconv :
@@ -75373,7 +75372,7 @@ theorem ExpAffineHadamardResidualTailConvergenceMidAFZ.of_finiteProductResidualT
 /-- 🌟🌟🌟 **PROVED — high residual-tail convergence from convergence of
 the concrete finite product-log-derivative residual tails.** -/
 theorem ExpAffineHadamardResidualTailConvergenceHighAFZ.of_finiteProductResidualTailConvergence
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hconv :
@@ -75403,7 +75402,7 @@ theorem ExpAffineHadamardResidualTailConvergenceHighAFZ.of_finiteProductResidual
 /-- 🌟🌟🌟 **PROVED — low residual-tail convergence from convergence of
 the concrete finite product-log-derivative low tails.** -/
 theorem ExpAffineHadamardResidualTailConvergenceLowAFZ.of_finiteProductLowTailConvergence
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hconv :
@@ -75431,7 +75430,7 @@ theorem ExpAffineHadamardResidualTailConvergenceLowAFZ.of_finiteProductLowTailCo
 /-- 🌟🌟🌟 **PROVED — finite product-log-derivative mid residual
 convergence from residual-tail convergence.** -/
 theorem ExpAffineHadamardResidualTailConvergenceMidAFZ.to_finiteProductResidualTailConvergence
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hconv :
@@ -75460,7 +75459,7 @@ theorem ExpAffineHadamardResidualTailConvergenceMidAFZ.to_finiteProductResidualT
 /-- 🌟🌟🌟 **PROVED — finite product-log-derivative high residual
 convergence from residual-tail convergence.** -/
 theorem ExpAffineHadamardResidualTailConvergenceHighAFZ.to_finiteProductResidualTailConvergence
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hconv :
@@ -75489,7 +75488,7 @@ theorem ExpAffineHadamardResidualTailConvergenceHighAFZ.to_finiteProductResidual
 /-- 🌟🌟🌟 **PROVED — finite product-log-derivative low-tail convergence
 from residual-tail convergence.** -/
 theorem ExpAffineHadamardResidualTailConvergenceLowAFZ.to_finiteProductLowTailConvergence
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hconv :
@@ -75516,7 +75515,7 @@ theorem ExpAffineHadamardResidualTailConvergenceLowAFZ.to_finiteProductLowTailCo
 /-- 🌟🌟🌟 **PROVED — finite product-log-derivative mid residual
 convergence is equivalent to residual-tail convergence.** -/
 theorem expAffineHadamardFiniteProductResidualTailConvergenceMid_iff_residualTailConvergence
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ} :
     (∀ {z L : ℂ},
@@ -75544,7 +75543,7 @@ theorem expAffineHadamardFiniteProductResidualTailConvergenceMid_iff_residualTai
 /-- 🌟🌟🌟 **PROVED — finite product-log-derivative high residual
 convergence is equivalent to residual-tail convergence.** -/
 theorem expAffineHadamardFiniteProductResidualTailConvergenceHigh_iff_residualTailConvergence
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ} :
     (∀ {z L : ℂ} {T : ℝ},
@@ -75572,7 +75571,7 @@ theorem expAffineHadamardFiniteProductResidualTailConvergenceHigh_iff_residualTa
 /-- 🌟🌟🌟 **PROVED — finite product-log-derivative low-tail convergence
 is equivalent to residual-tail convergence.** -/
 theorem expAffineHadamardFiniteProductLowTailConvergence_iff_residualTailConvergenceLow
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ} :
     (∀ {z : ℂ},
@@ -75597,7 +75596,7 @@ theorem expAffineHadamardFiniteProductLowTailConvergence_iff_residualTailConverg
 
 /-- 🌟🌟🌟 **PROVED — mid finite source from residual-tail convergence.** -/
 theorem ExpAffineHadamardFiniteStieltjesMidSourceAFZ.of_residualTailConvergence
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hconv :
@@ -75618,7 +75617,7 @@ theorem ExpAffineHadamardFiniteStieltjesMidSourceAFZ.of_residualTailConvergence
 
 /-- 🌟🌟🌟 **PROVED — high finite source from residual-tail convergence.** -/
 theorem ExpAffineHadamardFiniteStieltjesHighSourceAFZ.of_residualTailConvergence
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hconv :
@@ -75639,7 +75638,7 @@ theorem ExpAffineHadamardFiniteStieltjesHighSourceAFZ.of_residualTailConvergence
 
 /-- 🌟🌟🌟 **PROVED — low finite source from residual-tail convergence.** -/
 theorem ExpAffineHadamardFiniteStieltjesLowSourceAFZ.of_residualTailConvergence
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hconv :
@@ -75667,7 +75666,7 @@ this identifies the mid-band residual convergence target with the
 existing limiting Stieltjes equality, modulo the Hadamard finite
 convergence theorem. -/
 theorem ExpAffineHadamardResidualTailConvergenceMidAFZ.of_stieltjesEquality
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hmid :
@@ -75707,7 +75706,7 @@ theorem ExpAffineHadamardResidualTailConvergenceMidAFZ.of_stieltjesEquality
 /-- 🌟🌟🌟 **PROVED — high residual-tail convergence from the limiting
 Stieltjes equality.** -/
 theorem ExpAffineHadamardResidualTailConvergenceHighAFZ.of_stieltjesEquality
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hhigh :
@@ -75747,7 +75746,7 @@ theorem ExpAffineHadamardResidualTailConvergenceHighAFZ.of_stieltjesEquality
 /-- 🌟🌟🌟 **PROVED — low residual-tail convergence from the low zero
 split.** -/
 theorem ExpAffineHadamardResidualTailConvergenceLowAFZ.of_lowZeroSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hlow :
@@ -75797,7 +75796,7 @@ This is the tight Hadamard/Stieltjes join: finite product log derivatives
 converge to `Λ[Ξ](z) - cloud - smooth`, and the residual identity
 identifies that limit with the named fluctuation tail value. -/
 theorem ExpAffineHadamardResidualTailConvergenceMidAFZ.of_residualIdentity
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -75841,7 +75840,7 @@ theorem ExpAffineHadamardResidualTailConvergenceMidAFZ.of_residualIdentity
 /-- 🌟🌟🌟🌟 **PROVED — high finite-product residual-tail convergence
 directly from the bare Stieltjes residual identity.** -/
 theorem ExpAffineHadamardResidualTailConvergenceHighAFZ.of_residualIdentity
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -75890,7 +75889,7 @@ This avoids routing through the expanded finite contribution: the
 concrete finite genus-one product log derivatives are shown to converge
 to the Stieltjes tail value itself. -/
 theorem expAffineHadamardFiniteProductResidualTailConvergenceMid_of_stieltjesEquality
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge}
     {C a b : ℂ} (hC : C ≠ 0)
@@ -75933,7 +75932,7 @@ theorem expAffineHadamardFiniteProductResidualTailConvergenceMid_of_stieltjesEqu
 from the Stieltjes equality and the exp-affine Hadamard log-derivative
 formula.** -/
 theorem expAffineHadamardFiniteProductResidualTailConvergenceHigh_of_stieltjesEquality
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge}
     {C a b : ℂ} (hC : C ≠ 0)
@@ -75976,7 +75975,7 @@ theorem expAffineHadamardFiniteProductResidualTailConvergenceHigh_of_stieltjesEq
 from the low zero split and the exp-affine Hadamard log-derivative
 formula.** -/
 theorem expAffineHadamardFiniteProductLowTailConvergence_of_lowZeroSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge}
     {C a b : ℂ} (hC : C ≠ 0)
@@ -76014,7 +76013,7 @@ theorem expAffineHadamardFiniteProductLowTailConvergence_of_lowZeroSplit
 /-- 🌟🌟🌟 **PROVED — mid Stieltjes equality from finite Hadamard
 truncation decompositions.** -/
 theorem StieltjesMidTailEqualityAFZ.of_expAffineHadamardFiniteSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hfinite :
@@ -76038,7 +76037,7 @@ theorem StieltjesMidTailEqualityAFZ.of_expAffineHadamardFiniteSource
 /-- 🌟🌟🌟 **PROVED — mid Stieltjes equality from residual-tail
 convergence.** -/
 theorem StieltjesMidTailEqualityAFZ.of_expAffineHadamardResidualTailConvergence
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hconv :
@@ -76056,7 +76055,7 @@ theorem StieltjesMidTailEqualityAFZ.of_expAffineHadamardResidualTailConvergence
 /-- 🌟🌟🌟 **PROVED — high Stieltjes equality from finite Hadamard
 truncation decompositions.** -/
 theorem StieltjesHighTailEqualityAFZ.of_expAffineHadamardFiniteSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hfinite :
@@ -76080,7 +76079,7 @@ theorem StieltjesHighTailEqualityAFZ.of_expAffineHadamardFiniteSource
 /-- 🌟🌟🌟 **PROVED — high Stieltjes equality from residual-tail
 convergence.** -/
 theorem StieltjesHighTailEqualityAFZ.of_expAffineHadamardResidualTailConvergence
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hconv :
@@ -76098,7 +76097,7 @@ theorem StieltjesHighTailEqualityAFZ.of_expAffineHadamardResidualTailConvergence
 /-- 🌟🌟🌟 **PROVED — combined mid/high Stieltjes equality from finite
 Hadamard truncation decompositions.** -/
 theorem StieltjesMidHighTailEqualityAFZ.of_expAffineHadamardFiniteSources
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hmid :
@@ -76125,7 +76124,7 @@ This is the low-band finite-to-infinite Stieltjes step: finite
 exp-affine Hadamard zero sums split into the low cloud plus finite low
 tails, and the finite tails converge to the explicit low tail. -/
 theorem LowZeroContributionSplitAFZ.of_expAffineHadamardFiniteSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hfinite :
@@ -76148,7 +76147,7 @@ theorem LowZeroContributionSplitAFZ.of_expAffineHadamardFiniteSource
 
 /-- 🌟🌟🌟 **PROVED — low zero split from residual-tail convergence.** -/
 theorem LowZeroContributionSplitAFZ.of_expAffineHadamardResidualTailConvergence
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hconv :
@@ -76166,7 +76165,7 @@ theorem LowZeroContributionSplitAFZ.of_expAffineHadamardResidualTailConvergence
 /-- 🌟🌟🌟 **PROVED — low Stieltjes equality from finite Hadamard
 truncation decompositions and the first-zero start condition.** -/
 theorem StieltjesLowEqualityAFZ.of_expAffineHadamardFiniteSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hstarts : DzeroStartsAfter Dzero 14)
@@ -76185,7 +76184,7 @@ theorem StieltjesLowEqualityAFZ.of_expAffineHadamardFiniteSource
 /-- 🌟🌟🌟 **PROVED — low Stieltjes equality from finite Hadamard
 truncation decompositions and `Z ≥ 15`.** -/
 theorem StieltjesLowEqualityAFZ.of_expAffineHadamardFiniteSource_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
@@ -76203,7 +76202,7 @@ theorem StieltjesLowEqualityAFZ.of_expAffineHadamardFiniteSource_Z_ge_15
 /-- 🌟🌟🌟 **PROVED — low Stieltjes equality from residual-tail
 convergence and `Z ≥ 15`.** -/
 theorem StieltjesLowEqualityAFZ.of_expAffineHadamardResidualTailConvergence_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
@@ -76223,7 +76222,7 @@ theorem StieltjesLowEqualityAFZ.of_expAffineHadamardResidualTailConvergence_Z_ge
 /-- 🌟🌟🌟 **PROVED — mid residual-tail convergence is equivalent to the
 mid Stieltjes equality for the exp-affine Hadamard contribution.** -/
 theorem expAffineHadamardResidualTailConvergenceMid_iff_stieltjesMidTailEqualityAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ} :
     ExpAffineHadamardResidualTailConvergenceMidAFZ Dzero T0 H b
@@ -76242,7 +76241,7 @@ theorem expAffineHadamardResidualTailConvergenceMid_iff_stieltjesMidTailEquality
 /-- 🌟🌟🌟 **PROVED — high residual-tail convergence is equivalent to the
 high Stieltjes equality for the exp-affine Hadamard contribution.** -/
 theorem expAffineHadamardResidualTailConvergenceHigh_iff_stieltjesHighTailEqualityAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ} :
     ExpAffineHadamardResidualTailConvergenceHighAFZ Dzero T0 H b
@@ -76261,7 +76260,7 @@ theorem expAffineHadamardResidualTailConvergenceHigh_iff_stieltjesHighTailEquali
 /-- 🌟🌟🌟 **PROVED — low residual-tail convergence is equivalent to the
 low zero split for the exp-affine Hadamard contribution.** -/
 theorem expAffineHadamardResidualTailConvergenceLow_iff_lowZeroContributionSplitAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ} :
     ExpAffineHadamardResidualTailConvergenceLowAFZ Dzero T0 H b
@@ -76285,7 +76284,7 @@ coordinates: proving convergence of the finite genus-one product
 residual tails is exactly the same as proving the limiting Stieltjes
 identity for the exp-affine Hadamard zero contribution. -/
 theorem expAffineHadamardFiniteProductResidualTailConvergenceMid_iff_stieltjesMidTailEqualityAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ} :
     (∀ {z L : ℂ},
@@ -76313,7 +76312,7 @@ theorem expAffineHadamardFiniteProductResidualTailConvergenceMid_iff_stieltjesMi
 /-- 🌟🌟🌟🌟 **PROVED — concrete finite product residual convergence is
 equivalent to the high AFZ Stieltjes equality.** -/
 theorem expAffineHadamardFiniteProductResidualTailConvergenceHigh_iff_stieltjesHighTailEqualityAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ} :
     (∀ {z L : ℂ} {T : ℝ},
@@ -76341,7 +76340,7 @@ theorem expAffineHadamardFiniteProductResidualTailConvergenceHigh_iff_stieltjesH
 /-- 🌟🌟🌟🌟 **PROVED — concrete finite product residual convergence is
 equivalent to the bare mid Stieltjes residual identity.** -/
 theorem expAffineHadamardFiniteProductResidualTailConvergenceMid_iff_stieltjesMidTailResidualIdentityAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ} :
     (∀ {z L : ℂ},
@@ -76368,7 +76367,7 @@ theorem expAffineHadamardFiniteProductResidualTailConvergenceMid_iff_stieltjesMi
 /-- 🌟🌟🌟🌟 **PROVED — concrete finite product residual convergence is
 equivalent to the bare high Stieltjes residual identity.** -/
 theorem expAffineHadamardFiniteProductResidualTailConvergenceHigh_iff_stieltjesHighTailResidualIdentityAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ} :
     (∀ {z L : ℂ} {T : ℝ},
@@ -76401,7 +76400,7 @@ residual tails in the mid and high regimes is exactly the combined
 Stieltjes residual statement
 `ZC - cloud - smooth = fluctuation tail`. -/
 theorem expAffineHadamardFiniteProductResidualTailConvergenceMidHigh_iff_stieltjesMidHighTailResidualIdentityAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ} :
     ((∀ {z L : ℂ},
@@ -76454,7 +76453,7 @@ theorem expAffineHadamardFiniteProductResidualTailConvergenceMidHigh_iff_stieltj
 /-- 🌟🌟🌟🌟 **PROVED — concrete finite product low-tail convergence is
 equivalent to the low zero-contribution split.** -/
 theorem expAffineHadamardFiniteProductLowTailConvergence_iff_lowZeroContributionSplitAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ} :
     (∀ {z : ℂ},
@@ -76484,7 +76483,7 @@ This is the low-side explicit-formula target in its actual IBP form:
 finite product low tails converge exactly when the low zero contribution
 has the finite `[11, 14]` Stieltjes IBP decomposition. -/
 theorem expAffineHadamardFiniteProductLowTailConvergence_iff_lowFiniteStieltjesIBPSourceAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ} :
     (∀ {z : ℂ},
@@ -76509,7 +76508,7 @@ theorem expAffineHadamardFiniteProductLowTailConvergence_iff_lowFiniteStieltjesI
 /-- 🌟🌟🌟🌟 **PROVED — low finite-product tail convergence from the low
 finite Stieltjes IBP source.** -/
 theorem expAffineHadamardFiniteProductLowTailConvergence_of_lowIBPSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (Hlow :
@@ -76538,7 +76537,7 @@ equalities are obtained from convergence of the finite exp-affine
 Hadamard product residuals themselves. The low first-zero guard is
 closed by the standard `Z ≥ 15` hypothesis. -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_expAffineHadamardFiniteProductConvergences
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
@@ -76616,7 +76615,7 @@ The downstream Stieltjes target asks for convergence to every named
 to produce one tail value and prove the finite product residuals
 converge to it. -/
 theorem expAffineHadamardFiniteProductResidualTailConvergenceMid_of_exists_identified_tail
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι} {b : ℂ}
     (Hidentify :
       ∀ {z : ℂ},
@@ -76652,7 +76651,7 @@ theorem expAffineHadamardFiniteProductResidualTailConvergenceMid_of_exists_ident
 /-- 🌟🌟🌟 **PROVED — high finite-product residual convergence from one
 identified fluctuation tail value.** -/
 theorem expAffineHadamardFiniteProductResidualTailConvergenceHigh_of_exists_identified_tail
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι} {b : ℂ}
     (Hidentify :
       ∀ {z : ℂ} {T : ℝ},
@@ -76693,7 +76692,7 @@ For mid/high, the analytic proof only has to identify one
 that to convergence toward any named tail witness. The low side remains
 the direct finite-product low-tail convergence. -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_expAffineHadamardIdentifiedFiniteProductTails
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     {Hbridge : EntireXiToCompletedXiLogDerivBridge} {b : ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
@@ -76756,7 +76755,7 @@ This version consumes the actual finite-truncation Stieltjes work for
 mid/high, instead of assuming the limiting mid/high equalities directly.
 The low side remains the explicit cloud/tail split. -/
 theorem XiPullbackAntiHerglotzTarget_of_expAffineHadamardFiniteSources_lowSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -76764,14 +76763,14 @@ theorem XiPullbackAntiHerglotzTarget_of_expAffineHadamardFiniteSources_lowSplit
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -76831,7 +76830,7 @@ This is the fully finite Stieltjes-facing version of the exp-affine
 Hadamard route: mid, high, and low are all obtained by passing finite
 Hadamard truncation decompositions to the infinite zero contribution. -/
 theorem XiPullbackAntiHerglotzTarget_of_expAffineHadamardFiniteStieltjesSources
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -76839,14 +76838,14 @@ theorem XiPullbackAntiHerglotzTarget_of_expAffineHadamardFiniteStieltjesSources
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -76902,7 +76901,7 @@ The finite algebraic decompositions have been discharged by the named
 residual-tail definitions, so this theorem asks only for the actual
 Stieltjes convergence content in the mid, high, and low bands. -/
 theorem XiPullbackAntiHerglotzTarget_of_expAffineHadamardResidualTailConvergence
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -76910,14 +76909,14 @@ theorem XiPullbackAntiHerglotzTarget_of_expAffineHadamardResidualTailConvergence
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -76957,7 +76956,7 @@ genus-one product log derivatives themselves. The conversion from these
 product-log-derivative residual tails to the existing residual-tail
 sources is purely pointwise Hadamard algebra. -/
 theorem XiPullbackAntiHerglotzTarget_of_expAffineHadamardFiniteProductResidualConvergence
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -76965,14 +76964,14 @@ theorem XiPullbackAntiHerglotzTarget_of_expAffineHadamardFiniteProductResidualCo
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -77041,7 +77040,7 @@ concrete finite genus-one product residual tails converge to `L₀`.
 The universal quantification over all named `XiFluctuationTailValue`
 witnesses is recovered internally by tail-limit uniqueness. -/
 theorem XiPullbackAntiHerglotzTarget_of_expAffineHadamardIdentifiedFiniteProductTails
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -77049,14 +77048,14 @@ theorem XiPullbackAntiHerglotzTarget_of_expAffineHadamardIdentifiedFiniteProduct
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -77127,21 +77126,21 @@ finite product derivative convergence, locally-uniform product
 convergence, and the exp-affine Hadamard factorization. The Stieltjes
 side is likewise stated in finite-product tail convergence coordinates. -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalExpAffineFiniteDerivativeHadamard_identifiedFiniteProductTails
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -77234,21 +77233,21 @@ this no longer asks for finite derivative convergence or differentiability:
 both are proved internally from the open-region locally-uniform
 Hadamard product convergence theorem. -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalExpAffineLocallyUniformHadamard_identifiedFiniteProductTails
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -77356,21 +77355,21 @@ This is the clean non-Turing target after the current reductions:
 The derivative convergence, differentiability, prefactor data, and
 ordinary mid/high Stieltjes equalities are all discharged internally. -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalExpAffineLocallyUniformHadamard_stieltjesResiduals
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -77437,21 +77436,21 @@ This is the Stieltjes-sharpened version of
 the mid/high explicit-formula proof is supplied as one combined residual
 identity and projected internally. -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalExpAffineLocallyUniformHadamard_midHighResidualIdentity
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -77506,7 +77505,7 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalExpAffineLocallyUniformHadamard
 /-- 🌟🌟 **PROVED — transport AFZ mid-Stieltjes equality across an
 AFZ pointwise equality of zero contributions.** -/
 theorem StieltjesMidTailEqualityAFZ.congr_zeroContribution
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC₁ ZC₂ : ℂ → ℂ}
     (hZC :
       ∀ z : ℂ, 0 < z.im → XiPullback z ≠ 0 →
@@ -77521,7 +77520,7 @@ theorem StieltjesMidTailEqualityAFZ.congr_zeroContribution
 /-- 🌟🌟 **PROVED — transport AFZ high-Stieltjes equality across an
 AFZ pointwise equality of zero contributions.** -/
 theorem StieltjesHighTailEqualityAFZ.congr_zeroContribution
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC₁ ZC₂ : ℂ → ℂ}
     (hZC :
       ∀ z : ℂ, 0 < z.im → XiPullback z ≠ 0 →
@@ -77536,7 +77535,7 @@ theorem StieltjesHighTailEqualityAFZ.congr_zeroContribution
 /-- 🌟🌟 **PROVED — transport the combined AFZ mid/high Stieltjes source
 across an AFZ pointwise equality of zero contributions.** -/
 theorem StieltjesMidHighTailEqualityAFZ.congr_zeroContribution
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC₁ ZC₂ : ℂ → ℂ}
     (hZC :
       ∀ z : ℂ, 0 < z.im → XiPullback z ≠ 0 →
@@ -77555,7 +77554,7 @@ theorem StieltjesMidHighTailEqualityAFZ.congr_zeroContribution
 /-- 🌟🌟 **PROVED — transport AFZ mid residual identity across an AFZ
 pointwise equality of zero contributions.** -/
 theorem StieltjesMidTailResidualIdentityAFZ.congr_zeroContribution
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC₁ ZC₂ : ℂ → ℂ}
     (hZC :
       ∀ z : ℂ, 0 < z.im → XiPullback z ≠ 0 →
@@ -77570,7 +77569,7 @@ theorem StieltjesMidTailResidualIdentityAFZ.congr_zeroContribution
 /-- 🌟🌟 **PROVED — transport AFZ high residual identity across an AFZ
 pointwise equality of zero contributions.** -/
 theorem StieltjesHighTailResidualIdentityAFZ.congr_zeroContribution
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC₁ ZC₂ : ℂ → ℂ}
     (hZC :
       ∀ z : ℂ, 0 < z.im → XiPullback z ≠ 0 →
@@ -77585,7 +77584,7 @@ theorem StieltjesHighTailResidualIdentityAFZ.congr_zeroContribution
 /-- 🌟🌟 **PROVED — transport combined AFZ mid/high residual identity
 across an AFZ pointwise equality of zero contributions.** -/
 theorem StieltjesMidHighTailResidualIdentityAFZ.congr_zeroContribution
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC₁ ZC₂ : ℂ → ℂ}
     (hZC :
       ∀ z : ℂ, 0 < z.im → XiPullback z ≠ 0 →
@@ -77604,7 +77603,7 @@ theorem StieltjesMidHighTailResidualIdentityAFZ.congr_zeroContribution
 /-- 🌟🌟 **PROVED — transport the AFZ low first-zero Stieltjes formula
 across a pointwise equality on the low compact region.** -/
 theorem LowFiniteStieltjesFormulaOnFirstZeroGapAFZ.congr_zeroContribution
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC₁ ZC₂ : ℂ → ℂ}
     (hZC :
       ∀ z : ℂ, lowCompactRegion z → XiPullback z ≠ 0 →
@@ -77619,7 +77618,7 @@ theorem LowFiniteStieltjesFormulaOnFirstZeroGapAFZ.congr_zeroContribution
 /-- 🌟🌟 **PROVED — transport AFZ low Stieltjes equality across a
 pointwise equality on the low compact region.** -/
 theorem StieltjesLowEqualityAFZ.congr_zeroContribution
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC₁ ZC₂ : ℂ → ℂ}
     (hZC :
       ∀ z : ℂ, lowCompactRegion z → XiPullback z ≠ 0 →
@@ -77631,7 +77630,7 @@ theorem StieltjesLowEqualityAFZ.congr_zeroContribution
 /-- 🌟🌟 **PROVED — transport a low zero-contribution split across a
 pointwise equality on the guarded low region.** -/
 theorem LowZeroContributionSplitAFZ.congr_zeroContribution
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC₁ ZC₂ : ℂ → ℂ}
     (hZC :
       ∀ z : ℂ, lowCompactRegion z → XiPullback z ≠ 0 →
@@ -77646,7 +77645,7 @@ theorem LowZeroContributionSplitAFZ.congr_zeroContribution
 /-- 🌟🌟 **PROVED — transport a low cloud/tail split across a pointwise
 equality on the guarded low region.** -/
 theorem LowCloudTailSplitAFZ.congr_zeroContribution
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC₁ ZC₂ finiteCloud tail : ℂ → ℂ}
     (hZC :
       ∀ z : ℂ, lowCompactRegion z → XiPullback z ≠ 0 →
@@ -77663,7 +77662,7 @@ theorem LowCloudTailSplitAFZ.congr_zeroContribution
 /-- 🌟🌟 **PROVED — transport the unified AFZ Stieltjes source across
 AFZ pointwise equality of zero contributions.** -/
 theorem XiZeroContributionStieltjesEqualitySourceAFZ.congr_zeroContribution
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC₁ ZC₂ : ℂ → ℂ}
     (hZC_midHigh :
       ∀ z : ℂ, 0 < z.im → XiPullback z ≠ 0 →
@@ -77681,7 +77680,7 @@ theorem XiZeroContributionStieltjesEqualitySourceAFZ.congr_zeroContribution
 /-- 🌟🌟 **PROVED — transport the split Classical Path B Stieltjes bundle
 across AFZ pointwise equality of zero contributions.** -/
 theorem ClassicalPathBStieltjesInputsAFZ.congr_zeroContribution
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC₁ ZC₂ : ℂ → ℂ}
     (hZC_midHigh :
       ∀ z : ℂ, 0 < z.im → XiPullback z ≠ 0 →
@@ -77703,7 +77702,7 @@ The Hadamard source is naturally produced in the compact form
 form `I*b + Σρ I*(...)`. This bridge transports the AFZ Stieltjes
 source across the proved pointwise identity. -/
 theorem XiZeroContributionStieltjesEqualitySourceAFZ.of_expAffineHadamardPullbackExpanded
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type} {zeroLoc : ι → ℂ} {b : ℂ}
     (H :
       XiZeroContributionStieltjesEqualitySourceAFZ
@@ -77726,7 +77725,7 @@ the equality source may be proved against the fully expanded formula
 `I*b + Σρ I*(1/(1/2+Iz-ρ)+1/ρ)`, then transported to the compact
 Hadamard source and fed into Path B. -/
 theorem XiPullbackAntiHerglotzTarget_of_expAffineHadamardPullbackExpandedStieltjesAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -77734,14 +77733,14 @@ theorem XiPullbackAntiHerglotzTarget_of_expAffineHadamardPullbackExpandedStieltj
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -77767,7 +77766,7 @@ This is the split-input version of
 mid, high, and low may all be proved directly against the expanded
 series expression, then transported to the compact Hadamard source. -/
 theorem XiPullbackAntiHerglotzTarget_of_expAffineHadamardPullbackExpanded_midHigh_lowSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -77775,14 +77774,14 @@ theorem XiPullbackAntiHerglotzTarget_of_expAffineHadamardPullbackExpanded_midHig
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -77855,7 +77854,7 @@ Stieltjes side talk directly about the concrete z-plane expression
 the actual entire-ξ Hadamard theorem and the three Stieltjes identities
 for that explicit contribution. -/
 theorem XiPullbackAntiHerglotzTarget_of_expAffineHadamardPullback_midHigh_lowSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -77863,14 +77862,14 @@ theorem XiPullbackAntiHerglotzTarget_of_expAffineHadamardPullback_midHigh_lowSpl
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -77920,21 +77919,21 @@ theorem XiPullbackAntiHerglotzTarget_of_expAffineHadamardPullback_midHigh_lowSpl
 /-- 🌟🌟🌟 **PROVED — source-level Path B front door.** Takes only
 a `CompletedXiLogDerivativeSourceAFZ` plus Stieltjes pieces. -/
 theorem XiPullbackAntiHerglotzTarget_of_completedXiSource_midHigh_lowSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (Hmid :
@@ -77987,7 +77986,7 @@ hTuring + hHighLog                                              (parallel agent)
 ⟹ XiPullbackAntiHerglotzTarget
 ``` -/
 theorem XiPullbackAntiHerglotzTarget_of_entireXiHadamard_midHigh_lowSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -77995,14 +77994,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireXiHadamard_midHigh_lowSplit
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -78030,7 +78029,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireXiHadamard_midHigh_lowSplit
     Hmid Hhigh Hlow
 -- MIGRATED → RiemannHypothesis/GammaCancellation/ (Γ-cancellation spine)
 theorem XiPullbackAntiHerglotzTarget_of_rawCompletedXiBridge_entireXiHadamard_midHigh_lowSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -78038,14 +78037,14 @@ theorem XiPullbackAntiHerglotzTarget_of_rawCompletedXiBridge_entireXiHadamard_mi
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hraw : CompletedXiRawEqualsEntireXiOffGammaPoles)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -78076,7 +78075,7 @@ theorem XiPullbackAntiHerglotzTarget_of_rawCompletedXiBridge_entireXiHadamard_mi
     Hhad Hmid Hhigh Hlow
 -- MIGRATED → RiemannHypothesis/GammaCancellation/ (Γ-cancellation spine)
 theorem XiPullbackAntiHerglotzTarget_of_rawEntireLocalEquality_entireXiHadamard_midHigh_lowSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -78084,14 +78083,14 @@ theorem XiPullbackAntiHerglotzTarget_of_rawEntireLocalEquality_entireXiHadamard_
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Heq : CompletedXiRawEntireXiLocalEqualitySource)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -78152,7 +78151,7 @@ theorem XiPullbackAntiHerglotzTarget_of_rawEntireLocalEquality_entireXiHadamard_
 
 -- MIGRATED → RiemannHypothesis/GammaCancellation/ (Γ-cancellation spine)
 theorem XiPullbackAntiHerglotzTarget_of_gammaRegular_entireHadamard_midHigh_lowSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -78160,14 +78159,14 @@ theorem XiPullbackAntiHerglotzTarget_of_gammaRegular_entireHadamard_midHigh_lowS
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hreg : CompletedXiGammaRegularNeighborhoodSource)
     (Hformula : CompletedXiRawEntireXiOffPoleFormulaEquality)
@@ -78212,7 +78211,7 @@ theorem XiPullbackAntiHerglotzTarget_of_gammaRegular_entireHadamard_midHigh_lowS
     Hhad Hmid Hhigh Hlow
 -- MIGRATED → RiemannHypothesis/GammaCancellation/ (Γ-cancellation spine)
 theorem XiPullbackAntiHerglotzTarget_of_gammaNoPole_avoidingNhds_offPoleFormula_entireHadamard_midHigh_lowSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -78220,14 +78219,14 @@ theorem XiPullbackAntiHerglotzTarget_of_gammaNoPole_avoidingNhds_offPoleFormula_
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hnopole : CompletedXiNonzeroExcludesGammaPole)
     (Hnhds : GammaPoleAvoidingNeighborhoodSource)
@@ -78279,7 +78278,7 @@ theorem XiPullbackAntiHerglotzTarget_of_gammaNoPole_avoidingNhds_offPoleFormula_
     Hformula Hhad Hmid Hhigh Hlow
 -- MIGRATED → RiemannHypothesis/GammaCancellation/ (Γ-cancellation spine)
 theorem XiPullbackAntiHerglotzTarget_of_gammaNoPole_isClosed_offPoleFormula_entireHadamard_midHigh_lowSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -78287,14 +78286,14 @@ theorem XiPullbackAntiHerglotzTarget_of_gammaNoPole_isClosed_offPoleFormula_enti
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hnopole : CompletedXiNonzeroExcludesGammaPole)
     (HisClosed : IsClosedGammaPoleSetSource)
@@ -78349,7 +78348,7 @@ theorem XiPullbackAntiHerglotzTarget_of_gammaNoPole_isClosed_offPoleFormula_enti
     Hformula Hhad Hmid Hhigh Hlow
 -- MIGRATED → RiemannHypothesis/GammaCancellation/ (Γ-cancellation spine)
 theorem XiPullbackAntiHerglotzTarget_of_gammaNoPole_offPoleFormula_entireHadamard_midHigh_lowSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -78357,14 +78356,14 @@ theorem XiPullbackAntiHerglotzTarget_of_gammaNoPole_offPoleFormula_entireHadamar
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hnopole : CompletedXiNonzeroExcludesGammaPole)
     (Hformula : CompletedXiRawEntireXiOffPoleFormulaEquality)
@@ -78421,7 +78420,7 @@ theorem XiPullbackAntiHerglotzTarget_of_gammaNoPole_offPoleFormula_entireHadamar
 **PATH B FRONT DOOR (raw correctness bundle + entire-ξ Hadamard + Stieltjes)**.
 -/
 theorem XiPullbackAntiHerglotzTarget_of_rawCorrectness_entireHadamard_midHigh_lowSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -78429,14 +78428,14 @@ theorem XiPullbackAntiHerglotzTarget_of_rawCorrectness_entireHadamard_midHigh_lo
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hraw : RawCompletedXiCorrectness)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -78472,7 +78471,7 @@ theorem XiPullbackAntiHerglotzTarget_of_rawCorrectness_entireHadamard_midHigh_lo
 
 -- MIGRATED → RiemannHypothesis/GammaCancellation/ (Γ-cancellation spine)
 theorem XiPullbackAntiHerglotzTarget_of_rawPointwise_entireHadamard_midHigh_lowSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -78480,14 +78479,14 @@ theorem XiPullbackAntiHerglotzTarget_of_rawPointwise_entireHadamard_midHigh_lowS
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hvanish : CompletedXiVanishesOnGammaPolePullback)
     (Hformula : CompletedXiRawEntireXiOffPolePointwiseFormula)
@@ -78522,7 +78521,7 @@ theorem XiPullbackAntiHerglotzTarget_of_rawPointwise_entireHadamard_midHigh_lowS
     Hhad Hmid Hhigh Hlow
 -- MIGRATED → RiemannHypothesis/GammaCancellation/ (Γ-cancellation spine)
 theorem XiPullbackAntiHerglotzTarget_of_rawFormulaPointwise_entireHadamard_midHigh_lowSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -78530,14 +78529,14 @@ theorem XiPullbackAntiHerglotzTarget_of_rawFormulaPointwise_entireHadamard_midHi
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hformula : CompletedXiRawEntireXiOffPolePointwiseFormula)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -78595,7 +78594,7 @@ DISCHARGED)**.
 `π^(-s/2)·Γ(s/2)·ζ(s)` decomposition for `completedRiemannZeta` off
 Γ poles. -/
 theorem XiPullbackAntiHerglotzTarget_of_completedZetaRaw_entireHadamard_midHigh_lowSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -78603,14 +78602,14 @@ theorem XiPullbackAntiHerglotzTarget_of_completedZetaRaw_entireHadamard_midHigh_
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (HzetaRaw : CompletedRiemannZetaRawOffPoleFormula)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -78674,7 +78673,7 @@ correction, entire-ξ formula, and off-pole raw Γ·ζ identity are all
 proved above. The remaining assumptions are exactly the independent
 Hadamard/Stieltjes and tail-estimate content. -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHigh_lowSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -78682,14 +78681,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHigh_lowSplit
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hhad : EntireXiClassicalHadamardTheorem ι)
     (Hmid :
@@ -78738,7 +78737,7 @@ This is the same Γ-discharged theorem as above, but the Stieltjes
 hypotheses are keyed to the stable named source
 `Hhad.toCompletedXiSourceAFZ_canonical`. -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_midHigh_lowSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -78746,14 +78745,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_midHigh_lowSpli
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hhad : EntireXiClassicalHadamardTheorem ι)
     (Hmid :
@@ -78786,7 +78785,7 @@ This variant takes the low-side split in its direct canonical form
 `LowZeroContributionSplitAFZ`, avoiding an auxiliary cloud/tail
 decomposition at the call site. -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_midHigh_lowZeroSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -78794,14 +78793,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_midHigh_lowZero
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hhad : EntireXiClassicalHadamardTheorem ι)
     (Hmid :
@@ -78834,7 +78833,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_midHigh_lowZero
 This variant accepts the reassembled AFZ Stieltjes equality source
 directly, keyed to `Hhad.toCompletedXiSourceAFZ_canonical`. -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonicalStieltjesAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -78842,14 +78841,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonicalStieltjesAFZ
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hhad : EntireXiClassicalHadamardTheorem ι)
     (Hstieltjes :
@@ -78869,7 +78868,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonicalStieltjesAFZ
 Same as `XiPullbackAntiHerglotzTarget_of_entireHadamard_canonicalStieltjesAFZ`,
 but accepts the mid/high/low Stieltjes bundle before reassembly. -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonicalStieltjesInputs
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -78877,14 +78876,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonicalStieltjesInputs
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hhad : EntireXiClassicalHadamardTheorem ι)
     (Hstieltjes :
@@ -78902,7 +78901,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonicalStieltjesInputs
 canonical split Stieltjes bundle.** The only extra datum is the
 already-standard first-zero start condition. -/
 theorem ClassicalStieltjesExplicitFormulaInputs.toClassicalPathBStieltjesInputsAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC finiteCloud tail : ℂ → ℂ}
     (H : ClassicalStieltjesExplicitFormulaInputs
       Dzero T0 ZC finiteCloud tail)
@@ -78918,7 +78917,7 @@ theorem ClassicalStieltjesExplicitFormulaInputs.toClassicalPathBStieltjesInputsA
 split Stieltjes bundle using the standard `Z ≥ 15` first-zero-gap
 hypothesis.** -/
 theorem ClassicalStieltjesExplicitFormulaInputs.toClassicalPathBStieltjesInputsAFZ_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC finiteCloud tail : ℂ → ℂ}
     (H : ClassicalStieltjesExplicitFormulaInputs
       Dzero T0 ZC finiteCloud tail)
@@ -78931,7 +78930,7 @@ theorem ClassicalStieltjesExplicitFormulaInputs.toClassicalPathBStieltjesInputsA
 direct low finite Stieltjes IBP source.** This exposes the low-side
 explicit-formula identity in its natural form. -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_mid_high_lowIBPSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (Hmid : StieltjesMidTailEqualityAFZ Dzero T0 ZC)
     (Hhigh : StieltjesHighTailEqualityAFZ Dzero T0 ZC)
@@ -78948,7 +78947,7 @@ theorem ClassicalPathBStieltjesInputsAFZ.of_mid_high_lowIBPSource
 direct low finite Stieltjes IBP source and the standard `Z ≥ 15`
 hypothesis.** -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_mid_high_lowIBPSource_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hmid : StieltjesMidTailEqualityAFZ Dzero T0 ZC)
@@ -78967,7 +78966,7 @@ theorem ClassicalPathBStieltjesInputsAFZ.of_mid_high_lowIBPSource_Z_ge_15
 This variant uses the direct low finite Stieltjes IBP source instead
 of a preassembled low cloud/tail split. -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_midHigh_lowIBPSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -78975,14 +78974,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_midHigh_lowIBPS
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hhad : EntireXiClassicalHadamardTheorem ι)
     (Hmid :
@@ -79011,7 +79010,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_midHigh_lowIBPS
 /-- ⭐ **PROVED — split out the mid component of the combined AFZ
 mid/high Stieltjes equality.** -/
 theorem StieltjesMidTailEqualityAFZ.of_midHighAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : StieltjesMidHighTailEqualityAFZ Dzero T0 ZC) :
     StieltjesMidTailEqualityAFZ Dzero T0 ZC :=
@@ -79020,7 +79019,7 @@ theorem StieltjesMidTailEqualityAFZ.of_midHighAFZ
 /-- ⭐ **PROVED — split out the high component of the combined AFZ
 mid/high Stieltjes equality.** -/
 theorem StieltjesHighTailEqualityAFZ.of_midHighAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : StieltjesMidHighTailEqualityAFZ Dzero T0 ZC) :
     StieltjesHighTailEqualityAFZ Dzero T0 ZC :=
@@ -79029,7 +79028,7 @@ theorem StieltjesHighTailEqualityAFZ.of_midHighAFZ
 /-- ⭐ **PROVED — assemble the combined AFZ mid/high equality from
 separate mid and high equalities.** -/
 theorem StieltjesMidHighTailEqualityAFZ.of_mid_high
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (Hmid : StieltjesMidTailEqualityAFZ Dzero T0 ZC)
     (Hhigh : StieltjesHighTailEqualityAFZ Dzero T0 ZC) :
@@ -79039,7 +79038,7 @@ theorem StieltjesMidHighTailEqualityAFZ.of_mid_high
 /-- 🌟🌟 **PROVED — combined AFZ mid/high equality is equivalent to
 the pair of separate mid and high equalities.** -/
 theorem stieltjesMidHighTailEqualityAFZ_iff_mid_and_high
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ} :
     StieltjesMidHighTailEqualityAFZ Dzero T0 ZC
       ↔ StieltjesMidTailEqualityAFZ Dzero T0 ZC
@@ -79053,7 +79052,7 @@ theorem stieltjesMidHighTailEqualityAFZ_iff_mid_and_high
 /-- 🌟🌟🌟 **PROVED — split Stieltjes bundle from the combined AFZ
 mid/high equality plus the direct low finite Stieltjes IBP source.** -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_midHighAFZ_lowIBPSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (HmidHigh : StieltjesMidHighTailEqualityAFZ Dzero T0 ZC)
     (Hlow : LowFiniteStieltjesIBPSourceAFZ Dzero T0 ZC)
@@ -79068,7 +79067,7 @@ theorem ClassicalPathBStieltjesInputsAFZ.of_midHighAFZ_lowIBPSource
 /-- 🌟🌟🌟 **PROVED — split Stieltjes bundle from combined AFZ mid/high
 plus direct low finite IBP source and the standard `Z ≥ 15` hypothesis.** -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_midHighAFZ_lowIBPSource_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : StieltjesMidHighTailEqualityAFZ Dzero T0 ZC)
@@ -79086,7 +79085,7 @@ This is a compact identity-side theorem: one combined AFZ mid/high
 Stieltjes equality plus the low finite IBP source, with Γ-cancellation
 already discharged. -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_midHighAFZ_lowIBPSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -79094,14 +79093,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_midHighAFZ_lowI
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hhad : EntireXiClassicalHadamardTheorem ι)
     (HmidHigh :
@@ -79125,7 +79124,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_midHighAFZ_lowI
 /-- 🌟🌟🌟 **PROVED — split Stieltjes bundle from the combined AFZ
 mid/high equality plus the direct low zero-contribution split.** -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_midHighAFZ_lowZeroSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (HmidHigh : StieltjesMidHighTailEqualityAFZ Dzero T0 ZC)
     (HlowSplit : LowZeroContributionSplitAFZ Dzero T0 ZC)
@@ -79141,7 +79140,7 @@ theorem ClassicalPathBStieltjesInputsAFZ.of_midHighAFZ_lowZeroSplit
 plus direct low zero-contribution split and the standard `Z ≥ 15`
 hypothesis.** -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_midHighAFZ_lowZeroSplit_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : StieltjesMidHighTailEqualityAFZ Dzero T0 ZC)
@@ -79155,7 +79154,7 @@ theorem ClassicalPathBStieltjesInputsAFZ.of_midHighAFZ_lowZeroSplit_Z_ge_15
 /-- 🌟🌟🌟 **PROVED — split Stieltjes bundle from the combined AFZ
 mid/high equality plus the atomic low cloud/tail split.** -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_midHighAFZ_lowCloudTailSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC finiteCloud tail : ℂ → ℂ}
     (HmidHigh : StieltjesMidHighTailEqualityAFZ Dzero T0 ZC)
     (Hlow : LowCloudTailSplitAFZ Dzero T0 ZC finiteCloud tail)
@@ -79169,7 +79168,7 @@ theorem ClassicalPathBStieltjesInputsAFZ.of_midHighAFZ_lowCloudTailSplit
 /-- 🌟🌟🌟 **PROVED — split Stieltjes bundle from combined AFZ mid/high
 plus atomic low cloud/tail split and the standard `Z ≥ 15` hypothesis.** -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_midHighAFZ_lowCloudTailSplit_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC finiteCloud tail : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : StieltjesMidHighTailEqualityAFZ Dzero T0 ZC)
@@ -79186,7 +79185,7 @@ theorem ClassicalPathBStieltjesInputsAFZ.of_midHighAFZ_lowCloudTailSplit_Z_ge_15
 This variant takes one combined AFZ mid/high Stieltjes equality and the
 direct low zero-contribution split. -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_midHighAFZ_lowZeroSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -79194,14 +79193,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_midHighAFZ_lowZ
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hhad : EntireXiClassicalHadamardTheorem ι)
     (HmidHigh :
@@ -79228,7 +79227,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_midHighAFZ_lowZ
 This is the compact cloud/tail variant: one combined AFZ mid/high
 Stieltjes equality plus the atomic low cloud/tail split. -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_midHighAFZ_lowCloudTailSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -79236,14 +79235,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_midHighAFZ_lowC
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hhad : EntireXiClassicalHadamardTheorem ι)
     (HmidHigh :
@@ -79270,7 +79269,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_midHighAFZ_lowC
 unguarded equality source.** This is the safe direction: an identity that
 holds at every point also holds away from zeros. -/
 theorem StieltjesMidHighTailEqualityAFZ.of_unguarded
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : StieltjesMidHighTailEquality Dzero T0 ZC) :
     StieltjesMidHighTailEqualityAFZ Dzero T0 ZC :=
@@ -79280,7 +79279,7 @@ theorem StieltjesMidHighTailEqualityAFZ.of_unguarded
 /-- ⭐ **PROVED — AFZ low first-zero-gap formula from the older
 unguarded low formula.** -/
 theorem LowFiniteStieltjesFormulaOnFirstZeroGapAFZ.of_unguarded
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : LowFiniteStieltjesFormulaOnFirstZeroGap Dzero T0 ZC) :
     LowFiniteStieltjesFormulaOnFirstZeroGapAFZ Dzero T0 ZC :=
@@ -79289,7 +79288,7 @@ theorem LowFiniteStieltjesFormulaOnFirstZeroGapAFZ.of_unguarded
 /-- ⭐ **PROVED — AFZ unified Stieltjes source from the older unguarded
 unified source.** -/
 theorem XiZeroContributionStieltjesEqualitySourceAFZ.of_unguarded
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : XiZeroContributionStieltjesEqualitySource Dzero T0 ZC) :
     XiZeroContributionStieltjesEqualitySourceAFZ Dzero T0 ZC :=
@@ -79299,7 +79298,7 @@ theorem XiZeroContributionStieltjesEqualitySourceAFZ.of_unguarded
 /-- 🌟🌟🌟 **PROVED — split AFZ Stieltjes bundle from older unguarded
 mid/high and low first-zero-gap formulas.** -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_unguarded_midHigh_lowFirstZeroFormula
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (HmidHigh : StieltjesMidHighTailEquality Dzero T0 ZC)
     (Hlow : LowFiniteStieltjesFormulaOnFirstZeroGap Dzero T0 ZC) :
@@ -79317,7 +79316,7 @@ theorem ClassicalPathBStieltjesInputsAFZ.of_unguarded_midHigh_lowFirstZeroFormul
 This compatibility front door lets older equality-only Stieltjes packages
 feed the canonical entire-ξ/Γ-discharged chain by weakening them to AFZ. -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_unguardedStieltjesSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -79325,14 +79324,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_unguardedStielt
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hhad : EntireXiClassicalHadamardTheorem ι)
     (Hst :
@@ -79352,7 +79351,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_unguardedStielt
 This version accepts the older separate mid/high equality and low
 first-zero-gap formula, then routes through the canonical AFZ bundle. -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_unguardedMidHigh_lowFirstZeroFormula
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -79360,14 +79359,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_canonical_unguardedMidHig
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hhad : EntireXiClassicalHadamardTheorem ι)
     (HmidHigh :
@@ -79399,7 +79398,7 @@ the zero-start datum, the entire-ξ Hadamard theorem, and the
 reassembled AFZ Stieltjes identity bundle keyed to the canonical
 completed-ξ source. -/
 structure PathBNonTuringInputs
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (ι : Type) : Type where
+    (Dzero : OrderedFluctuationMeasureData) (ι : Type) : Type where
   h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i
   Hhad : EntireXiClassicalHadamardTheorem ι
   Hst :
@@ -79411,7 +79410,7 @@ structure PathBNonTuringInputs
 /-- 🌟🌟 **PROVED — build the non-Turing bundle from the publication-level
 Stieltjes cloud/tail input.** -/
 def PathBNonTuringInputs.of_classicalStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -79432,7 +79431,7 @@ def PathBNonTuringInputs.of_classicalStieltjes
 /-- 🌟🌟 **PROVED — build the non-Turing bundle from an already assembled
 canonical AFZ Stieltjes bundle.** -/
 def PathBNonTuringInputs.of_stieltjesInputs
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -79450,7 +79449,7 @@ def PathBNonTuringInputs.of_stieltjesInputs
 /-- 🌟🌟 **PROVED — project the entire-ξ Hadamard theorem from the
 non-Turing input bundle.** -/
 def PathBNonTuringInputs.to_entireHadamard
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (H : PathBNonTuringInputs Dzero ι) :
     EntireXiClassicalHadamardTheorem ι :=
@@ -79459,7 +79458,7 @@ def PathBNonTuringInputs.to_entireHadamard
 /-- 🌟🌟 **PROVED — project the canonical AFZ Stieltjes bundle from the
 non-Turing input bundle.** -/
 theorem PathBNonTuringInputs.to_stieltjesInputs
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (H : PathBNonTuringInputs Dzero ι) :
     ClassicalPathBStieltjesInputsAFZ
@@ -79472,7 +79471,7 @@ theorem PathBNonTuringInputs.to_stieltjesInputs
 `PathBNonTuringInputs`, exposing the dependent Stieltjes bundle keyed
 to the chosen entire-ξ Hadamard theorem. -/
 structure PathBNonTuringRawComponents
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (ι : Type) : Type where
+    (Dzero : OrderedFluctuationMeasureData) (ι : Type) : Type where
   h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i
   Hhad : EntireXiClassicalHadamardTheorem ι
   Hst :
@@ -79484,7 +79483,7 @@ structure PathBNonTuringRawComponents
 /-- 🌟🌟 **PROVED — the publication-level non-Turing bundle is equivalent
 to its raw dependent components.** -/
 def pathBNonTuringInputsEquiv
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (ι : Type) :
+    (Dzero : OrderedFluctuationMeasureData) (ι : Type) :
     PathBNonTuringInputs Dzero ι ≃
       PathBNonTuringRawComponents Dzero ι where
   toFun H := ⟨H.h_Z_ge_15, H.Hhad, H.Hst⟩
@@ -79503,7 +79502,7 @@ def pathBNonTuringInputsEquiv
 /-- 🌟🌟 **PROVED — expose the raw component view of a publication-level
 non-Turing bundle.** -/
 def PathBNonTuringInputs.to_rawComponents
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {ι : Type}
+    {Dzero : OrderedFluctuationMeasureData} {ι : Type}
     (H : PathBNonTuringInputs Dzero ι) :
     PathBNonTuringRawComponents Dzero ι :=
   (pathBNonTuringInputsEquiv Dzero ι) H
@@ -79511,7 +79510,7 @@ def PathBNonTuringInputs.to_rawComponents
 /-- 🌟🌟 **PROVED — build the publication-level non-Turing bundle from
 its raw component view.** -/
 def PathBNonTuringRawComponents.to_inputs
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {ι : Type}
+    {Dzero : OrderedFluctuationMeasureData} {ι : Type}
     (H : PathBNonTuringRawComponents Dzero ι) :
     PathBNonTuringInputs Dzero ι :=
   (pathBNonTuringInputsEquiv Dzero ι).symm H
@@ -79519,7 +79518,7 @@ def PathBNonTuringRawComponents.to_inputs
 /-- 🌟🌟 **PROVED — raw-to-bundle-to-raw is judgmentally the same
 publication-level component package.** -/
 @[simp] theorem PathBNonTuringRawComponents.to_inputs_to_rawComponents
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {ι : Type}
+    {Dzero : OrderedFluctuationMeasureData} {ι : Type}
     (H : PathBNonTuringRawComponents Dzero ι) :
     H.to_inputs.to_rawComponents = H := by
   cases H
@@ -79528,7 +79527,7 @@ publication-level component package.** -/
 /-- 🌟🌟 **PROVED — bundle-to-raw-to-bundle is judgmentally the same
 publication-level non-Turing bundle.** -/
 @[simp] theorem PathBNonTuringInputs.to_rawComponents_to_inputs
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {ι : Type}
+    {Dzero : OrderedFluctuationMeasureData} {ι : Type}
     (H : PathBNonTuringInputs Dzero ι) :
     H.to_rawComponents.to_inputs = H := by
   cases H
@@ -79537,7 +79536,7 @@ publication-level non-Turing bundle.** -/
 /-- 🌟🌟🌟 **PROVED — split Stieltjes bundle from the unified AFZ
 Stieltjes equality source.** -/
 theorem ClassicalPathBStieltjesInputsAFZ.of_equalitySourceAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ}
     (H : XiZeroContributionStieltjesEqualitySourceAFZ Dzero T0 ZC) :
     ClassicalPathBStieltjesInputsAFZ Dzero T0 ZC :=
@@ -79549,7 +79548,7 @@ theorem ClassicalPathBStieltjesInputsAFZ.of_equalitySourceAFZ
 /-- 🌟🌟 **PROVED — the split AFZ Stieltjes bundle is equivalent to the
 unified AFZ Stieltjes equality source.** -/
 theorem classicalPathBStieltjesInputsAFZ_iff_equalitySourceAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {ZC : ℂ → ℂ} :
     ClassicalPathBStieltjesInputsAFZ Dzero T0 ZC
       ↔ XiZeroContributionStieltjesEqualitySourceAFZ Dzero T0 ZC :=
@@ -79559,7 +79558,7 @@ theorem classicalPathBStieltjesInputsAFZ_iff_equalitySourceAFZ
 /-- 🌟🌟 **PROVED — build the non-Turing bundle from the unified AFZ
 Stieltjes equality source.** -/
 def PathBNonTuringInputs.of_stieltjesEqualitySourceAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -79576,7 +79575,7 @@ def PathBNonTuringInputs.of_stieltjesEqualitySourceAFZ
 /-- 🌟🌟 **PROVED — build the non-Turing bundle from combined AFZ
 mid/high plus the direct low finite Stieltjes IBP source.** -/
 def PathBNonTuringInputs.of_midHighAFZ_lowIBPSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -79599,7 +79598,7 @@ def PathBNonTuringInputs.of_midHighAFZ_lowIBPSource
 /-- 🌟🌟 **PROVED — build the non-Turing bundle from split AFZ mid/high
 plus the direct low finite Stieltjes IBP source.** -/
 def PathBNonTuringInputs.of_mid_high_lowIBPSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -79627,7 +79626,7 @@ def PathBNonTuringInputs.of_mid_high_lowIBPSource
 /-- 🌟🌟 **PROVED — build the non-Turing bundle from combined AFZ
 mid/high plus the direct low zero-contribution split.** -/
 def PathBNonTuringInputs.of_midHighAFZ_lowZeroSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -79650,7 +79649,7 @@ def PathBNonTuringInputs.of_midHighAFZ_lowZeroSplit
 /-- 🌟🌟 **PROVED — build the non-Turing bundle from split AFZ mid/high
 plus the direct low zero-contribution split.** -/
 def PathBNonTuringInputs.of_mid_high_lowZeroSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -79678,7 +79677,7 @@ def PathBNonTuringInputs.of_mid_high_lowZeroSplit
 /-- 🌟🌟 **PROVED — build the non-Turing bundle from combined AFZ
 mid/high plus the atomic low cloud/tail split.** -/
 def PathBNonTuringInputs.of_midHighAFZ_lowCloudTailSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -79703,7 +79702,7 @@ def PathBNonTuringInputs.of_midHighAFZ_lowCloudTailSplit
 /-- 🌟🌟 **PROVED — build the non-Turing bundle from split AFZ mid/high
 plus the atomic low cloud/tail split.** -/
 def PathBNonTuringInputs.of_mid_high_lowCloudTailSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -79734,7 +79733,7 @@ def PathBNonTuringInputs.of_mid_high_lowCloudTailSplit
 /-- 🌟🌟 **PROVED — build the non-Turing bundle from older unguarded
 mid/high and low first-zero-gap Stieltjes identities.** -/
 def PathBNonTuringInputs.of_unguardedMidHigh_lowFirstZeroFormula
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -79757,7 +79756,7 @@ def PathBNonTuringInputs.of_unguardedMidHigh_lowFirstZeroFormula
 /-- 🌟🌟 **PROVED — build the non-Turing bundle from the older unguarded
 unified Stieltjes source.** -/
 def PathBNonTuringInputs.of_unguardedStieltjesSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -79773,7 +79772,7 @@ def PathBNonTuringInputs.of_unguardedStieltjesSource
 /-- 🌟🌟🌟 **PROVED — unpack the non-Turing Path B bundle to the canonical
 publication theorem.** -/
 theorem PathBNonTuringInputs_to_target
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (H : PathBNonTuringInputs Dzero ι)
     (hTuring :
@@ -79781,14 +79780,14 @@ theorem PathBNonTuringInputs_to_target
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget := by
   exact
@@ -79805,7 +79804,7 @@ theorem PathBNonTuringInputs_to_target
 Once `PathBNonTuringInputs Dzero ι` is available, the only visible
 remaining hypotheses are the Backlund/Turing envelope estimates. -/
 theorem XiPullbackAntiHerglotzTarget_of_nonTuringInputs_and_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (H : PathBNonTuringInputs Dzero ι)
     (hTuring :
@@ -79813,14 +79812,14 @@ theorem XiPullbackAntiHerglotzTarget_of_nonTuringInputs_and_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   PathBNonTuringInputs_to_target Dzero H hTuring hHighLog
@@ -79832,7 +79831,7 @@ This is the direct ergonomic form when the non-Turing identity side has
 already produced an entire-ξ Hadamard theorem and a canonical AFZ
 Stieltjes bundle. -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesInputs_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -79846,14 +79845,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesInputs_turingEnv
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_nonTuringInputs_and_turingEnvelopes
@@ -79869,7 +79868,7 @@ only envelopes unbundled).**
 Same as the canonical Stieltjes-input version, but accepts the
 publication cloud/tail Stieltjes bundle and reassembles it internally. -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_classicalStieltjes_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -79885,14 +79884,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_classicalStieltjes_turing
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_nonTuringInputs_and_turingEnvelopes
@@ -79905,7 +79904,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_classicalStieltjes_turing
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (split mid/high + low IBP,
 only envelopes unbundled).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowIBP_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -79929,14 +79928,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowIBP_turingEnv
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_nonTuringInputs_and_turingEnvelopes
@@ -79949,7 +79948,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowIBP_turingEnv
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (split mid/high + low zero split,
 only envelopes unbundled).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowZeroSplit_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -79973,14 +79972,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowZeroSplit_tur
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_nonTuringInputs_and_turingEnvelopes
@@ -79993,7 +79992,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowZeroSplit_tur
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (split mid/high + low cloud/tail,
 only envelopes unbundled).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowCloudTail_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -80019,14 +80018,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowCloudTail_tur
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_nonTuringInputs_and_turingEnvelopes
@@ -80039,7 +80038,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowCloudTail_tur
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (combined mid/high + low IBP,
 only envelopes unbundled).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowIBP_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -80058,14 +80057,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowIBP_turingE
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_nonTuringInputs_and_turingEnvelopes
@@ -80078,7 +80077,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowIBP_turingE
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (combined mid/high + low zero split,
 only envelopes unbundled).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowZeroSplit_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -80097,14 +80096,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowZeroSplit_t
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_nonTuringInputs_and_turingEnvelopes
@@ -80117,7 +80116,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowZeroSplit_t
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (combined mid/high + low cloud/tail,
 only envelopes unbundled).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowCloudTail_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -80138,14 +80137,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowCloudTail_t
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_nonTuringInputs_and_turingEnvelopes
@@ -80158,7 +80157,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowCloudTail_t
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (older unguarded split Stieltjes,
 only envelopes unbundled).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedMidHigh_lowFirstZero_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -80177,14 +80176,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedMidHigh_lowFirst
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_nonTuringInputs_and_turingEnvelopes
@@ -80197,7 +80196,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedMidHigh_lowFirst
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (older unguarded unified Stieltjes source,
 only envelopes unbundled).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedStieltjesSource_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -80211,14 +80210,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedStieltjesSource_
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_nonTuringInputs_and_turingEnvelopes
@@ -80236,39 +80235,39 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedStieltjesSource_
 of Path B. This is intentionally the only bundle left for the parallel
 Backlund/Turing agent to inhabit. -/
 structure PathBTuringEnvelopeInputs
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Prop where
+    (Dzero : OrderedFluctuationMeasureData) : Prop where
   turing_envelope :
     ∀ {z : ℂ} {T u : ℝ},
       10 ≤ T → T ≤ 140 → 0 < z.im →
       2 * (1 + |z.re| + z.im) ≤ T →
       T ≤ u →
-      |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+      |finiteFluctuationPrimitive Dzero 10 u|
         ≤ (slabCD T).1 * Real.log u + (slabCD T).2
   high_log_envelope :
     ∀ {z : ℂ} {T u : ℝ},
       140 ≤ T → 0 < z.im →
       2 * (1 + |z.re| + z.im) ≤ T →
       T ≤ u →
-      |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+      |finiteFluctuationPrimitive Dzero 10 u|
         ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)
 
 /-- 🌟🌟 **PROVED — assemble the Turing-envelope bundle from the two
 raw envelope estimates.** -/
 theorem PathBTuringEnvelopeInputs.of_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBTuringEnvelopeInputs Dzero :=
   ⟨hTuring, hHighLog⟩
@@ -80279,17 +80278,17 @@ high-side envelope is obtained from the public Backlund/Turing
 `concreteS` bound through the certified discrete-count bridge at
 basepoint `10`. -/
 theorem PathBTuringEnvelopeInputs.of_midEnvelope_discreteCountBridge
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hdisc :
       ∀ u : ℝ, (hu : (10 : ℝ) ≤ u) →
-        Phase1IBP.discreteCountingPrimitive
+        discreteCountingPrimitive
             Dzero.toFluctuationMeasureData 10 u =
           (BacklundTuring.zetaWeightedZeroCountUpToHeight u
               (le_trans (by norm_num : (0 : ℝ) ≤ 10) hu) : ℝ)
@@ -80318,17 +80317,17 @@ first-182-zero bracket certificate.  This keeps the Path B Turing
 bundle tied to the finite Backlund/Turing endpoint data instead of a
 loose numerical assumption. -/
 theorem PathBTuringEnvelopeInputs.of_midEnvelope_discreteCountBridge_first182
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hdisc :
       ∀ u : ℝ, (hu : (10 : ℝ) ≤ u) →
-        Phase1IBP.discreteCountingPrimitive
+        discreteCountingPrimitive
             Dzero.toFluctuationMeasureData 10 u =
           (BacklundTuring.zetaWeightedZeroCountUpToHeight u
               (le_trans (by norm_num : (0 : ℝ) ≤ 10) hu) : ℝ)
@@ -80355,17 +80354,17 @@ discrete-count bridge remain the genuine Path B obligations; the
 high-side concrete `S` estimate and the basepoint `|concreteS 10|`
 bound are both discharged from the Backlund/Turing source package. -/
 theorem PathBTuringEnvelopeInputs.of_midEnvelope_discreteCountBridge_plattTailGrid2First182
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hdisc :
       ∀ u : ℝ, (hu : (10 : ℝ) ≤ u) →
-        Phase1IBP.discreteCountingPrimitive
+        discreteCountingPrimitive
             Dzero.toFluctuationMeasureData 10 u =
           (BacklundTuring.zetaWeightedZeroCountUpToHeight u
               (le_trans (by norm_num : (0 : ℝ) ≤ 10) hu) : ℝ)
@@ -80390,17 +80389,17 @@ certificate directly.  The indexed first-182-zero table is extracted
 inside Lean, so the finite endpoint data can be supplied in the more
 geometric certificate form. -/
 theorem PathBTuringEnvelopeInputs.of_midEnvelope_discreteCountBridge_plattTailGrid2First182Existence
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hdisc :
       ∀ u : ℝ, (hu : (10 : ℝ) ≤ u) →
-        Phase1IBP.discreteCountingPrimitive
+        discreteCountingPrimitive
             Dzero.toFluctuationMeasureData 10 u =
           (BacklundTuring.zetaWeightedZeroCountUpToHeight u
               (le_trans (by norm_num : (0 : ℝ) ≤ 10) hu) : ℝ)
@@ -80423,17 +80422,17 @@ finite endpoint-count proof is extracted internally, so the high-side
 `concreteS` bound is pinned to the global analytic theorem plus the
 first-182-zero endpoint data. -/
 theorem PathBTuringEnvelopeInputs.of_midEnvelope_discreteCountBridge_plattGlobalGrid2First182
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hdisc :
       ∀ u : ℝ, (hu : (10 : ℝ) ≤ u) →
-        Phase1IBP.discreteCountingPrimitive
+        discreteCountingPrimitive
             Dzero.toFluctuationMeasureData 10 u =
           (BacklundTuring.zetaWeightedZeroCountUpToHeight u
               (le_trans (by norm_num : (0 : ℝ) ≤ 10) hu) : ℝ)
@@ -80451,17 +80450,17 @@ theorem PathBTuringEnvelopeInputs.of_midEnvelope_discreteCountBridge_plattGlobal
 /-- Global-source Path B adapter accepting the bracket
 existence/uniqueness certificate directly. -/
 theorem PathBTuringEnvelopeInputs.of_midEnvelope_discreteCountBridge_plattGlobalGrid2First182Existence
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hdisc :
       ∀ u : ℝ, (hu : (10 : ℝ) ≤ u) →
-        Phase1IBP.discreteCountingPrimitive
+        discreteCountingPrimitive
             Dzero.toFluctuationMeasureData 10 u =
           (BacklundTuring.zetaWeightedZeroCountUpToHeight u
               (le_trans (by norm_num : (0 : ℝ) ≤ 10) hu) : ℝ)
@@ -80487,7 +80486,7 @@ The Herglotz target follows from:
 Thus our side has reduced the local proof to the single parallel
 Backlund/Turing bundle. -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBInputBundles
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (HnonTuring : PathBNonTuringInputs Dzero ι)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -80502,14 +80501,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBInputBundles
 frontier for Path B: all non-Turing work plus the Backlund/Turing
 envelope bundle. -/
 structure PathBFullInputBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) (ι : Type) : Type where
+    (Dzero : OrderedFluctuationMeasureData) (ι : Type) : Type where
   nonTuring : PathBNonTuringInputs Dzero ι
   turing : PathBTuringEnvelopeInputs Dzero
 
 /-- 🌟🌟 **PROVED — assemble the publication-level full input bundle from
 the non-Turing bundle and raw Turing envelopes.** -/
 def PathBFullInputBundle.of_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (HnonTuring : PathBNonTuringInputs Dzero ι)
     (hTuring :
@@ -80517,14 +80516,14 @@ def PathBFullInputBundle.of_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBFullInputBundle Dzero ι :=
   ⟨HnonTuring,
@@ -80533,7 +80532,7 @@ def PathBFullInputBundle.of_envelopes
 /-- 🌟🌟 **PROVED — assemble the publication-level full bundle from
 publication Stieltjes inputs and bundled Turing envelopes.** -/
 def PathBFullInputBundle.of_classicalStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -80553,7 +80552,7 @@ def PathBFullInputBundle.of_classicalStieltjes
 /-- 🌟🌟 **PROVED — assemble the publication-level full bundle from the
 canonical AFZ Stieltjes bundle and bundled Turing envelopes.** -/
 def PathBFullInputBundle.of_stieltjesInputs
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -80571,7 +80570,7 @@ def PathBFullInputBundle.of_stieltjesInputs
 /-- 🌟🌟 **PROVED — assemble the publication-level full bundle from the
 canonical AFZ Stieltjes equality source and bundled Turing envelopes.** -/
 def PathBFullInputBundle.of_stieltjesEqualitySourceAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -80589,7 +80588,7 @@ def PathBFullInputBundle.of_stieltjesEqualitySourceAFZ
 /-- 🌟🌟 **PROVED — assemble the publication-level full bundle from
 combined AFZ mid/high plus the low finite IBP source.** -/
 def PathBFullInputBundle.of_midHighAFZ_lowIBPSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -80612,7 +80611,7 @@ def PathBFullInputBundle.of_midHighAFZ_lowIBPSource
 /-- 🌟🌟 **PROVED — assemble the publication-level full bundle from
 combined AFZ mid/high plus a low zero-contribution split.** -/
 def PathBFullInputBundle.of_midHighAFZ_lowZeroSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -80635,7 +80634,7 @@ def PathBFullInputBundle.of_midHighAFZ_lowZeroSplit
 /-- 🌟🌟 **PROVED — assemble the publication-level full bundle from
 combined AFZ mid/high plus the low cloud/tail split.** -/
 def PathBFullInputBundle.of_midHighAFZ_lowCloudTailSplit
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -80660,7 +80659,7 @@ def PathBFullInputBundle.of_midHighAFZ_lowCloudTailSplit
 /-- 🌟🌟 **PROVED — assemble the publication-level full bundle from
 publication Stieltjes inputs and raw Turing envelopes.** -/
 def PathBFullInputBundle.of_classicalStieltjes_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -80676,14 +80675,14 @@ def PathBFullInputBundle.of_classicalStieltjes_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBFullInputBundle Dzero ι :=
   PathBFullInputBundle.of_classicalStieltjes
@@ -80693,7 +80692,7 @@ def PathBFullInputBundle.of_classicalStieltjes_envelopes
 /-- 🌟🌟 **PROVED — assemble the publication-level full bundle from the
 canonical AFZ Stieltjes bundle and raw Turing envelopes.** -/
 def PathBFullInputBundle.of_stieltjesInputs_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -80707,14 +80706,14 @@ def PathBFullInputBundle.of_stieltjesInputs_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBFullInputBundle Dzero ι :=
   PathBFullInputBundle.of_stieltjesInputs
@@ -80724,7 +80723,7 @@ def PathBFullInputBundle.of_stieltjesInputs_envelopes
 /-- 🌟🌟 **PROVED — assemble the publication-level full bundle from the
 canonical AFZ Stieltjes equality source and raw Turing envelopes.** -/
 def PathBFullInputBundle.of_stieltjesEqualitySourceAFZ_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -80738,14 +80737,14 @@ def PathBFullInputBundle.of_stieltjesEqualitySourceAFZ_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBFullInputBundle Dzero ι :=
   PathBFullInputBundle.of_stieltjesEqualitySourceAFZ
@@ -80755,7 +80754,7 @@ def PathBFullInputBundle.of_stieltjesEqualitySourceAFZ_envelopes
 /-- 🌟🌟 **PROVED — assemble the publication-level full bundle from
 combined AFZ mid/high plus the low finite IBP source and raw envelopes.** -/
 def PathBFullInputBundle.of_midHighAFZ_lowIBPSource_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -80774,14 +80773,14 @@ def PathBFullInputBundle.of_midHighAFZ_lowIBPSource_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBFullInputBundle Dzero ι :=
   PathBFullInputBundle.of_midHighAFZ_lowIBPSource
@@ -80791,7 +80790,7 @@ def PathBFullInputBundle.of_midHighAFZ_lowIBPSource_envelopes
 /-- 🌟🌟 **PROVED — assemble the publication-level full bundle from
 combined AFZ mid/high plus a low zero split and raw envelopes.** -/
 def PathBFullInputBundle.of_midHighAFZ_lowZeroSplit_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -80810,14 +80809,14 @@ def PathBFullInputBundle.of_midHighAFZ_lowZeroSplit_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBFullInputBundle Dzero ι :=
   PathBFullInputBundle.of_midHighAFZ_lowZeroSplit
@@ -80827,7 +80826,7 @@ def PathBFullInputBundle.of_midHighAFZ_lowZeroSplit_envelopes
 /-- 🌟🌟 **PROVED — assemble the publication-level full bundle from
 combined AFZ mid/high plus low cloud/tail and raw envelopes.** -/
 def PathBFullInputBundle.of_midHighAFZ_lowCloudTailSplit_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -80848,14 +80847,14 @@ def PathBFullInputBundle.of_midHighAFZ_lowCloudTailSplit_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBFullInputBundle Dzero ι :=
   PathBFullInputBundle.of_midHighAFZ_lowCloudTailSplit
@@ -80864,7 +80863,7 @@ def PathBFullInputBundle.of_midHighAFZ_lowCloudTailSplit_envelopes
 
 /-- 🌟🌟🌟🌟🌟 **PATH B ONE-BUNDLE CAPSTONE.** -/
 theorem PathBFullInputBundle.to_target
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (H : PathBFullInputBundle Dzero ι) :
     XiPullbackAntiHerglotzTarget :=
@@ -80873,7 +80872,7 @@ theorem PathBFullInputBundle.to_target
 
 /-- 🌟🌟🌟🌟🌟 **PATH B ONE-BUNDLE CAPSTONE, theorem form.** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBFullInputBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (H : PathBFullInputBundle Dzero ι) :
     XiPullbackAntiHerglotzTarget :=
@@ -80884,7 +80883,7 @@ bundle for Path B. It bypasses publication Hadamard packaging and keeps
 only the completed-ξ log-derivative source plus the matched AFZ Stieltjes
 equality source. -/
 structure PathBNonTuringSourceInputs
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Type where
+    (Dzero : OrderedFluctuationMeasureData) : Type where
   h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i
   Hsrc : CompletedXiLogDerivativeSourceAFZ
   Hst :
@@ -80898,7 +80897,7 @@ This is the minimal local non-Turing capstone: a completed-ξ
 log-derivative source, its matched Stieltjes equality source, and the
 Turing envelope bundle imply the Herglotz target. -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBSourceInputBundles
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (HnonTuring : PathBNonTuringSourceInputs Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
     XiPullbackAntiHerglotzTarget :=
@@ -80913,28 +80912,28 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBSourceInputBundles
 /-- 📦 **`PathBSourceFullInputBundle`** — the source-level one-object
 frontier: completed-ξ source/Stieltjes identities plus Turing envelopes. -/
 structure PathBSourceFullInputBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Type where
+    (Dzero : OrderedFluctuationMeasureData) : Type where
   nonTuring : PathBNonTuringSourceInputs Dzero
   turing : PathBTuringEnvelopeInputs Dzero
 
 /-- 🌟🌟 **PROVED — assemble the source-level full input bundle from the
 non-Turing source bundle and raw Turing envelopes.** -/
 def PathBSourceFullInputBundle.of_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (HnonTuring : PathBNonTuringSourceInputs Dzero)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBSourceFullInputBundle Dzero :=
   ⟨HnonTuring,
@@ -80942,7 +80941,7 @@ def PathBSourceFullInputBundle.of_envelopes
 
 /-- 🌟🌟🌟🌟🌟 **PATH B SOURCE ONE-BUNDLE CAPSTONE.** -/
 theorem PathBSourceFullInputBundle.to_target
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBSourceFullInputBundle Dzero) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_pathBSourceInputBundles
@@ -80950,14 +80949,14 @@ theorem PathBSourceFullInputBundle.to_target
 
 /-- 🌟🌟🌟🌟🌟 **PATH B SOURCE ONE-BUNDLE CAPSTONE, theorem form.** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBSourceFullInputBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (H : PathBSourceFullInputBundle Dzero) :
     XiPullbackAntiHerglotzTarget :=
   H.to_target
 
 /-- 🌟🌟 **PROVED — build the source-level non-Turing bundle directly.** -/
 def PathBNonTuringSourceInputs.of_completedXiSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (Hst :
@@ -80970,7 +80969,7 @@ def PathBNonTuringSourceInputs.of_completedXiSource
 /-- 🌟🌟 **PROVED — project the completed-ξ source from the source-level
 non-Turing bundle.** -/
 def PathBNonTuringSourceInputs.to_completedXiSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBNonTuringSourceInputs Dzero) :
     CompletedXiLogDerivativeSourceAFZ :=
   H.Hsrc
@@ -80978,7 +80977,7 @@ def PathBNonTuringSourceInputs.to_completedXiSource
 /-- 🌟🌟 **PROVED — project the matched AFZ Stieltjes source from the
 source-level non-Turing bundle.** -/
 theorem PathBNonTuringSourceInputs.to_stieltjesSourceAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBNonTuringSourceInputs Dzero) :
     XiZeroContributionStieltjesEqualitySourceAFZ
       Dzero 10
@@ -80989,7 +80988,7 @@ theorem PathBNonTuringSourceInputs.to_stieltjesSourceAFZ
 `PathBNonTuringSourceInputs`. This avoids hiding the dependent Stieltjes
 source inside a constructor. -/
 structure PathBNonTuringSourceRawComponents
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Type where
+    (Dzero : OrderedFluctuationMeasureData) : Type where
   h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i
   Hsrc : CompletedXiLogDerivativeSourceAFZ
   Hst :
@@ -81000,7 +80999,7 @@ structure PathBNonTuringSourceRawComponents
 /-- 🌟🌟 **PROVED — the source-level non-Turing bundle is equivalent to
 its raw dependent components.** -/
 def pathBNonTuringSourceInputsEquiv
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) :
+    (Dzero : OrderedFluctuationMeasureData) :
     PathBNonTuringSourceInputs Dzero ≃
       PathBNonTuringSourceRawComponents Dzero where
   toFun H := ⟨H.h_Z_ge_15, H.Hsrc, H.Hst⟩
@@ -81019,7 +81018,7 @@ def pathBNonTuringSourceInputsEquiv
 /-- 🌟🌟 **PROVED — expose the raw component view of a source-level
 non-Turing bundle.** -/
 def PathBNonTuringSourceInputs.to_rawComponents
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBNonTuringSourceInputs Dzero) :
     PathBNonTuringSourceRawComponents Dzero :=
   (pathBNonTuringSourceInputsEquiv Dzero) H
@@ -81027,7 +81026,7 @@ def PathBNonTuringSourceInputs.to_rawComponents
 /-- 🌟🌟 **PROVED — build the source-level non-Turing bundle from its raw
 component view.** -/
 def PathBNonTuringSourceRawComponents.to_sourceInputs
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBNonTuringSourceRawComponents Dzero) :
     PathBNonTuringSourceInputs Dzero :=
   (pathBNonTuringSourceInputsEquiv Dzero).symm H
@@ -81035,7 +81034,7 @@ def PathBNonTuringSourceRawComponents.to_sourceInputs
 /-- 🌟🌟 **PROVED — raw-to-bundle-to-raw is judgmentally the same
 source-level component package.** -/
 @[simp] theorem PathBNonTuringSourceRawComponents.to_sourceInputs_to_rawComponents
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBNonTuringSourceRawComponents Dzero) :
     H.to_sourceInputs.to_rawComponents = H := by
   cases H
@@ -81044,7 +81043,7 @@ source-level component package.** -/
 /-- 🌟🌟 **PROVED — bundle-to-raw-to-bundle is judgmentally the same
 source-level non-Turing bundle.** -/
 @[simp] theorem PathBNonTuringSourceInputs.to_rawComponents_to_sourceInputs
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBNonTuringSourceInputs Dzero) :
     H.to_rawComponents.to_sourceInputs = H := by
   cases H
@@ -81053,7 +81052,7 @@ source-level non-Turing bundle.** -/
 /-- 🌟🌟🌟 **PROVED — project the publication-level full input bundle to
 its raw non-Turing component view.** -/
 def PathBFullInputBundle.to_rawComponents
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (H : PathBFullInputBundle Dzero ι) :
     PathBNonTuringRawComponents Dzero ι :=
@@ -81062,7 +81061,7 @@ def PathBFullInputBundle.to_rawComponents
 /-- 🌟🌟🌟 **PROVED — project the source-level full input bundle to its
 raw non-Turing component view.** -/
 def PathBSourceFullInputBundle.to_rawComponents
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBSourceFullInputBundle Dzero) :
     PathBNonTuringSourceRawComponents Dzero :=
   H.nonTuring.to_rawComponents
@@ -81070,7 +81069,7 @@ def PathBSourceFullInputBundle.to_rawComponents
 /-- 🌟🌟🌟 **PROVED — the publication full bundle's raw component view
 rebuilds its non-Turing payload.** -/
 @[simp] theorem PathBFullInputBundle.to_rawComponents_to_inputs
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (H : PathBFullInputBundle Dzero ι) :
     H.to_rawComponents.to_inputs = H.nonTuring := by
@@ -81080,7 +81079,7 @@ rebuilds its non-Turing payload.** -/
 /-- 🌟🌟🌟 **PROVED — the source full bundle's raw component view rebuilds
 its non-Turing payload.** -/
 @[simp] theorem PathBSourceFullInputBundle.to_rawComponents_to_sourceInputs
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBSourceFullInputBundle Dzero) :
     H.to_rawComponents.to_sourceInputs = H.nonTuring := by
   cases H
@@ -81089,7 +81088,7 @@ its non-Turing payload.** -/
 /-- 🌟🌟 **PROVED — build the source-level non-Turing bundle from
 completed-ξ Hadamard product data.** -/
 noncomputable def PathBNonTuringSourceInputs.of_hadamardProductData
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : CompletedXiHadamardProductData)
     (Hst :
@@ -81106,7 +81105,7 @@ noncomputable def PathBNonTuringSourceInputs.of_hadamardProductData
 /-- 🌟🌟 **PROVED — build the source-level non-Turing bundle from the
 classical Path B analytic input package.** -/
 noncomputable def PathBNonTuringSourceInputs.of_classicalPathBAnalyticInputs
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : ClassicalPathBAnalyticInputs ι)
@@ -81123,7 +81122,7 @@ noncomputable def PathBNonTuringSourceInputs.of_classicalPathBAnalyticInputs
 /-- 🌟🌟 **PROVED — build the source-level non-Turing bundle from concrete
 completed-ξ Hadamard inputs.** -/
 noncomputable def PathBNonTuringSourceInputs.of_concreteCompletedXiHadamardInputs
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : ConcreteCompletedXiHadamardInputs ι)
@@ -81140,7 +81139,7 @@ noncomputable def PathBNonTuringSourceInputs.of_concreteCompletedXiHadamardInput
 /-- 🌟🌟 **PROVED — build the source-level non-Turing bundle from the
 Hadamard package stated directly on `{s | completedXiFunction s ≠ 0}`.** -/
 noncomputable def PathBNonTuringSourceInputs.of_lucOnXiNonzeroHadamard
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -81165,7 +81164,7 @@ noncomputable def PathBNonTuringSourceInputs.of_lucOnXiNonzeroHadamard
 /-- 🌟🌟 **PROVED — build the source-level non-Turing bundle from
 arbitrary-region Hadamard LUC data covering `{ξ ≠ 0}`.** -/
 noncomputable def PathBNonTuringSourceInputs.of_lucLogDerivDataHadamard
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -81192,7 +81191,7 @@ noncomputable def PathBNonTuringSourceInputs.of_lucLogDerivDataHadamard
 /-- 🌟🌟🌟 **PROVED — source full bundle from `{ξ ≠ 0}` Hadamard data,
 assembled AFZ Stieltjes, and bundled Turing envelopes.** -/
 noncomputable def PathBSourceFullInputBundle.of_lucOnXiNonzeroHadamard
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -81216,7 +81215,7 @@ noncomputable def PathBSourceFullInputBundle.of_lucOnXiNonzeroHadamard
 /-- 🌟🌟🌟 **PROVED — source full bundle from `{ξ ≠ 0}` Hadamard data,
 assembled AFZ Stieltjes, and raw Turing envelopes.** -/
 noncomputable def PathBSourceFullInputBundle.of_lucOnXiNonzeroHadamard_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -81236,14 +81235,14 @@ noncomputable def PathBSourceFullInputBundle.of_lucOnXiNonzeroHadamard_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBSourceFullInputBundle Dzero :=
   PathBSourceFullInputBundle.of_lucOnXiNonzeroHadamard
@@ -81253,7 +81252,7 @@ noncomputable def PathBSourceFullInputBundle.of_lucOnXiNonzeroHadamard_envelopes
 /-- 🌟🌟🌟 **PROVED — source full bundle from arbitrary-region Hadamard
 LUC data, assembled AFZ Stieltjes, and bundled Turing envelopes.** -/
 noncomputable def PathBSourceFullInputBundle.of_lucLogDerivDataHadamard
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -81279,7 +81278,7 @@ noncomputable def PathBSourceFullInputBundle.of_lucLogDerivDataHadamard
 /-- 🌟🌟🌟 **PROVED — source full bundle from arbitrary-region Hadamard
 LUC data, assembled AFZ Stieltjes, and raw Turing envelopes.** -/
 noncomputable def PathBSourceFullInputBundle.of_lucLogDerivDataHadamard_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -81301,14 +81300,14 @@ noncomputable def PathBSourceFullInputBundle.of_lucLogDerivDataHadamard_envelope
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBSourceFullInputBundle Dzero :=
   PathBSourceFullInputBundle.of_lucLogDerivDataHadamard
@@ -81318,7 +81317,7 @@ noncomputable def PathBSourceFullInputBundle.of_lucLogDerivDataHadamard_envelope
 /-- 🌟🌟 **PROVED — build the source-level non-Turing bundle from the
 publication-level completed-ξ Hadamard theorem.** -/
 noncomputable def PathBNonTuringSourceInputs.of_completedXiClassicalHadamard
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : CompletedXiClassicalHadamardTheorem ι)
@@ -81334,7 +81333,7 @@ noncomputable def PathBNonTuringSourceInputs.of_completedXiClassicalHadamard
 /-- 🌟🌟 **PROVED — lower an entire-ξ Hadamard non-Turing bundle to the
 source-level non-Turing bundle.** -/
 noncomputable def PathBNonTuringSourceInputs.of_entireHadamardInputs
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (H : PathBNonTuringInputs Dzero ι) :
     PathBNonTuringSourceInputs Dzero :=
@@ -81346,7 +81345,7 @@ noncomputable def PathBNonTuringSourceInputs.of_entireHadamardInputs
 /-- 🌟🌟 **PROVED — build the source-level non-Turing bundle from an
 entire-ξ log-derivative source via the proved Γ-cancellation bridge.** -/
 noncomputable def PathBNonTuringSourceInputs.of_entireXiSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : EntireXiLogDerivativeSourceAFZ)
     (Hst :
@@ -81365,7 +81364,7 @@ noncomputable def PathBNonTuringSourceInputs.of_entireXiSource
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (completed-ξ source + AFZ Stieltjes,
 bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_completedXiSource_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (Hst :
@@ -81383,7 +81382,7 @@ theorem XiPullbackAntiHerglotzTarget_of_completedXiSource_stieltjesAFZ_turingBun
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (completed-ξ Hadamard product data + AFZ
 Stieltjes, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_hadamardProductData_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : CompletedXiHadamardProductData)
     (Hst :
@@ -81402,7 +81401,7 @@ theorem XiPullbackAntiHerglotzTarget_of_hadamardProductData_stieltjesAFZ_turingB
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (classical analytic inputs + AFZ Stieltjes,
 bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_classicalPathBAnalyticInputs_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : ClassicalPathBAnalyticInputs ι)
@@ -81421,7 +81420,7 @@ theorem XiPullbackAntiHerglotzTarget_of_classicalPathBAnalyticInputs_stieltjesAF
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (concrete completed-ξ Hadamard + AFZ
 Stieltjes, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_concreteCompletedXiHadamard_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : ConcreteCompletedXiHadamardInputs ι)
@@ -81440,7 +81439,7 @@ theorem XiPullbackAntiHerglotzTarget_of_concreteCompletedXiHadamard_stieltjesAFZ
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (publication completed-ξ Hadamard + AFZ
 Stieltjes, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_completedXiClassicalHadamard_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : CompletedXiClassicalHadamardTheorem ι)
@@ -81460,7 +81459,7 @@ theorem XiPullbackAntiHerglotzTarget_of_completedXiClassicalHadamard_stieltjesAF
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (entire-ξ log-derivative source + AFZ
 Stieltjes, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireXiSource_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : EntireXiLogDerivativeSourceAFZ)
     (Hst :
@@ -81480,7 +81479,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireXiSource_stieltjesAFZ_turingBundle
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (completed-ξ source + AFZ Stieltjes,
 unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_completedXiSource_stieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (Hst :
@@ -81492,14 +81491,14 @@ theorem XiPullbackAntiHerglotzTarget_of_completedXiSource_stieltjesAFZ_turingEnv
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_completedXiSource_stieltjesAFZ_turingBundle
@@ -81509,7 +81508,7 @@ theorem XiPullbackAntiHerglotzTarget_of_completedXiSource_stieltjesAFZ_turingEnv
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (completed-ξ Hadamard product data + AFZ
 Stieltjes, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_hadamardProductData_stieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : CompletedXiHadamardProductData)
     (Hst :
@@ -81522,14 +81521,14 @@ theorem XiPullbackAntiHerglotzTarget_of_hadamardProductData_stieltjesAFZ_turingE
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_hadamardProductData_stieltjesAFZ_turingBundle
@@ -81539,7 +81538,7 @@ theorem XiPullbackAntiHerglotzTarget_of_hadamardProductData_stieltjesAFZ_turingE
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (classical analytic inputs + AFZ Stieltjes,
 unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_classicalPathBAnalyticInputs_stieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : ClassicalPathBAnalyticInputs ι)
@@ -81552,14 +81551,14 @@ theorem XiPullbackAntiHerglotzTarget_of_classicalPathBAnalyticInputs_stieltjesAF
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_classicalPathBAnalyticInputs_stieltjesAFZ_turingBundle
@@ -81569,7 +81568,7 @@ theorem XiPullbackAntiHerglotzTarget_of_classicalPathBAnalyticInputs_stieltjesAF
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (concrete completed-ξ Hadamard + AFZ
 Stieltjes, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_concreteCompletedXiHadamard_stieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : ConcreteCompletedXiHadamardInputs ι)
@@ -81582,14 +81581,14 @@ theorem XiPullbackAntiHerglotzTarget_of_concreteCompletedXiHadamard_stieltjesAFZ
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_concreteCompletedXiHadamard_stieltjesAFZ_turingBundle
@@ -81599,7 +81598,7 @@ theorem XiPullbackAntiHerglotzTarget_of_concreteCompletedXiHadamard_stieltjesAFZ
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (publication completed-ξ Hadamard + AFZ
 Stieltjes, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_completedXiClassicalHadamard_stieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : CompletedXiClassicalHadamardTheorem ι)
@@ -81613,14 +81612,14 @@ theorem XiPullbackAntiHerglotzTarget_of_completedXiClassicalHadamard_stieltjesAF
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_completedXiClassicalHadamard_stieltjesAFZ_turingBundle
@@ -81630,7 +81629,7 @@ theorem XiPullbackAntiHerglotzTarget_of_completedXiClassicalHadamard_stieltjesAF
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (entire-ξ log-derivative source + AFZ
 Stieltjes, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireXiSource_stieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : EntireXiLogDerivativeSourceAFZ)
     (Hst :
@@ -81644,14 +81643,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireXiSource_stieltjesAFZ_turingEnvelo
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_entireXiSource_stieltjesAFZ_turingBundle
@@ -81668,14 +81667,14 @@ noncomputable def canonicalPathBZeroContribution : ℂ → ℂ :=
 identity content after the canonical entire-ξ log-derivative source is
 discharged. -/
 abbrev CanonicalPathBStieltjesSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Prop :=
+    (Dzero : OrderedFluctuationMeasureData) : Prop :=
   XiZeroContributionStieltjesEqualitySourceAFZ
     Dzero 10 canonicalPathBZeroContribution
 
 /-- 🌟🌟 **PROVED — source-level non-Turing bundle from the canonical
 entire-ξ source plus the canonical Stieltjes equality source.** -/
 noncomputable def PathBNonTuringSourceInputs.of_canonicalStieltjesSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalPathBStieltjesSource Dzero) :
     PathBNonTuringSourceInputs Dzero :=
@@ -81690,7 +81689,7 @@ The entire-ξ log-derivative source and Γ-cancellation are fully
 discharged. The only non-Turing input left is the canonical AFZ
 Stieltjes equality source for `canonicalPathBZeroContribution`. -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalStieltjesSource_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalPathBStieltjesSource Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -81704,7 +81703,7 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalStieltjesSource_turingBundle
 /-- 🌟🌟🌟🌟🌟 **PATH B CANONICAL NON-TURING CAPSTONE, unbundled Turing
 envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalStieltjesSource_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalPathBStieltjesSource Dzero)
     (hTuring :
@@ -81712,14 +81711,14 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalStieltjesSource_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_canonicalStieltjesSource_turingBundle
@@ -81729,7 +81728,7 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalStieltjesSource_turingEnvelopes
 /-- 🌟🌟🌟 **PROVED — method form: canonical source-level Stieltjes input
 feeds the source-bundle target with bundled Turing envelopes.** -/
 theorem CanonicalPathBStieltjesSource.to_sourceTarget_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalPathBStieltjesSource Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -81740,7 +81739,7 @@ theorem CanonicalPathBStieltjesSource.to_sourceTarget_turingBundle
 /-- 🌟🌟🌟 **PROVED — method form: canonical source-level Stieltjes input
 feeds the source-bundle target with unbundled Turing envelopes.** -/
 theorem CanonicalPathBStieltjesSource.to_sourceTarget_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalPathBStieltjesSource Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -81748,14 +81747,14 @@ theorem CanonicalPathBStieltjesSource.to_sourceTarget_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_canonicalStieltjesSource_turingEnvelopes
@@ -81843,7 +81842,7 @@ theorem EntireXiClassicalHadamardTheorem.expAffinePullbackZeroContribution_eq_ca
 explicit exp-affine Hadamard zero sum to the canonical pullback
 log-derivative contribution.** -/
 theorem StieltjesMidTailResidualIdentityAFZ.of_expAffineHadamardCanonical
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -81864,7 +81863,7 @@ theorem StieltjesMidTailResidualIdentityAFZ.of_expAffineHadamardCanonical
 the explicit exp-affine Hadamard zero sum to the canonical pullback
 log-derivative contribution.** -/
 theorem StieltjesHighTailResidualIdentityAFZ.of_expAffineHadamardCanonical
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -81885,7 +81884,7 @@ theorem StieltjesHighTailResidualIdentityAFZ.of_expAffineHadamardCanonical
 identity from the explicit exp-affine Hadamard zero sum to the canonical
 pullback log-derivative contribution.** -/
 theorem StieltjesMidHighTailResidualIdentityAFZ.of_expAffineHadamardCanonical
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -81906,7 +81905,7 @@ theorem StieltjesMidHighTailResidualIdentityAFZ.of_expAffineHadamardCanonical
 explicit exp-affine Hadamard zero sum to the canonical pullback
 log-derivative contribution.** -/
 theorem LowZeroContributionSplitAFZ.of_expAffineHadamardCanonical
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -81932,7 +81931,7 @@ low identity is obtained by pointwise transport of the finite `[11, 14]`
 Stieltjes integration-by-parts formula, not by first packaging it as a
 low cloud/tail split. -/
 theorem LowFiniteStieltjesIBPSourceAFZ.of_expAffineHadamardCanonical
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -81956,7 +81955,7 @@ concrete finite exp-affine Hadamard product-tail convergence.**
 This composes the finite-product convergence equivalence with the
 pointwise canonical/explicit Hadamard identity above. -/
 theorem StieltjesMidTailResidualIdentityAFZ.of_expAffineHadamardFiniteProductCanonical
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -81990,7 +81989,7 @@ theorem StieltjesMidTailResidualIdentityAFZ.of_expAffineHadamardFiniteProductCan
 /-- 🌟🌟🌟🌟 **PROVED — canonical high residual Stieltjes identity from
 concrete finite exp-affine Hadamard product-tail convergence.** -/
 theorem StieltjesHighTailResidualIdentityAFZ.of_expAffineHadamardFiniteProductCanonical
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -82024,7 +82023,7 @@ theorem StieltjesHighTailResidualIdentityAFZ.of_expAffineHadamardFiniteProductCa
 /-- 🌟🌟🌟🌟 **PROVED — canonical combined mid/high residual identity from
 concrete finite exp-affine Hadamard product-tail convergence.** -/
 theorem StieltjesMidHighTailResidualIdentityAFZ.of_expAffineHadamardFiniteProductCanonical
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -82071,7 +82070,7 @@ theorem StieltjesMidHighTailResidualIdentityAFZ.of_expAffineHadamardFiniteProduc
 /-- 🌟🌟🌟🌟 **PROVED — canonical low zero-contribution split from
 concrete finite exp-affine Hadamard product-tail convergence.** -/
 theorem LowZeroContributionSplitAFZ.of_expAffineHadamardFiniteProductCanonical
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -82106,7 +82105,7 @@ concrete finite exp-affine Hadamard low-tail convergence.**
 This is the same low-band finite-product convergence theorem as above,
 but it lands in the actual IBP source target. -/
 theorem LowFiniteStieltjesIBPSourceAFZ.of_expAffineHadamardFiniteProductCanonical
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -82142,28 +82141,28 @@ Stieltjes identity after the pullback log-derivative source is discharged.
 This is the Stieltjes formula for the actual `logDerivativeResponse
 XiPullback`. -/
 abbrev CanonicalXiPullbackStieltjesSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Prop :=
+    (Dzero : OrderedFluctuationMeasureData) : Prop :=
   XiZeroContributionStieltjesEqualitySource
     Dzero 10 canonicalXiPullbackZeroContribution
 
 /-- 📦 **`CanonicalXiPullbackMidHighStieltjesEquality`** — direct
 mid/high Stieltjes identity for the actual pullback log derivative. -/
 abbrev CanonicalXiPullbackMidHighStieltjesEquality
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Prop :=
+    (Dzero : OrderedFluctuationMeasureData) : Prop :=
   StieltjesMidHighTailEquality
     Dzero 10 canonicalXiPullbackZeroContribution
 
 /-- 📦 **`CanonicalXiPullbackLowFirstZeroFormula`** — direct low
 first-zero Stieltjes identity for the actual pullback log derivative. -/
 abbrev CanonicalXiPullbackLowFirstZeroFormula
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Prop :=
+    (Dzero : OrderedFluctuationMeasureData) : Prop :=
   LowFiniteStieltjesFormulaOnFirstZeroGap
     Dzero 10 canonicalXiPullbackZeroContribution
 
 /-- 🌟🌟 **PROVED — assemble the direct canonical Stieltjes source from
 its mid/high and low pieces.** -/
 theorem CanonicalXiPullbackStieltjesSource.of_midHigh_low
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEquality Dzero)
     (Hlow : CanonicalXiPullbackLowFirstZeroFormula Dzero) :
     CanonicalXiPullbackStieltjesSource Dzero :=
@@ -82175,7 +82174,7 @@ The Hadamard/log-derivative source is discharged definitionally. The only
 non-Turing mathematical input left is the Stieltjes explicit formula for
 the actual pullback log derivative. -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullbackStieltjesSource_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSource Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -82193,7 +82192,7 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullbackStieltjesSource_turin
 Equivalent to the direct canonical capstone, but exposes the remaining
 non-Turing Stieltjes work as the two natural pieces: mid/high and low. -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHigh_low_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEquality Dzero)
     (Hlow : CanonicalXiPullbackLowFirstZeroFormula Dzero)
@@ -82208,7 +82207,7 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHigh_low_turingBu
 /-- 🌟🌟🌟🌟🌟 **PATH B DIRECT CANONICAL CAPSTONE, unbundled Turing
 envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullbackStieltjesSource_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSource Dzero)
     (hTuring :
@@ -82216,14 +82215,14 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullbackStieltjesSource_turin
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_canonicalXiPullbackStieltjesSource_turingBundle
@@ -82233,7 +82232,7 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullbackStieltjesSource_turin
 /-- 🌟🌟🌟🌟🌟 **PATH B DIRECT CANONICAL CAPSTONE (split Stieltjes),
 unbundled Turing envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHigh_low_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEquality Dzero)
     (Hlow : CanonicalXiPullbackLowFirstZeroFormula Dzero)
@@ -82242,14 +82241,14 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHigh_low_turingEn
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHigh_low_turingBundle
@@ -82259,7 +82258,7 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHigh_low_turingEn
 /-- 🌟🌟🌟 **PROVED — method form: unguarded canonical Stieltjes source
 feeds the direct canonical target with bundled Turing envelopes.** -/
 theorem CanonicalXiPullbackStieltjesSource.to_target_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalXiPullbackStieltjesSource Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -82270,7 +82269,7 @@ theorem CanonicalXiPullbackStieltjesSource.to_target_turingBundle
 /-- 🌟🌟🌟 **PROVED — method form: unguarded canonical Stieltjes source
 feeds the direct canonical target with unbundled Turing envelopes.** -/
 theorem CanonicalXiPullbackStieltjesSource.to_target_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalXiPullbackStieltjesSource Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -82278,14 +82277,14 @@ theorem CanonicalXiPullbackStieltjesSource.to_target_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_canonicalXiPullbackStieltjesSource_turingEnvelopes
@@ -82294,42 +82293,42 @@ theorem CanonicalXiPullbackStieltjesSource.to_target_turingEnvelopes
 /-- 📦 **`CanonicalXiPullbackStieltjesSourceAFZ`** — guarded AFZ
 Stieltjes identity for the actual pullback log derivative. -/
 abbrev CanonicalXiPullbackStieltjesSourceAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Prop :=
+    (Dzero : OrderedFluctuationMeasureData) : Prop :=
   XiZeroContributionStieltjesEqualitySourceAFZ
     Dzero 10 canonicalXiPullbackZeroContribution
 
 /-- 📦 **`CanonicalXiPullbackMidHighStieltjesEqualityAFZ`** — guarded
 AFZ mid/high Stieltjes identity for the actual pullback log derivative. -/
 abbrev CanonicalXiPullbackMidHighStieltjesEqualityAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Prop :=
+    (Dzero : OrderedFluctuationMeasureData) : Prop :=
   StieltjesMidHighTailEqualityAFZ
     Dzero 10 canonicalXiPullbackZeroContribution
 
 /-- 📦 **`CanonicalXiPullbackLowFirstZeroFormulaAFZ`** — guarded AFZ low
 first-zero Stieltjes identity for the actual pullback log derivative. -/
 abbrev CanonicalXiPullbackLowFirstZeroFormulaAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Prop :=
+    (Dzero : OrderedFluctuationMeasureData) : Prop :=
   LowFiniteStieltjesFormulaOnFirstZeroGapAFZ
     Dzero 10 canonicalXiPullbackZeroContribution
 
 /-- 📦 **`CanonicalXiPullbackLowIBPSourceAFZ`** — low finite Stieltjes IBP
 source for the actual pullback log derivative. -/
 abbrev CanonicalXiPullbackLowIBPSourceAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Prop :=
+    (Dzero : OrderedFluctuationMeasureData) : Prop :=
   LowFiniteStieltjesIBPSourceAFZ
     Dzero 10 canonicalXiPullbackZeroContribution
 
 /-- 📦 **`CanonicalXiPullbackLowZeroSplitAFZ`** — low zero-contribution
 split for the actual pullback log derivative. -/
 abbrev CanonicalXiPullbackLowZeroSplitAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Prop :=
+    (Dzero : OrderedFluctuationMeasureData) : Prop :=
   LowZeroContributionSplitAFZ
     Dzero 10 canonicalXiPullbackZeroContribution
 
 /-- 📦 **`CanonicalXiPullbackLowCloudTailSplitAFZ`** — atomic low
 cloud/tail split for the actual pullback log derivative. -/
 abbrev CanonicalXiPullbackLowCloudTailSplitAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (finiteCloud tail : ℂ → ℂ) : Prop :=
   LowCloudTailSplitAFZ
     Dzero 10 canonicalXiPullbackZeroContribution finiteCloud tail
@@ -82337,7 +82336,7 @@ abbrev CanonicalXiPullbackLowCloudTailSplitAFZ
 /-- ⭐ **PROVED — canonical low zero split from the canonical low IBP
 source.** -/
 theorem CanonicalXiPullbackLowZeroSplitAFZ.of_lowIBPSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hlow : CanonicalXiPullbackLowIBPSourceAFZ Dzero) :
     CanonicalXiPullbackLowZeroSplitAFZ Dzero :=
   LowZeroContributionSplitAFZ.of_ibpSource Hlow
@@ -82345,7 +82344,7 @@ theorem CanonicalXiPullbackLowZeroSplitAFZ.of_lowIBPSource
 /-- ⭐ **PROVED — canonical low IBP source from the canonical low zero
 split.** -/
 theorem CanonicalXiPullbackLowIBPSourceAFZ.of_lowZeroSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hlow : CanonicalXiPullbackLowZeroSplitAFZ Dzero) :
     CanonicalXiPullbackLowIBPSourceAFZ Dzero :=
   LowFiniteStieltjesIBPSourceAFZ.of_zeroSplit Hlow
@@ -82356,7 +82355,7 @@ residual identity.**
 This is the low Stieltjes equation in the exact residual form used by
 the Hadamard finite-product capstones. -/
 theorem CanonicalXiPullbackLowZeroSplitAFZ.to_pullbackResidual
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hlow : CanonicalXiPullbackLowZeroSplitAFZ Dzero) :
     ∀ {z : ℂ},
       lowCompactRegion z →
@@ -82375,7 +82374,7 @@ theorem CanonicalXiPullbackLowZeroSplitAFZ.to_pullbackResidual
 /-- 🌟🌟 **PROVED — canonical low IBP source gives the pullback low
 residual identity.** -/
 theorem CanonicalXiPullbackLowIBPSourceAFZ.to_pullbackResidual
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hlow : CanonicalXiPullbackLowIBPSourceAFZ Dzero) :
     ∀ {z : ℂ},
       lowCompactRegion z →
@@ -82389,7 +82388,7 @@ theorem CanonicalXiPullbackLowIBPSourceAFZ.to_pullbackResidual
 /-- 🌟🌟 **PROVED — canonical low IBP source and canonical low zero split
 are equivalent.** -/
 theorem canonicalXiPullbackLowIBPSourceAFZ_iff_lowZeroSplitAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} :
+    {Dzero : OrderedFluctuationMeasureData} :
     CanonicalXiPullbackLowIBPSourceAFZ Dzero
       ↔ CanonicalXiPullbackLowZeroSplitAFZ Dzero :=
   ⟨CanonicalXiPullbackLowZeroSplitAFZ.of_lowIBPSource,
@@ -82398,7 +82397,7 @@ theorem canonicalXiPullbackLowIBPSourceAFZ_iff_lowZeroSplitAFZ
 /-- 🌟🌟 **PROVED — canonical low AFZ first-zero formula from a low IBP
 source and the standard `Z ≥ 15` first-zero gap.** -/
 theorem CanonicalXiPullbackLowFirstZeroFormulaAFZ.of_lowIBPSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hlow : CanonicalXiPullbackLowIBPSourceAFZ Dzero) :
     CanonicalXiPullbackLowFirstZeroFormulaAFZ Dzero :=
@@ -82408,7 +82407,7 @@ theorem CanonicalXiPullbackLowFirstZeroFormulaAFZ.of_lowIBPSource
 /-- 🌟🌟 **PROVED — canonical low AFZ first-zero formula from a low
 zero-contribution split and the standard `Z ≥ 15` first-zero gap.** -/
 theorem CanonicalXiPullbackLowFirstZeroFormulaAFZ.of_lowZeroSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hlow : CanonicalXiPullbackLowZeroSplitAFZ Dzero) :
     CanonicalXiPullbackLowFirstZeroFormulaAFZ Dzero :=
@@ -82419,7 +82418,7 @@ theorem CanonicalXiPullbackLowFirstZeroFormulaAFZ.of_lowZeroSplit
 /-- 🌟🌟🌟🌟 **PROVED — direct canonical AFZ mid/high Stieltjes equality
 from concrete finite exp-affine Hadamard product-tail convergence.** -/
 theorem CanonicalXiPullbackMidHighStieltjesEqualityAFZ.of_expAffineHadamardFiniteProduct
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -82464,7 +82463,7 @@ finite Hadamard product residual tails converge to it; uniqueness of
 `XiFluctuationTailValue` upgrades the statement to the full AFZ
 mid/high equality. -/
 theorem CanonicalXiPullbackMidHighStieltjesEqualityAFZ.of_expAffineHadamardIdentifiedFiniteProductTails
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -82511,7 +82510,7 @@ theorem CanonicalXiPullbackMidHighStieltjesEqualityAFZ.of_expAffineHadamardIdent
 formula from concrete finite exp-affine Hadamard low-tail convergence
 and the standard `Z ≥ 15` first-zero gap.** -/
 theorem CanonicalXiPullbackLowFirstZeroFormulaAFZ.of_expAffineHadamardFiniteProduct
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -82537,7 +82536,7 @@ theorem CanonicalXiPullbackLowFirstZeroFormulaAFZ.of_expAffineHadamardFiniteProd
 /-- 🌟🌟🌟🌟 **PROVED — direct canonical low finite IBP source from
 concrete finite exp-affine Hadamard low-tail convergence.** -/
 theorem CanonicalXiPullbackLowIBPSourceAFZ.of_expAffineHadamardFiniteProduct
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -82561,7 +82560,7 @@ theorem CanonicalXiPullbackLowIBPSourceAFZ.of_expAffineHadamardFiniteProduct
 concrete finite exp-affine Hadamard product-tail convergence in the
 mid/high and low regimes.** -/
 theorem CanonicalXiPullbackStieltjesSourceAFZ.of_expAffineHadamardFiniteProduct
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -82619,7 +82618,7 @@ is supplied as the finite `[11, 14]` Stieltjes integration-by-parts
 identity. Both are transported from the exp-affine Hadamard zero
 contribution to the canonical pullback log derivative internally. -/
 theorem CanonicalXiPullbackStieltjesSourceAFZ.of_expAffineHadamardMidHighResidualIdentity_lowIBPSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -82652,7 +82651,7 @@ proof should target: exhibit one named fluctuation-tail value and prove
 finite product residual convergence to it. Uniqueness upgrades that to
 all named tail witnesses internally. -/
 theorem CanonicalXiPullbackStieltjesSourceAFZ.of_expAffineHadamardIdentifiedFiniteProductTails
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -82717,7 +82716,7 @@ identifying the fluctuation-tail limits of the finite Hadamard product
 residuals, while the low band is supplied as the genuine finite
 Stieltjes integration-by-parts identity. -/
 theorem CanonicalXiPullbackStieltjesSourceAFZ.of_expAffineHadamardIdentifiedFiniteProductTails_lowIBPSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -82775,7 +82774,7 @@ that the finite Hadamard product residual tails converge to the same
 limits. -/
 theorem
     CanonicalXiPullbackStieltjesSourceAFZ.of_expAffineHadamardEnvelopeChosenFiniteProductTails
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type} {H : EntireXiClassicalHadamardTheorem ι}
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -82786,14 +82785,14 @@ theorem
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (HmidProductToChosen :
       ∀ {z : ℂ},
@@ -82862,7 +82861,7 @@ theorem
 /-- 🌟🌟 **PROVED — canonical low AFZ first-zero formula from an atomic low
 cloud/tail split.** -/
 theorem CanonicalXiPullbackLowFirstZeroFormulaAFZ.of_lowCloudTailSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {finiteCloud tail : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hlow : CanonicalXiPullbackLowCloudTailSplitAFZ Dzero finiteCloud tail) :
@@ -82874,7 +82873,7 @@ theorem CanonicalXiPullbackLowFirstZeroFormulaAFZ.of_lowCloudTailSplit
 /-- 🌟🌟 **PROVED — assemble the direct canonical AFZ Stieltjes source from
 its mid/high and low pieces.** -/
 theorem CanonicalXiPullbackStieltjesSourceAFZ.of_midHigh_low
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEqualityAFZ Dzero)
     (Hlow : CanonicalXiPullbackLowFirstZeroFormulaAFZ Dzero) :
     CanonicalXiPullbackStieltjesSourceAFZ Dzero :=
@@ -82883,7 +82882,7 @@ theorem CanonicalXiPullbackStieltjesSourceAFZ.of_midHigh_low
 /-- 🌟🌟 **PROVED — direct canonical AFZ mid/high equality from the
 unguarded canonical mid/high equality.** -/
 theorem CanonicalXiPullbackMidHighStieltjesEqualityAFZ.of_unguarded
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalXiPullbackMidHighStieltjesEquality Dzero) :
     CanonicalXiPullbackMidHighStieltjesEqualityAFZ Dzero :=
   StieltjesMidHighTailEqualityAFZ.of_unguarded H
@@ -82891,7 +82890,7 @@ theorem CanonicalXiPullbackMidHighStieltjesEqualityAFZ.of_unguarded
 /-- 🌟🌟 **PROVED — direct canonical AFZ low formula from the unguarded
 canonical low first-zero formula.** -/
 theorem CanonicalXiPullbackLowFirstZeroFormulaAFZ.of_unguarded
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalXiPullbackLowFirstZeroFormula Dzero) :
     CanonicalXiPullbackLowFirstZeroFormulaAFZ Dzero :=
   LowFiniteStieltjesFormulaOnFirstZeroGapAFZ.of_unguarded H
@@ -82899,7 +82898,7 @@ theorem CanonicalXiPullbackLowFirstZeroFormulaAFZ.of_unguarded
 /-- 🌟🌟 **PROVED — direct canonical AFZ Stieltjes source from the
 unguarded canonical Stieltjes source.** -/
 theorem CanonicalXiPullbackStieltjesSourceAFZ.of_unguarded
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalXiPullbackStieltjesSource Dzero) :
     CanonicalXiPullbackStieltjesSourceAFZ Dzero :=
   XiZeroContributionStieltjesEqualitySourceAFZ.of_unguarded H
@@ -82907,7 +82906,7 @@ theorem CanonicalXiPullbackStieltjesSourceAFZ.of_unguarded
 /-- 🌟🌟🌟 **PROVED — direct canonical AFZ mid/high equality from any
 completed-ξ source-level mid/high equality.** -/
 theorem CanonicalXiPullbackMidHighStieltjesEqualityAFZ.of_completedXiSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (H :
       StieltjesMidHighTailEqualityAFZ
@@ -82927,7 +82926,7 @@ theorem CanonicalXiPullbackMidHighStieltjesEqualityAFZ.of_completedXiSource
 /-- 🌟🌟🌟 **PROVED — direct canonical AFZ low formula from any completed-ξ
 source-level low first-zero formula.** -/
 theorem CanonicalXiPullbackLowFirstZeroFormulaAFZ.of_completedXiSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (H :
       LowFiniteStieltjesFormulaOnFirstZeroGapAFZ
@@ -82942,7 +82941,7 @@ theorem CanonicalXiPullbackLowFirstZeroFormulaAFZ.of_completedXiSource
 /-- 🌟🌟🌟 **PROVED — direct canonical AFZ Stieltjes source from any
 completed-ξ source-level AFZ Stieltjes source.** -/
 theorem CanonicalXiPullbackStieltjesSourceAFZ.of_completedXiSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (H :
       XiZeroContributionStieltjesEqualitySourceAFZ
@@ -82964,7 +82963,7 @@ Stieltjes IBP identity is independent of the particular completed-ξ
 source, because all completed-ξ pullback zero contributions agree with
 the direct pullback log derivative away from zeros. -/
 theorem CanonicalXiPullbackLowIBPSourceAFZ.of_completedXiSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ}
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (H : LowFiniteStieltjesIBPSourceAFZ
@@ -82980,7 +82979,7 @@ theorem CanonicalXiPullbackLowIBPSourceAFZ.of_completedXiSource
 /-- 🌟🌟🌟 **PROVED — direct canonical low zero split from any completed-ξ
 source-level low zero split.** -/
 theorem CanonicalXiPullbackLowZeroSplitAFZ.of_completedXiSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ}
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (H : LowZeroContributionSplitAFZ
@@ -82996,7 +82995,7 @@ theorem CanonicalXiPullbackLowZeroSplitAFZ.of_completedXiSource
 /-- 🌟🌟🌟 **PROVED — direct canonical atomic low cloud/tail split from any
 completed-ξ source-level atomic low cloud/tail split.** -/
 theorem CanonicalXiPullbackLowCloudTailSplitAFZ.of_completedXiSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {finiteCloud tail : ℂ → ℂ}
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (H : LowCloudTailSplitAFZ
@@ -83020,7 +83019,7 @@ It lets a Stieltjes proof for the actual pullback log derivative feed
 any completed-ξ source, because the two zero contributions agree away
 from zeros. -/
 theorem StieltjesMidHighTailEqualityAFZ.of_canonicalXiPullback
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (H : CanonicalXiPullbackMidHighStieltjesEqualityAFZ Dzero) :
     StieltjesMidHighTailEqualityAFZ
@@ -83039,7 +83038,7 @@ theorem StieltjesMidHighTailEqualityAFZ.of_canonicalXiPullback
 /-- 🌟🌟🌟 **PROVED — completed-ξ source-level low AFZ formula from the
 direct canonical low AFZ formula.** -/
 theorem LowFiniteStieltjesFormulaOnFirstZeroGapAFZ.of_canonicalXiPullback
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (H : CanonicalXiPullbackLowFirstZeroFormulaAFZ Dzero) :
     LowFiniteStieltjesFormulaOnFirstZeroGapAFZ
@@ -83053,7 +83052,7 @@ theorem LowFiniteStieltjesFormulaOnFirstZeroGapAFZ.of_canonicalXiPullback
 /-- 🌟🌟🌟 **PROVED — completed-ξ source-level AFZ Stieltjes source from
 the direct canonical AFZ Stieltjes source.** -/
 theorem XiZeroContributionStieltjesEqualitySourceAFZ.of_canonicalXiPullback
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (H : CanonicalXiPullbackStieltjesSourceAFZ Dzero) :
     XiZeroContributionStieltjesEqualitySourceAFZ
@@ -83068,7 +83067,7 @@ theorem XiZeroContributionStieltjesEqualitySourceAFZ.of_canonicalXiPullback
 /-- 🌟🌟🌟 **PROVED — source-level canonical Path B Stieltjes source from
 the direct canonical AFZ Stieltjes source.** -/
 theorem CanonicalPathBStieltjesSource.of_canonicalXiPullback
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalXiPullbackStieltjesSourceAFZ Dzero) :
     CanonicalPathBStieltjesSource Dzero :=
   XiZeroContributionStieltjesEqualitySourceAFZ.of_canonicalXiPullback
@@ -83077,7 +83076,7 @@ theorem CanonicalPathBStieltjesSource.of_canonicalXiPullback
 /-- 🌟🌟🌟 **PROVED — source-level low IBP source from the direct canonical
 low IBP source.** -/
 theorem LowFiniteStieltjesIBPSourceAFZ.of_canonicalXiPullback
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ}
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (H : LowFiniteStieltjesIBPSourceAFZ
@@ -83093,7 +83092,7 @@ theorem LowFiniteStieltjesIBPSourceAFZ.of_canonicalXiPullback
 /-- 🌟🌟🌟 **PROVED — source-level low zero split from the direct canonical
 low zero split.** -/
 theorem LowZeroContributionSplitAFZ.of_canonicalXiPullback
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ}
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (H : LowZeroContributionSplitAFZ
@@ -83109,7 +83108,7 @@ theorem LowZeroContributionSplitAFZ.of_canonicalXiPullback
 /-- 🌟🌟🌟 **PROVED — source-level atomic low cloud/tail split from the
 direct canonical atomic low cloud/tail split.** -/
 theorem LowCloudTailSplitAFZ.of_canonicalXiPullback
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {T0 : ℝ} {finiteCloud tail : ℂ → ℂ}
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (H : LowCloudTailSplitAFZ
@@ -83127,7 +83126,7 @@ theorem LowCloudTailSplitAFZ.of_canonicalXiPullback
 /-- 🌟🌟🌟 **PROVED — source-level canonical low IBP source from the
 direct canonical low IBP source.** -/
 theorem CanonicalPathBLowIBPSourceAFZ_of_canonicalXiPullback
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalXiPullbackLowIBPSourceAFZ Dzero) :
     LowFiniteStieltjesIBPSourceAFZ
       Dzero 10 canonicalPathBZeroContribution :=
@@ -83137,7 +83136,7 @@ theorem CanonicalPathBLowIBPSourceAFZ_of_canonicalXiPullback
 /-- 🌟🌟🌟 **PROVED — source-level canonical low zero split from the
 direct canonical low zero split.** -/
 theorem CanonicalPathBLowZeroSplitAFZ_of_canonicalXiPullback
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalXiPullbackLowZeroSplitAFZ Dzero) :
     LowZeroContributionSplitAFZ
       Dzero 10 canonicalPathBZeroContribution :=
@@ -83147,7 +83146,7 @@ theorem CanonicalPathBLowZeroSplitAFZ_of_canonicalXiPullback
 /-- 🌟🌟🌟 **PROVED — source-level canonical atomic low cloud/tail split
 from the direct canonical atomic low cloud/tail split.** -/
 theorem CanonicalPathBLowCloudTailSplitAFZ_of_canonicalXiPullback
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {finiteCloud tail : ℂ → ℂ}
     (H : CanonicalXiPullbackLowCloudTailSplitAFZ
       Dzero finiteCloud tail) :
@@ -83159,7 +83158,7 @@ theorem CanonicalPathBLowCloudTailSplitAFZ_of_canonicalXiPullback
 /-- 🌟🌟🌟 **PROVED — direct canonical low IBP source from the source-level
 canonical Path B low IBP source.** -/
 theorem CanonicalXiPullbackLowIBPSourceAFZ.of_canonicalPathB
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : LowFiniteStieltjesIBPSourceAFZ
       Dzero 10 canonicalPathBZeroContribution) :
     CanonicalXiPullbackLowIBPSourceAFZ Dzero :=
@@ -83169,7 +83168,7 @@ theorem CanonicalXiPullbackLowIBPSourceAFZ.of_canonicalPathB
 /-- 🌟🌟🌟 **PROVED — direct canonical low zero split from the source-level
 canonical Path B low zero split.** -/
 theorem CanonicalXiPullbackLowZeroSplitAFZ.of_canonicalPathB
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : LowZeroContributionSplitAFZ
       Dzero 10 canonicalPathBZeroContribution) :
     CanonicalXiPullbackLowZeroSplitAFZ Dzero :=
@@ -83179,7 +83178,7 @@ theorem CanonicalXiPullbackLowZeroSplitAFZ.of_canonicalPathB
 /-- 🌟🌟🌟 **PROVED — direct canonical atomic low cloud/tail split from the
 source-level canonical Path B atomic low cloud/tail split.** -/
 theorem CanonicalXiPullbackLowCloudTailSplitAFZ.of_canonicalPathB
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {finiteCloud tail : ℂ → ℂ}
     (H : LowCloudTailSplitAFZ
       Dzero 10 canonicalPathBZeroContribution finiteCloud tail) :
@@ -83190,7 +83189,7 @@ theorem CanonicalXiPullbackLowCloudTailSplitAFZ.of_canonicalPathB
 /-- 🌟🌟 **PROVED — source-level and direct canonical low IBP sources are
 equivalent.** -/
 theorem canonicalPathBLowIBPSourceAFZ_iff_canonicalXiPullbackLowIBPSourceAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} :
+    {Dzero : OrderedFluctuationMeasureData} :
     LowFiniteStieltjesIBPSourceAFZ
       Dzero 10 canonicalPathBZeroContribution
       ↔ CanonicalXiPullbackLowIBPSourceAFZ Dzero :=
@@ -83200,7 +83199,7 @@ theorem canonicalPathBLowIBPSourceAFZ_iff_canonicalXiPullbackLowIBPSourceAFZ
 /-- 🌟🌟 **PROVED — source-level and direct canonical low zero splits are
 equivalent.** -/
 theorem canonicalPathBLowZeroSplitAFZ_iff_canonicalXiPullbackLowZeroSplitAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} :
+    {Dzero : OrderedFluctuationMeasureData} :
     LowZeroContributionSplitAFZ
       Dzero 10 canonicalPathBZeroContribution
       ↔ CanonicalXiPullbackLowZeroSplitAFZ Dzero :=
@@ -83210,7 +83209,7 @@ theorem canonicalPathBLowZeroSplitAFZ_iff_canonicalXiPullbackLowZeroSplitAFZ
 /-- 🌟🌟 **PROVED — source-level and direct canonical atomic low cloud/tail
 splits are equivalent.** -/
 theorem canonicalPathBLowCloudTailSplitAFZ_iff_canonicalXiPullbackLowCloudTailSplitAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {finiteCloud tail : ℂ → ℂ} :
     LowCloudTailSplitAFZ
       Dzero 10 canonicalPathBZeroContribution finiteCloud tail
@@ -83221,7 +83220,7 @@ theorem canonicalPathBLowCloudTailSplitAFZ_iff_canonicalXiPullbackLowCloudTailSp
 /-- 🌟🌟 **PROVED — source-level and direct canonical mid/high AFZ
 Stieltjes equalities are equivalent.** -/
 theorem canonicalPathBMidHighStieltjesEqualityAFZ_iff_canonicalXiPullbackMidHighStieltjesEqualityAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} :
+    {Dzero : OrderedFluctuationMeasureData} :
     StieltjesMidHighTailEqualityAFZ
       Dzero 10 canonicalPathBZeroContribution
       ↔ CanonicalXiPullbackMidHighStieltjesEqualityAFZ Dzero :=
@@ -83233,7 +83232,7 @@ theorem canonicalPathBMidHighStieltjesEqualityAFZ_iff_canonicalXiPullbackMidHigh
 /-- 🌟🌟 **PROVED — source-level and direct canonical low first-zero AFZ
 formulas are equivalent.** -/
 theorem canonicalPathBLowFirstZeroFormulaAFZ_iff_canonicalXiPullbackLowFirstZeroFormulaAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} :
+    {Dzero : OrderedFluctuationMeasureData} :
     LowFiniteStieltjesFormulaOnFirstZeroGapAFZ
       Dzero 10 canonicalPathBZeroContribution
       ↔ CanonicalXiPullbackLowFirstZeroFormulaAFZ Dzero :=
@@ -83245,7 +83244,7 @@ theorem canonicalPathBLowFirstZeroFormulaAFZ_iff_canonicalXiPullbackLowFirstZero
 /-- 🌟🌟 **PROVED — the source-level and direct canonical AFZ Stieltjes
 sources are equivalent.** -/
 theorem canonicalPathBStieltjesSource_iff_canonicalXiPullbackStieltjesSourceAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} :
+    {Dzero : OrderedFluctuationMeasureData} :
     CanonicalPathBStieltjesSource Dzero
       ↔ CanonicalXiPullbackStieltjesSourceAFZ Dzero :=
   ⟨CanonicalXiPullbackStieltjesSourceAFZ.of_completedXiSource
@@ -83255,7 +83254,7 @@ theorem canonicalPathBStieltjesSource_iff_canonicalXiPullbackStieltjesSourceAFZ
 /-- 🌟🌟 **PROVED — source-level non-Turing bundle from the direct
 canonical AFZ Stieltjes source.** -/
 noncomputable def PathBNonTuringSourceInputs.of_canonicalXiPullbackStieltjesSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero) :
     PathBNonTuringSourceInputs Dzero :=
@@ -83266,7 +83265,7 @@ noncomputable def PathBNonTuringSourceInputs.of_canonicalXiPullbackStieltjesSour
 /-- 🌟🌟 **PROVED — source-level full bundle from the direct canonical
 AFZ Stieltjes source and bundled Turing envelopes.** -/
 noncomputable def PathBSourceFullInputBundle.of_canonicalXiPullbackStieltjesSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -83278,7 +83277,7 @@ noncomputable def PathBSourceFullInputBundle.of_canonicalXiPullbackStieltjesSour
 /-- 🌟🌟 **PROVED — source-level full bundle from the direct canonical
 AFZ Stieltjes source and raw Turing envelopes.** -/
 noncomputable def PathBSourceFullInputBundle.of_canonicalXiPullbackStieltjesSource_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero)
     (hTuring :
@@ -83286,14 +83285,14 @@ noncomputable def PathBSourceFullInputBundle.of_canonicalXiPullbackStieltjesSour
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBSourceFullInputBundle Dzero :=
   PathBSourceFullInputBundle.of_canonicalXiPullbackStieltjesSource
@@ -83303,7 +83302,7 @@ noncomputable def PathBSourceFullInputBundle.of_canonicalXiPullbackStieltjesSour
 /-- 🌟🌟🌟🌟 **PATH B SOURCE CAPSTONE from the direct canonical AFZ
 Stieltjes source and bundled Turing envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackStieltjesSource_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -83314,7 +83313,7 @@ theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackStieltjesSource
 /-- 🌟🌟🌟🌟 **PATH B SOURCE CAPSTONE from the direct canonical AFZ
 Stieltjes source and raw Turing envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackStieltjesSource_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero)
     (hTuring :
@@ -83322,14 +83321,14 @@ theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackStieltjesSource
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (PathBSourceFullInputBundle.of_canonicalXiPullbackStieltjesSource_envelopes
@@ -83349,7 +83348,7 @@ The non-Turing inputs are now the real analytic kernels:
 The Backlund/Turing envelopes remain explicit inputs for the parallel
 agent. -/
 theorem XiPullbackAntiHerglotzTarget_of_connectedXiLogDerivHadamard_midHighResidual_lowIBP_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {C a b s₀ : ℂ} (hC : C ≠ 0)
     (hinv :
       Summable fun i : EntireXiNonzeroZeroIndex =>
@@ -83392,14 +83391,14 @@ theorem XiPullbackAntiHerglotzTarget_of_connectedXiLogDerivHadamard_midHighResid
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget := by
   let Hhad :
@@ -83441,7 +83440,7 @@ uses the actual zero-free locus of `entireRiemannXi`; openness and the
 cover away from indexed nonzero zeros are proved internally by
 `EntireXiClassicalHadamardTheorem.of_canonicalZeros_expAffine_nonzeroLocusXiLogDeriv_invSqSummable_normExhaustion`. -/
 theorem XiPullbackAntiHerglotzTarget_of_nonzeroLocusXiLogDerivHadamard_midHighResidual_lowIBP_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {C a b s₀ : ℂ} (hC : C ≠ 0)
     (hinv :
       Summable fun i : EntireXiNonzeroZeroIndex =>
@@ -83475,14 +83474,14 @@ theorem XiPullbackAntiHerglotzTarget_of_nonzeroLocusXiLogDerivHadamard_midHighRe
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget := by
   let Hhad :
@@ -83525,7 +83524,7 @@ analytic forms: Hadamard is obtained on the natural zero-free locus of
 limits of the finite genus-one product residual tails.  The low band
 stays in the genuine finite `[11, 14]` IBP form. -/
 theorem XiPullbackAntiHerglotzTarget_of_nonzeroLocusXiLogDerivHadamard_identifiedFiniteProductTails_lowIBP_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {C a b s₀ : ℂ} (hC : C ≠ 0)
     (hinv :
       Summable fun i : EntireXiNonzeroZeroIndex =>
@@ -83582,14 +83581,14 @@ theorem XiPullbackAntiHerglotzTarget_of_nonzeroLocusXiLogDerivHadamard_identifie
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget := by
   let Hhad :
@@ -83660,7 +83659,7 @@ mid/high require identified fluctuation-tail limits of the concrete
 finite genus-one product residual tails, and low requires convergence of
 the concrete finite low tails to `lowTailZeroContribution`. -/
 theorem XiPullbackAntiHerglotzTarget_of_nonzeroLocusXiLogDerivHadamard_identifiedFiniteProductTails_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {C a b s₀ : ℂ} (hC : C ≠ 0)
     (hinv :
       Summable fun i : EntireXiNonzeroZeroIndex =>
@@ -83723,14 +83722,14 @@ theorem XiPullbackAntiHerglotzTarget_of_nonzeroLocusXiLogDerivHadamard_identifie
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget := by
   let Hhad :
@@ -83807,7 +83806,7 @@ Hadamard now has no arbitrary exp-affine constant/basepoint inputs:
 `C = 1 / 2`, `a = 0`, and `s₀ = 0` are discharged internally from the
 normalization of ξ and the genus-one product at the origin. -/
 theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_identifiedFiniteProductTails_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {b : ℂ}
     (hinv :
       Summable fun i : EntireXiNonzeroZeroIndex =>
@@ -83863,14 +83862,14 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_ident
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_nonzeroLocusXiLogDerivHadamard_identifiedFiniteProductTails_turingEnvelopes
@@ -83902,7 +83901,7 @@ assuming the full ξ log-derivative identity, it assumes directly that
 the normalized Hadamard quotient has derivative zero on the natural
 nonzero locus. -/
 theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_identifiedFiniteProductTails_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {b : ℂ}
     (hinv :
       Summable fun i : EntireXiNonzeroZeroIndex =>
@@ -83961,14 +83960,14 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_id
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget := by
   let Hhad :
@@ -84047,7 +84046,7 @@ route: the Stieltjes inputs are identified finite-product tail limits,
 while inverse-square summability is supplied by the proved shell-majorant
 criterion. -/
 theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_ceilFiberMajorant_identifiedFiniteProductTails_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {b : ℂ}
     (Hinv : EntireXiCanonicalZeroCeilFiberInvSqMajorant)
     (hxi_log :
@@ -84101,14 +84100,14 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_ceilF
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_identifiedFiniteProductTails_turingEnvelopes
@@ -84125,7 +84124,7 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_ceilF
 /-- 🌟🌟🌟🌟🌟🌟🌟🌟 **Finite-product Stieltjes capstone with A1 supplied
 by canonical norm-ceiling zero-counting majorants, quotient route.** -/
 theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_ceilFiberMajorant_identifiedFiniteProductTails_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {b : ℂ}
     (Hinv : EntireXiCanonicalZeroCeilFiberInvSqMajorant)
     (hq_deriv :
@@ -84182,14 +84181,14 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_ce
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_identifiedFiniteProductTails_turingEnvelopes
@@ -84212,7 +84211,7 @@ enough to prove that this same expression is a named
 `XiFluctuationTailValue`; no separate finite-product convergence proof is
 needed. -/
 theorem EntireXiClassicalHadamardTheorem.midIdentifiedFiniteProductTail_of_pullbackResidualTailValue
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} (H : EntireXiClassicalHadamardTheorem ι)
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -84254,7 +84253,7 @@ theorem EntireXiClassicalHadamardTheorem.midIdentifiedFiniteProductTail_of_pullb
 /-- 🌟🌟🌟🌟 **PROVED — high finite-product residual tail identified from
 the true-kernel residual value.** -/
 theorem EntireXiClassicalHadamardTheorem.highIdentifiedFiniteProductTail_of_pullbackResidualTailValue
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} (H : EntireXiClassicalHadamardTheorem ι)
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -84300,7 +84299,7 @@ Hadamard supplies convergence of the finite low tails to
 `Λ[Ξ](z) - cloud`; the remaining low Stieltjes statement is exactly the
 identity of that residual with `lowTailZeroContribution`. -/
 theorem EntireXiClassicalHadamardTheorem.lowFiniteProductTailConvergence_of_pullbackLowResidual
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} {T0 : ℝ}
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
     {ι : Type} (H : EntireXiClassicalHadamardTheorem ι)
     (Hbridge : EntireXiToCompletedXiLogDerivBridge)
     {C a b : ℂ} (hC : C ≠ 0)
@@ -84340,7 +84339,7 @@ with the pullback residuals:
 * mid/high: `Λ[Ξ] - cloud - smooth` is the fluctuation tail value;
 * low: `Λ[Ξ] - cloud = lowTailZeroContribution`. -/
 theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_pullbackResidualTailValues_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {b : ℂ}
     (hinv :
       Summable fun i : EntireXiNonzeroZeroIndex =>
@@ -84385,14 +84384,14 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_pullb
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget := by
   let Hhad :
@@ -84477,7 +84476,7 @@ Same residual-value Stieltjes target as the log-derivative version
 above, but the Hadamard theorem is obtained from derivative-zero
 normalized quotient constancy on the natural nonzero locus. -/
 theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_pullbackResidualTailValues_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {b : ℂ}
     (hinv :
       Summable fun i : EntireXiNonzeroZeroIndex =>
@@ -84525,14 +84524,14 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_pu
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget := by
   let Hhad :
@@ -84617,7 +84616,7 @@ The residual identity says every named true-kernel tail value equals
 `Λ[Ξ] - cloud - smooth`; the Turing envelope supplies existence of such
 a tail value at the canonical mid cutoff. -/
 theorem StieltjesMidHighTailResidualIdentityAFZ.mid_pullbackResidualTailValue
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H :
       StieltjesMidHighTailResidualIdentityAFZ
         Dzero 10 canonicalXiPullbackZeroContribution)
@@ -84626,7 +84625,7 @@ theorem StieltjesMidHighTailResidualIdentityAFZ.mid_pullbackResidualTailValue
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2) :
       ∀ {z : ℂ},
         0 < z.im →
@@ -84648,7 +84647,7 @@ theorem StieltjesMidHighTailResidualIdentityAFZ.mid_pullbackResidualTailValue
 /-- 🌟🌟🌟🌟 **PROVED — canonical high residual identity gives the
 pullback residual tail value.** -/
 theorem StieltjesMidHighTailResidualIdentityAFZ.high_pullbackResidualTailValue
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H :
       StieltjesMidHighTailResidualIdentityAFZ
         Dzero 10 canonicalXiPullbackZeroContribution)
@@ -84657,7 +84656,7 @@ theorem StieltjesMidHighTailResidualIdentityAFZ.high_pullbackResidualTailValue
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
       ∀ {z : ℂ} {T : ℝ},
         140 ≤ T →
@@ -84684,7 +84683,7 @@ mid/high are the canonical AFZ residual identity, and low is the complex
 low residual identity.  Tail existence is supplied from the envelope
 inputs, while Hadamard supplies finite-product convergence internally. -/
 theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_canonicalMidHighResidual_lowPullbackResidual_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {b : ℂ}
     (hinv :
       Summable fun i : EntireXiNonzeroZeroIndex =>
@@ -84712,14 +84711,14 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_canon
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_pullbackResidualTailValues_turingEnvelopes
@@ -84737,7 +84736,7 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_canon
 constancy, canonical mid/high residual identity, and low pullback
 residual.** -/
 theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_canonicalMidHighResidual_lowPullbackResidual_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {b : ℂ}
     (hinv :
       Summable fun i : EntireXiNonzeroZeroIndex =>
@@ -84768,14 +84767,14 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_ca
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_pullbackResidualTailValues_turingEnvelopes
@@ -84795,7 +84794,7 @@ canonical mid/high residual identity, and canonical low zero split.**
 This consumes the genuine low Stieltjes split instead of the raw
 pullback residual equation. -/
 theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_canonicalMidHighResidual_lowZeroSplit_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {b : ℂ}
     (hinv :
       Summable fun i : EntireXiNonzeroZeroIndex =>
@@ -84816,14 +84815,14 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_canon
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_canonicalMidHighResidual_lowPullbackResidual_turingEnvelopes
@@ -84840,7 +84839,7 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_canon
 constancy, canonical mid/high residual identity, and canonical low zero
 split.** -/
 theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_canonicalMidHighResidual_lowZeroSplit_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {b : ℂ}
     (hinv :
       Summable fun i : EntireXiNonzeroZeroIndex =>
@@ -84864,14 +84863,14 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_ca
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_canonicalMidHighResidual_lowPullbackResidual_turingEnvelopes
@@ -84887,7 +84886,7 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_ca
 /-- 🌟🌟🌟🌟🌟🌟🌟🌟 **PATH B log-derivative capstone with A1 supplied by
 canonical norm-ceiling zero-counting majorants.** -/
 theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_ceilFiberMajorant_canonicalMidHighResidual_lowPullbackResidual_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {b : ℂ}
     (Hinv : EntireXiCanonicalZeroCeilFiberInvSqMajorant)
     (hxi_log :
@@ -84913,14 +84912,14 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_ceilF
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_canonicalMidHighResidual_lowPullbackResidual_turingEnvelopes
@@ -84936,7 +84935,7 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_ceilF
 /-- 🌟🌟🌟🌟🌟🌟🌟🌟 **PATH B quotient-route capstone with A1 supplied by
 canonical norm-ceiling zero-counting majorants.** -/
 theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_ceilFiberMajorant_canonicalMidHighResidual_lowPullbackResidual_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {b : ℂ}
     (Hinv : EntireXiCanonicalZeroCeilFiberInvSqMajorant)
     (hq_deriv :
@@ -84965,14 +84964,14 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_ce
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_canonicalMidHighResidual_lowPullbackResidual_turingEnvelopes
@@ -84994,7 +84993,7 @@ Hadamard/log-derivative route: inverse-square summability is reduced to
 shell majorants, and the low Stieltjes input is the genuine
 zero-contribution split. -/
 theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_ceilFiberMajorant_canonicalMidHighResidual_lowZeroSplit_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {b : ℂ}
     (Hinv : EntireXiCanonicalZeroCeilFiberInvSqMajorant)
     (hxi_log :
@@ -85013,14 +85012,14 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_ceilF
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_canonicalMidHighResidual_lowZeroSplit_turingEnvelopes
@@ -85054,7 +85053,7 @@ here is a concrete classical statement, so shrinking this theorem's
 assumption list is now a matter of discharging classical obligations
 (`hShellCount` via RvM, `Henv` via the discrete-count bridge). -/
 theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_shellCountLog_canonicalMidHighResidual_lowZeroSplit_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {b : ℂ}
     (C C₀ : ℝ)
     (hShellCount :
@@ -85087,7 +85086,7 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusXiLogDerivHadamard_shell
 canonical norm-ceiling zero-counting majorants and low supplied by the
 canonical zero split.** -/
 theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_ceilFiberMajorant_canonicalMidHighResidual_lowZeroSplit_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {b : ℂ}
     (Hinv : EntireXiCanonicalZeroCeilFiberInvSqMajorant)
     (hq_deriv :
@@ -85109,14 +85108,14 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_ce
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_canonicalMidHighResidual_lowZeroSplit_turingEnvelopes
@@ -85132,7 +85131,7 @@ theorem XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_ce
 /-- 🌟🌟🌟 **PROVED — direct canonical AFZ mid/high equality from the
 source-level canonical Path B mid/high equality.** -/
 theorem CanonicalXiPullbackMidHighStieltjesEqualityAFZ.of_canonicalPathB
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H :
       StieltjesMidHighTailEqualityAFZ
         Dzero 10 canonicalPathBZeroContribution) :
@@ -85143,7 +85142,7 @@ theorem CanonicalXiPullbackMidHighStieltjesEqualityAFZ.of_canonicalPathB
 /-- 🌟🌟🌟 **PROVED — direct canonical AFZ low first-zero formula from the
 source-level canonical Path B low formula.** -/
 theorem CanonicalXiPullbackLowFirstZeroFormulaAFZ.of_canonicalPathB
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H :
       LowFiniteStieltjesFormulaOnFirstZeroGapAFZ
         Dzero 10 canonicalPathBZeroContribution) :
@@ -85154,7 +85153,7 @@ theorem CanonicalXiPullbackLowFirstZeroFormulaAFZ.of_canonicalPathB
 /-- 🌟🌟🌟 **PROVED — direct canonical AFZ Stieltjes source from the
 source-level canonical Path B Stieltjes source.** -/
 theorem CanonicalXiPullbackStieltjesSourceAFZ.of_canonicalPathB
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalPathBStieltjesSource Dzero) :
     CanonicalXiPullbackStieltjesSourceAFZ Dzero :=
   CanonicalXiPullbackStieltjesSourceAFZ.of_completedXiSource
@@ -85165,7 +85164,7 @@ theorem CanonicalXiPullbackStieltjesSourceAFZ.of_canonicalPathB
 The log-derivative source is definitional and the remaining non-Turing
 Stieltjes input is the genuine AFZ-guarded equality source. -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullbackStieltjesSourceAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -85184,7 +85183,7 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullbackStieltjesSourceAFZ_tu
 Same as the direct AFZ capstone, exposing the remaining guarded Stieltjes
 work as mid/high plus low first-zero pieces. -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEqualityAFZ Dzero)
     (Hlow : CanonicalXiPullbackLowFirstZeroFormulaAFZ Dzero)
@@ -85201,7 +85200,7 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowAFZ_tu
 The low AFZ formula is discharged from the low finite Stieltjes IBP
 source and the standard first-zero gap coming from `Z ≥ 15`. -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowIBP_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEqualityAFZ Dzero)
     (Hlow : CanonicalXiPullbackLowIBPSourceAFZ Dzero)
@@ -85218,7 +85217,7 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowIBP_tu
 /-- 🌟🌟🌟🌟🌟 **PATH B DIRECT CANONICAL AFZ CAPSTONE
 (mid/high + low zero split).** -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowZeroSplit_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEqualityAFZ Dzero)
     (Hlow : CanonicalXiPullbackLowZeroSplitAFZ Dzero)
@@ -85235,7 +85234,7 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowZeroSp
 /-- 🌟🌟🌟🌟🌟 **PATH B DIRECT CANONICAL AFZ CAPSTONE
 (mid/high + low cloud/tail split).** -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowCloudTail_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEqualityAFZ Dzero)
     {finiteCloud tail : ℂ → ℂ}
@@ -85253,7 +85252,7 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowCloudT
 /-- 🌟🌟🌟🌟🌟 **PATH B DIRECT CANONICAL AFZ CAPSTONE, unbundled Turing
 envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullbackStieltjesSourceAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero)
     (hTuring :
@@ -85261,14 +85260,14 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullbackStieltjesSourceAFZ_tu
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_canonicalXiPullbackStieltjesSourceAFZ_turingBundle
@@ -85278,7 +85277,7 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullbackStieltjesSourceAFZ_tu
 /-- 🌟🌟🌟🌟🌟 **PATH B DIRECT CANONICAL AFZ CAPSTONE (split Stieltjes),
 unbundled Turing envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEqualityAFZ Dzero)
     (Hlow : CanonicalXiPullbackLowFirstZeroFormulaAFZ Dzero)
@@ -85287,14 +85286,14 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowAFZ_tu
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowAFZ_turingBundle
@@ -85304,7 +85303,7 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowAFZ_tu
 /-- 🌟🌟🌟🌟🌟 **PATH B DIRECT CANONICAL AFZ CAPSTONE (mid/high + low IBP),
 unbundled Turing envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowIBP_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEqualityAFZ Dzero)
     (Hlow : CanonicalXiPullbackLowIBPSourceAFZ Dzero)
@@ -85313,14 +85312,14 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowIBP_tu
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowIBP_turingBundle
@@ -85330,7 +85329,7 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowIBP_tu
 /-- 🌟🌟🌟🌟🌟 **PATH B DIRECT CANONICAL AFZ CAPSTONE
 (mid/high + low zero split), unbundled Turing envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowZeroSplit_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEqualityAFZ Dzero)
     (Hlow : CanonicalXiPullbackLowZeroSplitAFZ Dzero)
@@ -85339,14 +85338,14 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowZeroSp
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowZeroSplit_turingBundle
@@ -85356,7 +85355,7 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowZeroSp
 /-- 🌟🌟🌟🌟🌟 **PATH B DIRECT CANONICAL AFZ CAPSTONE
 (mid/high + low cloud/tail split), unbundled Turing envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowCloudTail_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEqualityAFZ Dzero)
     {finiteCloud tail : ℂ → ℂ}
@@ -85366,14 +85365,14 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowCloudT
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowCloudTail_turingBundle
@@ -85384,14 +85383,14 @@ theorem XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowCloudT
 canonical AFZ Stieltjes inputs after all Γ/Hadamard/log-derivative bridge
 work has been discharged. -/
 structure CanonicalXiPullbackSplitStieltjesInputsAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Prop where
+    (Dzero : OrderedFluctuationMeasureData) : Prop where
   midHigh : CanonicalXiPullbackMidHighStieltjesEqualityAFZ Dzero
   low : CanonicalXiPullbackLowFirstZeroFormulaAFZ Dzero
 
 /-- 🌟🌟 **PROVED — assemble the direct canonical AFZ source from the split
 non-Turing Stieltjes bundle.** -/
 theorem CanonicalXiPullbackSplitStieltjesInputsAFZ.to_stieltjesSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero) :
     CanonicalXiPullbackStieltjesSourceAFZ Dzero :=
   CanonicalXiPullbackStieltjesSourceAFZ.of_midHigh_low H.midHigh H.low
@@ -85399,7 +85398,7 @@ theorem CanonicalXiPullbackSplitStieltjesInputsAFZ.to_stieltjesSource
 /-- 🌟🌟 **PROVED — split direct canonical AFZ inputs from an already unified
 canonical AFZ Stieltjes source.** -/
 theorem CanonicalXiPullbackSplitStieltjesInputsAFZ.of_stieltjesSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalXiPullbackStieltjesSourceAFZ Dzero) :
     CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero := by
   rcases H with ⟨HmidHigh, Hlow⟩
@@ -85408,7 +85407,7 @@ theorem CanonicalXiPullbackSplitStieltjesInputsAFZ.of_stieltjesSource
 /-- 🌟🌟 **PROVED — method-form split projection from the direct canonical
 AFZ Stieltjes source.** -/
 theorem CanonicalXiPullbackStieltjesSourceAFZ.to_split
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalXiPullbackStieltjesSourceAFZ Dzero) :
     CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero :=
   CanonicalXiPullbackSplitStieltjesInputsAFZ.of_stieltjesSource H
@@ -85416,7 +85415,7 @@ theorem CanonicalXiPullbackStieltjesSourceAFZ.to_split
 /-- 🌟🌟 **PROVED — direct canonical split inputs and unified source are
 equivalent.** -/
 theorem canonicalXiPullbackSplitStieltjesInputsAFZ_iff_stieltjesSourceAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} :
+    {Dzero : OrderedFluctuationMeasureData} :
     CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero
       ↔ CanonicalXiPullbackStieltjesSourceAFZ Dzero :=
   ⟨CanonicalXiPullbackSplitStieltjesInputsAFZ.to_stieltjesSource,
@@ -85425,7 +85424,7 @@ theorem canonicalXiPullbackSplitStieltjesInputsAFZ_iff_stieltjesSourceAFZ
 /-- 🌟🌟 **PROVED — split-to-source-to-split is judgmentally the same
 direct canonical Stieltjes input bundle.** -/
 @[simp] theorem CanonicalXiPullbackSplitStieltjesInputsAFZ.to_stieltjesSource_to_split
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero) :
     H.to_stieltjesSource.to_split = H := by
   cases H
@@ -85434,7 +85433,7 @@ direct canonical Stieltjes input bundle.** -/
 /-- 🌟🌟 **PROVED — source-to-split-to-source is judgmentally the same
 direct canonical Stieltjes source.** -/
 @[simp] theorem CanonicalXiPullbackStieltjesSourceAFZ.to_split_to_stieltjesSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalXiPullbackStieltjesSourceAFZ Dzero) :
     H.to_split.to_stieltjesSource = H := by
   cases H
@@ -85443,7 +85442,7 @@ direct canonical Stieltjes source.** -/
 /-- 🌟🌟 **PROVED — split direct canonical AFZ inputs from an older unguarded
 canonical Stieltjes source.** -/
 theorem CanonicalXiPullbackSplitStieltjesInputsAFZ.of_unguardedStieltjesSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalXiPullbackStieltjesSource Dzero) :
     CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero :=
   CanonicalXiPullbackSplitStieltjesInputsAFZ.of_stieltjesSource
@@ -85452,7 +85451,7 @@ theorem CanonicalXiPullbackSplitStieltjesInputsAFZ.of_unguardedStieltjesSource
 /-- 🌟🌟 **PROVED — split direct canonical AFZ inputs from older unguarded
 canonical mid/high and low first-zero formulas.** -/
 theorem CanonicalXiPullbackSplitStieltjesInputsAFZ.of_unguarded_midHigh_low
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEquality Dzero)
     (Hlow : CanonicalXiPullbackLowFirstZeroFormula Dzero) :
     CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero :=
@@ -85462,14 +85461,14 @@ theorem CanonicalXiPullbackSplitStieltjesInputsAFZ.of_unguarded_midHigh_low
 /-- 📦 **`CanonicalXiPullbackIBPStieltjesInputsAFZ`** — direct canonical AFZ
 Stieltjes inputs with the low side exposed at the finite-IBP source level. -/
 structure CanonicalXiPullbackIBPStieltjesInputsAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Prop where
+    (Dzero : OrderedFluctuationMeasureData) : Prop where
   midHigh : CanonicalXiPullbackMidHighStieltjesEqualityAFZ Dzero
   lowIBP : CanonicalXiPullbackLowIBPSourceAFZ Dzero
 
 /-- 🌟🌟 **PROVED — turn the direct canonical low IBP source bundle into the
 split first-zero Stieltjes bundle.** -/
 theorem CanonicalXiPullbackIBPStieltjesInputsAFZ.to_split
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (H : CanonicalXiPullbackIBPStieltjesInputsAFZ Dzero) :
     CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero :=
@@ -85481,14 +85480,14 @@ theorem CanonicalXiPullbackIBPStieltjesInputsAFZ.to_split
 canonical AFZ Stieltjes inputs with the low side exposed as a low
 zero-contribution split. -/
 structure CanonicalXiPullbackZeroSplitStieltjesInputsAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Prop where
+    (Dzero : OrderedFluctuationMeasureData) : Prop where
   midHigh : CanonicalXiPullbackMidHighStieltjesEqualityAFZ Dzero
   lowZeroSplit : CanonicalXiPullbackLowZeroSplitAFZ Dzero
 
 /-- 🌟🌟 **PROVED — turn the direct canonical low IBP bundle into the
 equivalent low zero-split bundle.** -/
 theorem CanonicalXiPullbackIBPStieltjesInputsAFZ.to_zeroSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalXiPullbackIBPStieltjesInputsAFZ Dzero) :
     CanonicalXiPullbackZeroSplitStieltjesInputsAFZ Dzero :=
   ⟨H.midHigh,
@@ -85497,7 +85496,7 @@ theorem CanonicalXiPullbackIBPStieltjesInputsAFZ.to_zeroSplit
 /-- 🌟🌟 **PROVED — turn the direct canonical low zero-split bundle into the
 split first-zero Stieltjes bundle.** -/
 theorem CanonicalXiPullbackZeroSplitStieltjesInputsAFZ.to_split
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (H : CanonicalXiPullbackZeroSplitStieltjesInputsAFZ Dzero) :
     CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero :=
@@ -85508,7 +85507,7 @@ theorem CanonicalXiPullbackZeroSplitStieltjesInputsAFZ.to_split
 /-- 🌟🌟 **PROVED — turn the direct canonical low zero-split bundle into
 the equivalent low IBP bundle.** -/
 theorem CanonicalXiPullbackZeroSplitStieltjesInputsAFZ.to_ibp
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalXiPullbackZeroSplitStieltjesInputsAFZ Dzero) :
     CanonicalXiPullbackIBPStieltjesInputsAFZ Dzero :=
   ⟨H.midHigh,
@@ -85517,7 +85516,7 @@ theorem CanonicalXiPullbackZeroSplitStieltjesInputsAFZ.to_ibp
 /-- 🌟🌟 **PROVED — canonical low IBP Stieltjes inputs and canonical low
 zero-split Stieltjes inputs are equivalent.** -/
 theorem canonicalXiPullbackIBPStieltjesInputsAFZ_iff_zeroSplitStieltjesInputsAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} :
+    {Dzero : OrderedFluctuationMeasureData} :
     CanonicalXiPullbackIBPStieltjesInputsAFZ Dzero
       ↔ CanonicalXiPullbackZeroSplitStieltjesInputsAFZ Dzero :=
   ⟨CanonicalXiPullbackIBPStieltjesInputsAFZ.to_zeroSplit,
@@ -85526,7 +85525,7 @@ theorem canonicalXiPullbackIBPStieltjesInputsAFZ_iff_zeroSplitStieltjesInputsAFZ
 /-- 🌟🌟 **PROVED — canonical IBP Stieltjes inputs round-trip through the
 zero-split presentation.** -/
 @[simp] theorem CanonicalXiPullbackIBPStieltjesInputsAFZ.to_zeroSplit_to_ibp
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalXiPullbackIBPStieltjesInputsAFZ Dzero) :
     H.to_zeroSplit.to_ibp = H := by
   apply Subsingleton.elim
@@ -85534,7 +85533,7 @@ zero-split presentation.** -/
 /-- 🌟🌟 **PROVED — canonical zero-split Stieltjes inputs round-trip
 through the IBP presentation.** -/
 @[simp] theorem CanonicalXiPullbackZeroSplitStieltjesInputsAFZ.to_ibp_to_zeroSplit
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalXiPullbackZeroSplitStieltjesInputsAFZ Dzero) :
     H.to_ibp.to_zeroSplit = H := by
   apply Subsingleton.elim
@@ -85543,7 +85542,7 @@ through the IBP presentation.** -/
 canonical AFZ Stieltjes inputs with the low side exposed as the atomic
 cloud/tail split. -/
 structure CanonicalXiPullbackCloudTailStieltjesInputsAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (finiteCloud tail : ℂ → ℂ) : Prop where
   midHigh : CanonicalXiPullbackMidHighStieltjesEqualityAFZ Dzero
   lowCloudTail : CanonicalXiPullbackLowCloudTailSplitAFZ Dzero finiteCloud tail
@@ -85551,7 +85550,7 @@ structure CanonicalXiPullbackCloudTailStieltjesInputsAFZ
 /-- 🌟🌟 **PROVED — turn the direct canonical low cloud/tail bundle into the
 split first-zero Stieltjes bundle.** -/
 theorem CanonicalXiPullbackCloudTailStieltjesInputsAFZ.to_split
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {finiteCloud tail : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (H : CanonicalXiPullbackCloudTailStieltjesInputsAFZ
@@ -85564,7 +85563,7 @@ theorem CanonicalXiPullbackCloudTailStieltjesInputsAFZ.to_split
 /-- 🌟🌟 **PROVED — source-level full bundle from direct canonical split
 Stieltjes inputs and bundled Turing envelopes.** -/
 noncomputable def PathBSourceFullInputBundle.of_canonicalXiPullbackSplitStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -85575,7 +85574,7 @@ noncomputable def PathBSourceFullInputBundle.of_canonicalXiPullbackSplitStieltje
 /-- 🌟🌟 **PROVED — source-level full bundle from direct canonical low-IBP
 Stieltjes inputs and bundled Turing envelopes.** -/
 noncomputable def PathBSourceFullInputBundle.of_canonicalXiPullbackIBPStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackIBPStieltjesInputsAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -85586,7 +85585,7 @@ noncomputable def PathBSourceFullInputBundle.of_canonicalXiPullbackIBPStieltjes
 /-- 🌟🌟 **PROVED — source-level full bundle from direct canonical low
 zero-split Stieltjes inputs and bundled Turing envelopes.** -/
 noncomputable def PathBSourceFullInputBundle.of_canonicalXiPullbackZeroSplitStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackZeroSplitStieltjesInputsAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -85597,7 +85596,7 @@ noncomputable def PathBSourceFullInputBundle.of_canonicalXiPullbackZeroSplitStie
 /-- 🌟🌟 **PROVED — source-level full bundle from direct canonical atomic
 cloud/tail Stieltjes inputs and bundled Turing envelopes.** -/
 noncomputable def PathBSourceFullInputBundle.of_canonicalXiPullbackCloudTailStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {finiteCloud tail : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst :
@@ -85611,7 +85610,7 @@ noncomputable def PathBSourceFullInputBundle.of_canonicalXiPullbackCloudTailStie
 /-- 🌟🌟🌟🌟 **PATH B SOURCE CAPSTONE from direct canonical split Stieltjes
 inputs and bundled Turing envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackSplitStieltjes_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -85622,7 +85621,7 @@ theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackSplitStieltjes_
 /-- 🌟🌟🌟🌟 **PATH B SOURCE CAPSTONE from direct canonical low-IBP
 Stieltjes inputs and bundled Turing envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackIBPStieltjes_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackIBPStieltjesInputsAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -85633,7 +85632,7 @@ theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackIBPStieltjes_tu
 /-- 🌟🌟🌟🌟 **PATH B SOURCE CAPSTONE from direct canonical low zero-split
 Stieltjes inputs and bundled Turing envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackZeroSplitStieltjes_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackZeroSplitStieltjesInputsAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -85644,7 +85643,7 @@ theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackZeroSplitStielt
 /-- 🌟🌟🌟🌟 **PATH B SOURCE CAPSTONE from direct canonical atomic
 cloud/tail Stieltjes inputs and bundled Turing envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackCloudTailStieltjes_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {finiteCloud tail : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst :
@@ -85658,7 +85657,7 @@ theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackCloudTailStielt
 /-- 🌟🌟🌟🌟 **PATH B SOURCE CAPSTONE from direct canonical split Stieltjes
 inputs and raw Turing envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackSplitStieltjes_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero)
     (hTuring :
@@ -85666,14 +85665,14 @@ theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackSplitStieltjes_
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackSplitStieltjes_turingBundle
@@ -85683,7 +85682,7 @@ theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackSplitStieltjes_
 /-- 🌟🌟🌟🌟 **PATH B SOURCE CAPSTONE from direct canonical low-IBP
 Stieltjes inputs and raw Turing envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackIBPStieltjes_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackIBPStieltjesInputsAFZ Dzero)
     (hTuring :
@@ -85691,14 +85690,14 @@ theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackIBPStieltjes_tu
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackIBPStieltjes_turingBundle
@@ -85708,7 +85707,7 @@ theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackIBPStieltjes_tu
 /-- 🌟🌟🌟🌟 **PATH B SOURCE CAPSTONE from direct canonical low zero-split
 Stieltjes inputs and raw Turing envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackZeroSplitStieltjes_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackZeroSplitStieltjesInputsAFZ Dzero)
     (hTuring :
@@ -85716,14 +85715,14 @@ theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackZeroSplitStielt
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackZeroSplitStieltjes_turingBundle
@@ -85733,7 +85732,7 @@ theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackZeroSplitStielt
 /-- 🌟🌟🌟🌟 **PATH B SOURCE CAPSTONE from direct canonical atomic
 cloud/tail Stieltjes inputs and raw Turing envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackCloudTailStieltjes_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {finiteCloud tail : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst :
@@ -85744,14 +85743,14 @@ theorem XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackCloudTailStielt
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_sourceCanonicalXiPullbackCloudTailStieltjes_turingBundle
@@ -85763,14 +85762,14 @@ payload for Path B. The completed-ξ bridge, Γ-cancellation, and Hadamard
 source are already discharged; this leaves exactly `Z ≥ 15` and the direct
 canonical Stieltjes explicit-formula inputs. -/
 structure PathBDirectNonTuringInputsAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Prop where
+    (Dzero : OrderedFluctuationMeasureData) : Prop where
   h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i
   Hst : CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero
 
 /-- 🌟🌟 **PROVED — direct canonical non-Turing inputs from the split
 Stieltjes bundle.** -/
 theorem PathBDirectNonTuringInputsAFZ.of_splitStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero) :
     PathBDirectNonTuringInputsAFZ Dzero :=
@@ -85779,7 +85778,7 @@ theorem PathBDirectNonTuringInputsAFZ.of_splitStieltjes
 /-- 🌟🌟 **PROVED — direct canonical non-Turing inputs from the unified
 canonical AFZ Stieltjes source.** -/
 theorem PathBDirectNonTuringInputsAFZ.of_stieltjesSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero) :
     PathBDirectNonTuringInputsAFZ Dzero :=
@@ -85789,7 +85788,7 @@ theorem PathBDirectNonTuringInputsAFZ.of_stieltjesSource
 /-- 🌟🌟 **PROVED — project direct non-Turing inputs to their split
 canonical Stieltjes payload.** -/
 theorem PathBDirectNonTuringInputsAFZ.to_splitStieltjes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBDirectNonTuringInputsAFZ Dzero) :
     CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero :=
   H.Hst
@@ -85797,7 +85796,7 @@ theorem PathBDirectNonTuringInputsAFZ.to_splitStieltjes
 /-- 🌟🌟 **PROVED — project direct non-Turing inputs to the unified
 canonical AFZ Stieltjes source.** -/
 theorem PathBDirectNonTuringInputsAFZ.to_stieltjesSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBDirectNonTuringInputsAFZ Dzero) :
     CanonicalXiPullbackStieltjesSourceAFZ Dzero :=
   H.Hst.to_stieltjesSource
@@ -85805,7 +85804,7 @@ theorem PathBDirectNonTuringInputsAFZ.to_stieltjesSource
 /-- 🌟🌟 **PROVED — direct non-Turing inputs are exactly `Z ≥ 15` plus
 the split canonical AFZ Stieltjes bundle.** -/
 theorem pathBDirectNonTuringInputsAFZ_iff_hZ_and_splitStieltjes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} :
+    {Dzero : OrderedFluctuationMeasureData} :
     PathBDirectNonTuringInputsAFZ Dzero
       ↔ (∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
         ∧ CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero :=
@@ -85816,7 +85815,7 @@ theorem pathBDirectNonTuringInputsAFZ_iff_hZ_and_splitStieltjes
 /-- 🌟🌟 **PROVED — direct non-Turing inputs are exactly `Z ≥ 15` plus
 the unified canonical AFZ Stieltjes source.** -/
 theorem pathBDirectNonTuringInputsAFZ_iff_hZ_and_stieltjesSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData} :
+    {Dzero : OrderedFluctuationMeasureData} :
     PathBDirectNonTuringInputsAFZ Dzero
       ↔ (∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
         ∧ CanonicalXiPullbackStieltjesSourceAFZ Dzero :=
@@ -85827,7 +85826,7 @@ theorem pathBDirectNonTuringInputsAFZ_iff_hZ_and_stieltjesSource
 /-- 🌟🌟 **PROVED — rebuilding direct non-Turing inputs from their split
 Stieltjes payload gives the original bundle.** -/
 @[simp] theorem PathBDirectNonTuringInputsAFZ.of_splitStieltjes_to_splitStieltjes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBDirectNonTuringInputsAFZ Dzero) :
     PathBDirectNonTuringInputsAFZ.of_splitStieltjes
       Dzero H.h_Z_ge_15 H.to_splitStieltjes = H := by
@@ -85837,7 +85836,7 @@ Stieltjes payload gives the original bundle.** -/
 /-- 🌟🌟 **PROVED — projecting the direct non-Turing bundle assembled from
 a unified canonical Stieltjes source returns that source.** -/
 @[simp] theorem PathBDirectNonTuringInputsAFZ.of_stieltjesSource_to_stieltjesSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero) :
     (PathBDirectNonTuringInputsAFZ.of_stieltjesSource
@@ -85848,7 +85847,7 @@ a unified canonical Stieltjes source returns that source.** -/
 /-- 🌟🌟🌟 **PROVED — direct canonical non-Turing inputs from any completed-ξ
 source-level AFZ Stieltjes source.** -/
 theorem PathBDirectNonTuringInputsAFZ.of_completedXiSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (Hst :
@@ -85863,7 +85862,7 @@ theorem PathBDirectNonTuringInputsAFZ.of_completedXiSource
 /-- 🌟🌟🌟 **PROVED — lower any source-level non-Turing bundle to the direct
 canonical non-Turing bundle.** -/
 theorem PathBDirectNonTuringInputsAFZ.of_sourceInputs
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBNonTuringSourceInputs Dzero) :
     PathBDirectNonTuringInputsAFZ Dzero :=
   PathBDirectNonTuringInputsAFZ.of_completedXiSource
@@ -85872,7 +85871,7 @@ theorem PathBDirectNonTuringInputsAFZ.of_sourceInputs
 /-- 🌟🌟🌟 **PROVED — direct canonical non-Turing inputs from the
 Hadamard package stated on `{s | completedXiFunction s ≠ 0}`.** -/
 theorem PathBDirectNonTuringInputsAFZ.of_lucOnXiNonzeroHadamard
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -85895,7 +85894,7 @@ theorem PathBDirectNonTuringInputsAFZ.of_lucOnXiNonzeroHadamard
 /-- 🌟🌟🌟 **PROVED — direct canonical non-Turing inputs from arbitrary-region
 Hadamard LUC data covering `{ξ ≠ 0}`.** -/
 theorem PathBDirectNonTuringInputsAFZ.of_lucLogDerivDataHadamard
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -85920,7 +85919,7 @@ theorem PathBDirectNonTuringInputsAFZ.of_lucLogDerivDataHadamard
 /-- 🌟🌟🌟 **PROVED — lower the entire-ξ non-Turing bundle to the direct
 canonical non-Turing bundle.** -/
 noncomputable def PathBDirectNonTuringInputsAFZ.of_entireHadamardInputs
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (H : PathBNonTuringInputs Dzero ι) :
     PathBDirectNonTuringInputsAFZ Dzero :=
@@ -85930,7 +85929,7 @@ noncomputable def PathBDirectNonTuringInputsAFZ.of_entireHadamardInputs
 /-- 🌟🌟🌟 **PROVED — direct canonical non-Turing inputs from the
 source-level canonical Path B Stieltjes source.** -/
 theorem PathBDirectNonTuringInputsAFZ.of_canonicalPathBStieltjesSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalPathBStieltjesSource Dzero) :
     PathBDirectNonTuringInputsAFZ Dzero :=
@@ -85941,7 +85940,7 @@ theorem PathBDirectNonTuringInputsAFZ.of_canonicalPathBStieltjesSource
 /-- 🌟🌟🌟 **PROVED — method form: source-level canonical Path B Stieltjes
 source lowers to the direct non-Turing bundle.** -/
 theorem CanonicalPathBStieltjesSource.to_directNonTuringInputs
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalPathBStieltjesSource Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i) :
     PathBDirectNonTuringInputsAFZ Dzero :=
@@ -85951,7 +85950,7 @@ theorem CanonicalPathBStieltjesSource.to_directNonTuringInputs
 /-- 🌟🌟 **PROVED — direct canonical non-Turing inputs from an older
 unguarded canonical Stieltjes source.** -/
 theorem PathBDirectNonTuringInputsAFZ.of_unguardedStieltjesSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSource Dzero) :
     PathBDirectNonTuringInputsAFZ Dzero :=
@@ -85962,7 +85961,7 @@ theorem PathBDirectNonTuringInputsAFZ.of_unguardedStieltjesSource
 /-- 🌟🌟 **PROVED — direct canonical non-Turing inputs from older unguarded
 canonical split Stieltjes data.** -/
 theorem PathBDirectNonTuringInputsAFZ.of_unguardedMidHighLow
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEquality Dzero)
     (Hlow : CanonicalXiPullbackLowFirstZeroFormula Dzero) :
@@ -85973,7 +85972,7 @@ theorem PathBDirectNonTuringInputsAFZ.of_unguardedMidHighLow
 
 /-- 🌟🌟 **PROVED — direct canonical non-Turing inputs from low IBP data.** -/
 theorem PathBDirectNonTuringInputsAFZ.of_ibpStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackIBPStieltjesInputsAFZ Dzero) :
     PathBDirectNonTuringInputsAFZ Dzero :=
@@ -85983,7 +85982,7 @@ theorem PathBDirectNonTuringInputsAFZ.of_ibpStieltjes
 /-- 🌟🌟 **PROVED — direct canonical non-Turing inputs from low zero-split
 data.** -/
 theorem PathBDirectNonTuringInputsAFZ.of_zeroSplitStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackZeroSplitStieltjesInputsAFZ Dzero) :
     PathBDirectNonTuringInputsAFZ Dzero :=
@@ -85994,7 +85993,7 @@ theorem PathBDirectNonTuringInputsAFZ.of_zeroSplitStieltjes
 /-- 🌟🌟 **PROVED — direct canonical non-Turing inputs from low cloud/tail
 data.** -/
 theorem PathBDirectNonTuringInputsAFZ.of_cloudTailStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {finiteCloud tail : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst :
@@ -86008,7 +86007,7 @@ theorem PathBDirectNonTuringInputsAFZ.of_cloudTailStieltjes
 /-- 🌟🌟🌟 **PROVED — method form: unified canonical Stieltjes source
 lowers to the direct non-Turing bundle.** -/
 theorem CanonicalXiPullbackStieltjesSourceAFZ.to_directNonTuringInputs
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i) :
     PathBDirectNonTuringInputsAFZ Dzero :=
@@ -86018,7 +86017,7 @@ theorem CanonicalXiPullbackStieltjesSourceAFZ.to_directNonTuringInputs
 /-- 🌟🌟🌟 **PROVED — method form: split canonical Stieltjes inputs lower
 to the direct non-Turing bundle.** -/
 theorem CanonicalXiPullbackSplitStieltjesInputsAFZ.to_directNonTuringInputs
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i) :
     PathBDirectNonTuringInputsAFZ Dzero :=
@@ -86028,7 +86027,7 @@ theorem CanonicalXiPullbackSplitStieltjesInputsAFZ.to_directNonTuringInputs
 /-- 🌟🌟🌟 **PROVED — method form: canonical low-IBP Stieltjes inputs lower
 to the direct non-Turing bundle.** -/
 theorem CanonicalXiPullbackIBPStieltjesInputsAFZ.to_directNonTuringInputs
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalXiPullbackIBPStieltjesInputsAFZ Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i) :
     PathBDirectNonTuringInputsAFZ Dzero :=
@@ -86038,7 +86037,7 @@ theorem CanonicalXiPullbackIBPStieltjesInputsAFZ.to_directNonTuringInputs
 /-- 🌟🌟🌟 **PROVED — method form: canonical zero-split Stieltjes inputs
 lower to the direct non-Turing bundle.** -/
 theorem CanonicalXiPullbackZeroSplitStieltjesInputsAFZ.to_directNonTuringInputs
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalXiPullbackZeroSplitStieltjesInputsAFZ Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i) :
     PathBDirectNonTuringInputsAFZ Dzero :=
@@ -86048,7 +86047,7 @@ theorem CanonicalXiPullbackZeroSplitStieltjesInputsAFZ.to_directNonTuringInputs
 /-- 🌟🌟🌟 **PROVED — method form: canonical cloud/tail Stieltjes inputs
 lower to the direct non-Turing bundle.** -/
 theorem CanonicalXiPullbackCloudTailStieltjesInputsAFZ.to_directNonTuringInputs
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {finiteCloud tail : ℂ → ℂ}
     (Hst :
       CanonicalXiPullbackCloudTailStieltjesInputsAFZ
@@ -86061,7 +86060,7 @@ theorem CanonicalXiPullbackCloudTailStieltjesInputsAFZ.to_directNonTuringInputs
 /-- 🌟🌟🌟 **PROVED — method form: older unguarded canonical Stieltjes
 source lowers to the direct non-Turing bundle.** -/
 theorem CanonicalXiPullbackStieltjesSource.to_directNonTuringInputs
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalXiPullbackStieltjesSource Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i) :
     PathBDirectNonTuringInputsAFZ Dzero :=
@@ -86071,7 +86070,7 @@ theorem CanonicalXiPullbackStieltjesSource.to_directNonTuringInputs
 /-- 🌟🌟🌟 **PROVED — method form: older unguarded canonical mid/high plus
 low Stieltjes data lower to the direct non-Turing bundle.** -/
 theorem CanonicalXiPullbackMidHighStieltjesEquality.to_directNonTuringInputs
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEquality Dzero)
     (Hlow : CanonicalXiPullbackLowFirstZeroFormula Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i) :
@@ -86085,7 +86084,7 @@ This is the sharpest local split: all non-Turing work is bundled in
 `PathBDirectNonTuringInputsAFZ`; the parallel Backlund/Turing work is exactly
 `PathBTuringEnvelopeInputs`. -/
 theorem XiPullbackAntiHerglotzTarget_of_directNonTuringInputsAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (HnonTuring : PathBDirectNonTuringInputsAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
     XiPullbackAntiHerglotzTarget :=
@@ -86098,21 +86097,21 @@ theorem XiPullbackAntiHerglotzTarget_of_directNonTuringInputsAFZ_turingBundle
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT TWO-BUNDLE CAPSTONE, unbundled Turing
 envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_directNonTuringInputsAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (HnonTuring : PathBDirectNonTuringInputsAFZ Dzero)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_directNonTuringInputsAFZ_turingBundle
@@ -86123,28 +86122,28 @@ theorem XiPullbackAntiHerglotzTarget_of_directNonTuringInputsAFZ_turingEnvelopes
 /-- 📦 **`PathBDirectFullInputBundleAFZ`** — the direct pullback one-object
 frontier: canonical AFZ Stieltjes non-Turing data plus Turing envelopes. -/
 structure PathBDirectFullInputBundleAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData) : Type where
+    (Dzero : OrderedFluctuationMeasureData) : Type where
   nonTuring : PathBDirectNonTuringInputsAFZ Dzero
   turing : PathBTuringEnvelopeInputs Dzero
 
 /-- 🌟🌟 **PROVED — assemble the direct AFZ full input bundle from the
 direct non-Turing bundle and raw Turing envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (HnonTuring : PathBDirectNonTuringInputsAFZ Dzero)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   ⟨HnonTuring,
@@ -86154,7 +86153,7 @@ def PathBDirectFullInputBundleAFZ.of_envelopes
 log-derivative source, its AFZ Stieltjes source, and bundled Turing
 envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_completedXiSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (Hst :
@@ -86169,7 +86168,7 @@ def PathBDirectFullInputBundleAFZ.of_completedXiSource
 /-- 🌟🌟 **PROVED — assemble a direct full input bundle from a completed-ξ
 log-derivative source, its AFZ Stieltjes source, and raw Turing envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_completedXiSource_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (Hst :
@@ -86180,14 +86179,14 @@ def PathBDirectFullInputBundleAFZ.of_completedXiSource_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_completedXiSource
@@ -86197,7 +86196,7 @@ def PathBDirectFullInputBundleAFZ.of_completedXiSource_envelopes
 /-- 🌟🌟🌟 **PROVED — direct full bundle from completed-ξ Hadamard product
 data, its AFZ Stieltjes source, and bundled Turing envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_hadamardProductData
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : CompletedXiHadamardProductData)
     (Hst :
@@ -86216,7 +86215,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_hadamardProductData
 /-- 🌟🌟🌟 **PROVED — direct full bundle from completed-ξ Hadamard product
 data, its AFZ Stieltjes source, and raw Turing envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_hadamardProductData_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : CompletedXiHadamardProductData)
     (Hst :
@@ -86229,14 +86228,14 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_hadamardProductData_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_hadamardProductData
@@ -86246,7 +86245,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_hadamardProductData_envelopes
 /-- 🌟🌟🌟 **PROVED — direct full bundle from classical Path B analytic
 inputs, their AFZ Stieltjes source, and bundled Turing envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_classicalPathBAnalyticInputs
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : ClassicalPathBAnalyticInputs ι)
@@ -86262,7 +86261,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_classicalPathBAnalyticInputs
 /-- 🌟🌟🌟 **PROVED — direct full bundle from classical Path B analytic
 inputs, their AFZ Stieltjes source, and raw Turing envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_classicalPathBAnalyticInputs_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : ClassicalPathBAnalyticInputs ι)
@@ -86275,14 +86274,14 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_classicalPathBAnalyticInputs_
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_classicalPathBAnalyticInputs
@@ -86292,7 +86291,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_classicalPathBAnalyticInputs_
 /-- 🌟🌟🌟 **PROVED — direct full bundle from concrete completed-ξ
 Hadamard inputs, their AFZ Stieltjes source, and bundled Turing envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_concreteCompletedXiHadamardInputs
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : ConcreteCompletedXiHadamardInputs ι)
@@ -86308,7 +86307,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_concreteCompletedXiHadamardIn
 /-- 🌟🌟🌟 **PROVED — direct full bundle from concrete completed-ξ
 Hadamard inputs, their AFZ Stieltjes source, and raw Turing envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_concreteCompletedXiHadamardInputs_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : ConcreteCompletedXiHadamardInputs ι)
@@ -86321,14 +86320,14 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_concreteCompletedXiHadamardIn
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_concreteCompletedXiHadamardInputs
@@ -86338,7 +86337,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_concreteCompletedXiHadamardIn
 /-- 🌟🌟🌟 **PROVED — direct full bundle from the completed-ξ classical
 Hadamard theorem, its AFZ Stieltjes source, and bundled Turing envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_completedXiClassicalHadamard
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : CompletedXiClassicalHadamardTheorem ι)
@@ -86355,7 +86354,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_completedXiClassicalHadamard
 /-- 🌟🌟🌟 **PROVED — direct full bundle from the completed-ξ classical
 Hadamard theorem, its AFZ Stieltjes source, and raw Turing envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_completedXiClassicalHadamard_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : CompletedXiClassicalHadamardTheorem ι)
@@ -86369,14 +86368,14 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_completedXiClassicalHadamard_
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_completedXiClassicalHadamard
@@ -86386,7 +86385,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_completedXiClassicalHadamard_
 /-- 🌟🌟🌟 **PROVED — direct full bundle from an entire-ξ log-derivative
 source, its transported AFZ Stieltjes source, and bundled Turing envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_entireXiSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : EntireXiLogDerivativeSourceAFZ)
     (Hst :
@@ -86408,7 +86407,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_entireXiSource
 /-- 🌟🌟🌟 **PROVED — direct full bundle from an entire-ξ log-derivative
 source, its transported AFZ Stieltjes source, and raw Turing envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_entireXiSource_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : EntireXiLogDerivativeSourceAFZ)
     (Hst :
@@ -86422,14 +86421,14 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_entireXiSource_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_entireXiSource
@@ -86439,7 +86438,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_entireXiSource_envelopes
 /-- 🌟🌟 **PROVED — project the direct non-Turing payload from the direct
 full input bundle.** -/
 def PathBDirectFullInputBundleAFZ.to_directNonTuringInputs
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBDirectFullInputBundleAFZ Dzero) :
     PathBDirectNonTuringInputsAFZ Dzero :=
   H.nonTuring
@@ -86447,7 +86446,7 @@ def PathBDirectFullInputBundleAFZ.to_directNonTuringInputs
 /-- 🌟🌟 **PROVED — project the zero-start lower bound from the direct full
 input bundle.** -/
 theorem PathBDirectFullInputBundleAFZ.h_Z_ge_15
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBDirectFullInputBundleAFZ Dzero) :
     ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i :=
   H.nonTuring.h_Z_ge_15
@@ -86455,7 +86454,7 @@ theorem PathBDirectFullInputBundleAFZ.h_Z_ge_15
 /-- 🌟🌟 **PROVED — project the split canonical AFZ Stieltjes payload from
 the direct full input bundle.** -/
 def PathBDirectFullInputBundleAFZ.to_splitStieltjes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBDirectFullInputBundleAFZ Dzero) :
     CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero :=
   H.nonTuring.to_splitStieltjes
@@ -86463,7 +86462,7 @@ def PathBDirectFullInputBundleAFZ.to_splitStieltjes
 /-- 🌟🌟 **PROVED — project the unified canonical AFZ Stieltjes source from
 the direct full input bundle.** -/
 def PathBDirectFullInputBundleAFZ.to_stieltjesSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBDirectFullInputBundleAFZ Dzero) :
     CanonicalXiPullbackStieltjesSourceAFZ Dzero :=
   H.nonTuring.to_stieltjesSource
@@ -86471,7 +86470,7 @@ def PathBDirectFullInputBundleAFZ.to_stieltjesSource
 /-- 🌟🌟 **PROVED — assemble a direct full input bundle from the split
 canonical AFZ Stieltjes payload and bundled Turing envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_splitStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -86483,7 +86482,7 @@ def PathBDirectFullInputBundleAFZ.of_splitStieltjes
 /-- 🌟🌟 **PROVED — assemble a direct full input bundle from the unified
 canonical AFZ Stieltjes source and bundled Turing envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_stieltjesSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -86496,7 +86495,7 @@ def PathBDirectFullInputBundleAFZ.of_stieltjesSource
 source-level canonical Path B Stieltjes source and bundled Turing
 envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_canonicalPathBStieltjesSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalPathBStieltjesSource Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -86508,7 +86507,7 @@ def PathBDirectFullInputBundleAFZ.of_canonicalPathBStieltjesSource
 /-- 🌟🌟 **PROVED — assemble a direct full input bundle from the older
 unguarded canonical Stieltjes source and bundled Turing envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_unguardedStieltjesSource
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSource Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -86521,7 +86520,7 @@ def PathBDirectFullInputBundleAFZ.of_unguardedStieltjesSource
 unguarded canonical mid/high plus low Stieltjes data and bundled Turing
 envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_unguardedMidHighLow
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEquality Dzero)
     (Hlow : CanonicalXiPullbackLowFirstZeroFormula Dzero)
@@ -86534,7 +86533,7 @@ def PathBDirectFullInputBundleAFZ.of_unguardedMidHighLow
 /-- 🌟🌟 **PROVED — assemble a direct full input bundle from the split
 canonical AFZ Stieltjes payload and raw Turing envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_splitStieltjes_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero)
     (hTuring :
@@ -86542,14 +86541,14 @@ def PathBDirectFullInputBundleAFZ.of_splitStieltjes_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_splitStieltjes
@@ -86559,7 +86558,7 @@ def PathBDirectFullInputBundleAFZ.of_splitStieltjes_envelopes
 /-- 🌟🌟 **PROVED — assemble a direct full input bundle from the unified
 canonical AFZ Stieltjes source and raw Turing envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_stieltjesSource_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero)
     (hTuring :
@@ -86567,14 +86566,14 @@ def PathBDirectFullInputBundleAFZ.of_stieltjesSource_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_stieltjesSource
@@ -86584,7 +86583,7 @@ def PathBDirectFullInputBundleAFZ.of_stieltjesSource_envelopes
 /-- 🌟🌟 **PROVED — assemble a direct full input bundle from the
 source-level canonical Path B Stieltjes source and raw Turing envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_canonicalPathBStieltjesSource_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalPathBStieltjesSource Dzero)
     (hTuring :
@@ -86592,14 +86591,14 @@ def PathBDirectFullInputBundleAFZ.of_canonicalPathBStieltjesSource_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_canonicalPathBStieltjesSource
@@ -86609,7 +86608,7 @@ def PathBDirectFullInputBundleAFZ.of_canonicalPathBStieltjesSource_envelopes
 /-- 🌟🌟 **PROVED — assemble a direct full input bundle from the older
 unguarded canonical Stieltjes source and raw Turing envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_unguardedStieltjesSource_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSource Dzero)
     (hTuring :
@@ -86617,14 +86616,14 @@ def PathBDirectFullInputBundleAFZ.of_unguardedStieltjesSource_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_unguardedStieltjesSource
@@ -86635,7 +86634,7 @@ def PathBDirectFullInputBundleAFZ.of_unguardedStieltjesSource_envelopes
 unguarded canonical mid/high plus low Stieltjes data and raw Turing
 envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_unguardedMidHighLow_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEquality Dzero)
     (Hlow : CanonicalXiPullbackLowFirstZeroFormula Dzero)
@@ -86644,14 +86643,14 @@ def PathBDirectFullInputBundleAFZ.of_unguardedMidHighLow_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_unguardedMidHighLow
@@ -86661,7 +86660,7 @@ def PathBDirectFullInputBundleAFZ.of_unguardedMidHighLow_envelopes
 /-- 🌟🌟 **PROVED — assemble a direct full input bundle from low-IBP
 canonical Stieltjes inputs and bundled Turing envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_ibpStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackIBPStieltjesInputsAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -86673,7 +86672,7 @@ def PathBDirectFullInputBundleAFZ.of_ibpStieltjes
 /-- 🌟🌟 **PROVED — assemble a direct full input bundle from low
 zero-split canonical Stieltjes inputs and bundled Turing envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_zeroSplitStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackZeroSplitStieltjesInputsAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -86685,7 +86684,7 @@ def PathBDirectFullInputBundleAFZ.of_zeroSplitStieltjes
 /-- 🌟🌟 **PROVED — assemble a direct full input bundle from atomic
 cloud/tail canonical Stieltjes inputs and bundled Turing envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_cloudTailStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {finiteCloud tail : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst :
@@ -86700,7 +86699,7 @@ def PathBDirectFullInputBundleAFZ.of_cloudTailStieltjes
 /-- 🌟🌟 **PROVED — assemble a direct full input bundle from low-IBP
 canonical Stieltjes inputs and raw Turing envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_ibpStieltjes_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackIBPStieltjesInputsAFZ Dzero)
     (hTuring :
@@ -86708,14 +86707,14 @@ def PathBDirectFullInputBundleAFZ.of_ibpStieltjes_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_ibpStieltjes
@@ -86725,7 +86724,7 @@ def PathBDirectFullInputBundleAFZ.of_ibpStieltjes_envelopes
 /-- 🌟🌟 **PROVED — assemble a direct full input bundle from low
 zero-split canonical Stieltjes inputs and raw Turing envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_zeroSplitStieltjes_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackZeroSplitStieltjesInputsAFZ Dzero)
     (hTuring :
@@ -86733,14 +86732,14 @@ def PathBDirectFullInputBundleAFZ.of_zeroSplitStieltjes_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_zeroSplitStieltjes
@@ -86750,7 +86749,7 @@ def PathBDirectFullInputBundleAFZ.of_zeroSplitStieltjes_envelopes
 /-- 🌟🌟 **PROVED — assemble a direct full input bundle from atomic
 cloud/tail canonical Stieltjes inputs and raw Turing envelopes.** -/
 def PathBDirectFullInputBundleAFZ.of_cloudTailStieltjes_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {finiteCloud tail : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst :
@@ -86761,14 +86760,14 @@ def PathBDirectFullInputBundleAFZ.of_cloudTailStieltjes_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_cloudTailStieltjes
@@ -86778,7 +86777,7 @@ def PathBDirectFullInputBundleAFZ.of_cloudTailStieltjes_envelopes
 /-- 🌟🌟🌟 **PROVED — direct full bundle from `{ξ ≠ 0}` Hadamard data,
 assembled AFZ Stieltjes, and bundled Turing envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_lucOnXiNonzeroHadamard
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -86802,7 +86801,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_lucOnXiNonzeroHadamard
 /-- 🌟🌟🌟 **PROVED — direct full bundle from `{ξ ≠ 0}` Hadamard data,
 assembled AFZ Stieltjes, and raw Turing envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_lucOnXiNonzeroHadamard_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -86822,14 +86821,14 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_lucOnXiNonzeroHadamard_envelo
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_lucOnXiNonzeroHadamard
@@ -86839,7 +86838,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_lucOnXiNonzeroHadamard_envelo
 /-- 🌟🌟🌟 **PROVED — direct full bundle from arbitrary-region Hadamard
 LUC data, assembled AFZ Stieltjes, and bundled Turing envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_lucLogDerivDataHadamard
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -86865,7 +86864,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_lucLogDerivDataHadamard
 /-- 🌟🌟🌟 **PROVED — direct full bundle from arbitrary-region Hadamard
 LUC data, assembled AFZ Stieltjes, and raw Turing envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_lucLogDerivDataHadamard_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -86887,14 +86886,14 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_lucLogDerivDataHadamard_envel
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_lucLogDerivDataHadamard
@@ -86904,7 +86903,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_lucLogDerivDataHadamard_envel
 /-- 🌟🌟🌟 **PROVED — method form: source-level canonical Path B
 Stieltjes source assembles to the direct full input bundle.** -/
 def CanonicalPathBStieltjesSource.to_directFullInputBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalPathBStieltjesSource Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -86916,7 +86915,7 @@ def CanonicalPathBStieltjesSource.to_directFullInputBundle
 Stieltjes source assembles to the direct full input bundle from raw Turing
 envelopes.** -/
 def CanonicalPathBStieltjesSource.to_directFullInputBundle_envelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalPathBStieltjesSource Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -86924,14 +86923,14 @@ def CanonicalPathBStieltjesSource.to_directFullInputBundle_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_canonicalPathBStieltjesSource_envelopes
@@ -86940,7 +86939,7 @@ def CanonicalPathBStieltjesSource.to_directFullInputBundle_envelopes
 /-- 🌟🌟🌟 **PROVED — method form: older unguarded canonical Stieltjes
 source assembles to the direct full input bundle.** -/
 def CanonicalXiPullbackStieltjesSource.to_directFullInputBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalXiPullbackStieltjesSource Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -86951,7 +86950,7 @@ def CanonicalXiPullbackStieltjesSource.to_directFullInputBundle
 /-- 🌟🌟🌟 **PROVED — method form: older unguarded canonical Stieltjes
 source assembles to the direct full input bundle from raw Turing envelopes.** -/
 def CanonicalXiPullbackStieltjesSource.to_directFullInputBundle_envelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalXiPullbackStieltjesSource Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -86959,14 +86958,14 @@ def CanonicalXiPullbackStieltjesSource.to_directFullInputBundle_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_unguardedStieltjesSource_envelopes
@@ -86975,7 +86974,7 @@ def CanonicalXiPullbackStieltjesSource.to_directFullInputBundle_envelopes
 /-- 🌟🌟🌟 **PROVED — method form: older unguarded canonical mid/high plus
 low Stieltjes data assemble to the direct full input bundle.** -/
 def CanonicalXiPullbackMidHighStieltjesEquality.to_directFullInputBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEquality Dzero)
     (Hlow : CanonicalXiPullbackLowFirstZeroFormula Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
@@ -86988,7 +86987,7 @@ def CanonicalXiPullbackMidHighStieltjesEquality.to_directFullInputBundle
 low Stieltjes data assemble to the direct full input bundle from raw Turing
 envelopes.** -/
 def CanonicalXiPullbackMidHighStieltjesEquality.to_directFullInputBundle_envelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEquality Dzero)
     (Hlow : CanonicalXiPullbackLowFirstZeroFormula Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
@@ -86997,14 +86996,14 @@ def CanonicalXiPullbackMidHighStieltjesEquality.to_directFullInputBundle_envelop
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_unguardedMidHighLow_envelopes
@@ -87013,7 +87012,7 @@ def CanonicalXiPullbackMidHighStieltjesEquality.to_directFullInputBundle_envelop
 /-- 🌟🌟 **PROVED — direct full bundles assembled from split Stieltjes data
 project back to that split payload.** -/
 @[simp] theorem PathBDirectFullInputBundleAFZ.of_splitStieltjes_to_splitStieltjes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -87024,7 +87023,7 @@ project back to that split payload.** -/
 /-- 🌟🌟 **PROVED — direct full bundles assembled from a unified
 Stieltjes source project back to that source.** -/
 @[simp] theorem PathBDirectFullInputBundleAFZ.of_stieltjesSource_to_stieltjesSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -87036,7 +87035,7 @@ Stieltjes source project back to that source.** -/
 /-- 🌟🌟 **PROVED — direct full bundles assembled from split Stieltjes data
 and raw envelopes project back to that split payload.** -/
 @[simp] theorem PathBDirectFullInputBundleAFZ.of_splitStieltjes_envelopes_to_splitStieltjes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero)
     (hTuring :
@@ -87044,14 +87043,14 @@ and raw envelopes project back to that split payload.** -/
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     (PathBDirectFullInputBundleAFZ.of_splitStieltjes_envelopes
       Dzero h_Z_ge_15 Hst hTuring hHighLog).to_splitStieltjes = Hst := by
@@ -87060,7 +87059,7 @@ and raw envelopes project back to that split payload.** -/
 /-- 🌟🌟 **PROVED — direct full bundles assembled from a unified Stieltjes
 source and raw envelopes project back to that source.** -/
 @[simp] theorem PathBDirectFullInputBundleAFZ.of_stieltjesSource_envelopes_to_stieltjesSource
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero)
     (hTuring :
@@ -87068,14 +87067,14 @@ source and raw envelopes project back to that source.** -/
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     (PathBDirectFullInputBundleAFZ.of_stieltjesSource_envelopes
       Dzero h_Z_ge_15 Hst hTuring hHighLog).to_stieltjesSource = Hst := by
@@ -87084,7 +87083,7 @@ source and raw envelopes project back to that source.** -/
 
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT ONE-BUNDLE CAPSTONE.** -/
 theorem PathBDirectFullInputBundleAFZ.to_target
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBDirectFullInputBundleAFZ Dzero) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_directNonTuringInputsAFZ_turingBundle
@@ -87092,7 +87091,7 @@ theorem PathBDirectFullInputBundleAFZ.to_target
 
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT ONE-BUNDLE CAPSTONE, theorem form.** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFullInputBundleAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (H : PathBDirectFullInputBundleAFZ Dzero) :
     XiPullbackAntiHerglotzTarget :=
   H.to_target
@@ -87100,7 +87099,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFullInputBundleAFZ
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (split canonical AFZ
 Stieltjes inputs, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_splitStieltjes_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -87111,7 +87110,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_splitStieltjes_turingBun
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (split canonical AFZ
 Stieltjes inputs, raw Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_splitStieltjes_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero)
     (hTuring :
@@ -87119,14 +87118,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_splitStieltjes_turingEnv
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (PathBDirectFullInputBundleAFZ.of_splitStieltjes_envelopes
@@ -87135,7 +87134,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_splitStieltjes_turingEnv
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (unified canonical AFZ
 Stieltjes source, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_stieltjesSource_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -87146,7 +87145,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_stieltjesSource_turingBu
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (unified canonical AFZ
 Stieltjes source, raw Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_stieltjesSource_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero)
     (hTuring :
@@ -87154,14 +87153,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_stieltjesSource_turingEn
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (PathBDirectFullInputBundleAFZ.of_stieltjesSource_envelopes
@@ -87170,7 +87169,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_stieltjesSource_turingEn
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (source-level canonical
 Path B Stieltjes source, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_canonicalPathBStieltjesSource_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalPathBStieltjesSource Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -87181,7 +87180,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_canonicalPathBStieltjesS
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (source-level canonical
 Path B Stieltjes source, raw Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_canonicalPathBStieltjesSource_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalPathBStieltjesSource Dzero)
     (hTuring :
@@ -87189,14 +87188,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_canonicalPathBStieltjesS
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (PathBDirectFullInputBundleAFZ.of_canonicalPathBStieltjesSource_envelopes
@@ -87205,7 +87204,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_canonicalPathBStieltjesS
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (older unguarded canonical
 Stieltjes source, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_unguardedStieltjesSource_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSource Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -87216,7 +87215,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_unguardedStieltjesSource
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (older unguarded canonical
 Stieltjes source, raw Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_unguardedStieltjesSource_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSource Dzero)
     (hTuring :
@@ -87224,14 +87223,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_unguardedStieltjesSource
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (PathBDirectFullInputBundleAFZ.of_unguardedStieltjesSource_envelopes
@@ -87240,7 +87239,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_unguardedStieltjesSource
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (older unguarded canonical
 mid/high plus low Stieltjes data, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_unguardedMidHighLow_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEquality Dzero)
     (Hlow : CanonicalXiPullbackLowFirstZeroFormula Dzero)
@@ -87252,7 +87251,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_unguardedMidHighLow_turi
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (older unguarded canonical
 mid/high plus low Stieltjes data, raw Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_unguardedMidHighLow_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEquality Dzero)
     (Hlow : CanonicalXiPullbackLowFirstZeroFormula Dzero)
@@ -87261,14 +87260,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_unguardedMidHighLow_turi
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (PathBDirectFullInputBundleAFZ.of_unguardedMidHighLow_envelopes
@@ -87277,7 +87276,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_unguardedMidHighLow_turi
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (low-IBP canonical AFZ
 Stieltjes inputs, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_ibpStieltjes_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackIBPStieltjesInputsAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -87288,7 +87287,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_ibpStieltjes_turingBundl
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (low-IBP canonical AFZ
 Stieltjes inputs, raw Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_ibpStieltjes_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackIBPStieltjesInputsAFZ Dzero)
     (hTuring :
@@ -87296,14 +87295,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_ibpStieltjes_turingEnvel
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (PathBDirectFullInputBundleAFZ.of_ibpStieltjes_envelopes
@@ -87312,7 +87311,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_ibpStieltjes_turingEnvel
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (low zero-split canonical
 AFZ Stieltjes inputs, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_zeroSplitStieltjes_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackZeroSplitStieltjesInputsAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -87323,7 +87322,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_zeroSplitStieltjes_turin
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (low zero-split canonical
 AFZ Stieltjes inputs, raw Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_zeroSplitStieltjes_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackZeroSplitStieltjesInputsAFZ Dzero)
     (hTuring :
@@ -87331,14 +87330,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_zeroSplitStieltjes_turin
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (PathBDirectFullInputBundleAFZ.of_zeroSplitStieltjes_envelopes
@@ -87347,7 +87346,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_zeroSplitStieltjes_turin
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (atomic cloud/tail canonical
 AFZ Stieltjes inputs, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_cloudTailStieltjes_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {finiteCloud tail : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst :
@@ -87361,7 +87360,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_cloudTailStieltjes_turin
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (atomic cloud/tail canonical
 AFZ Stieltjes inputs, raw Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_cloudTailStieltjes_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {finiteCloud tail : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst :
@@ -87372,14 +87371,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_cloudTailStieltjes_turin
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (PathBDirectFullInputBundleAFZ.of_cloudTailStieltjes_envelopes
@@ -87388,7 +87387,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_cloudTailStieltjes_turin
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (completed-ξ source-level
 AFZ Stieltjes source, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_completedXiSourceStieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (Hst :
@@ -87402,7 +87401,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_completedXiSourceStieltj
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (completed-ξ source-level
 AFZ Stieltjes source, raw Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_completedXiSourceStieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (Hst :
@@ -87413,14 +87412,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_completedXiSourceStieltj
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (PathBDirectFullInputBundleAFZ.of_completedXiSource_envelopes
@@ -87429,7 +87428,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_completedXiSourceStieltj
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (completed-ξ Hadamard product
 data + AFZ Stieltjes source, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_hadamardProductData_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : CompletedXiHadamardProductData)
     (Hst :
@@ -87445,7 +87444,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_hadamardProductData_stie
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (completed-ξ Hadamard product
 data + AFZ Stieltjes source, raw Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_hadamardProductData_stieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : CompletedXiHadamardProductData)
     (Hst :
@@ -87458,14 +87457,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_hadamardProductData_stie
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (PathBDirectFullInputBundleAFZ.of_hadamardProductData_envelopes
@@ -87474,7 +87473,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_hadamardProductData_stie
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (classical Path B analytic
 inputs + AFZ Stieltjes source, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_classicalPathBAnalyticInputs_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : ClassicalPathBAnalyticInputs ι)
@@ -87490,7 +87489,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_classicalPathBAnalyticIn
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (classical Path B analytic
 inputs + AFZ Stieltjes source, raw Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_classicalPathBAnalyticInputs_stieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : ClassicalPathBAnalyticInputs ι)
@@ -87503,14 +87502,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_classicalPathBAnalyticIn
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (PathBDirectFullInputBundleAFZ.of_classicalPathBAnalyticInputs_envelopes
@@ -87519,7 +87518,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_classicalPathBAnalyticIn
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (concrete completed-ξ
 Hadamard inputs + AFZ Stieltjes source, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_concreteCompletedXiHadamard_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : ConcreteCompletedXiHadamardInputs ι)
@@ -87535,7 +87534,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_concreteCompletedXiHadam
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (concrete completed-ξ
 Hadamard inputs + AFZ Stieltjes source, raw Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_concreteCompletedXiHadamard_stieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : ConcreteCompletedXiHadamardInputs ι)
@@ -87548,14 +87547,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_concreteCompletedXiHadam
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (PathBDirectFullInputBundleAFZ.of_concreteCompletedXiHadamardInputs_envelopes
@@ -87564,7 +87563,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_concreteCompletedXiHadam
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (completed-ξ classical
 Hadamard theorem + AFZ Stieltjes source, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_completedXiClassicalHadamard_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : CompletedXiClassicalHadamardTheorem ι)
@@ -87581,7 +87580,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_completedXiClassicalHada
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (completed-ξ classical
 Hadamard theorem + AFZ Stieltjes source, raw Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_completedXiClassicalHadamard_stieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : CompletedXiClassicalHadamardTheorem ι)
@@ -87595,14 +87594,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_completedXiClassicalHada
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (PathBDirectFullInputBundleAFZ.of_completedXiClassicalHadamard_envelopes
@@ -87611,7 +87610,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_completedXiClassicalHada
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (entire-ξ log-derivative
 source + AFZ Stieltjes source, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_entireXiSource_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : EntireXiLogDerivativeSourceAFZ)
     (Hst :
@@ -87628,7 +87627,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_entireXiSource_stieltjes
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (entire-ξ log-derivative
 source + AFZ Stieltjes source, raw Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_entireXiSource_stieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : EntireXiLogDerivativeSourceAFZ)
     (Hst :
@@ -87642,14 +87641,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_entireXiSource_stieltjes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (PathBDirectFullInputBundleAFZ.of_entireXiSource_envelopes
@@ -87658,7 +87657,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_entireXiSource_stieltjes
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (`{ξ ≠ 0}` Hadamard LUC
 data + AFZ Stieltjes source, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_lucOnXiNonzeroHadamard_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -87682,7 +87681,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_lucOnXiNonzeroHadamard_s
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (`{ξ ≠ 0}` Hadamard LUC
 data + AFZ Stieltjes source, raw Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_lucOnXiNonzeroHadamard_stieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -87702,14 +87701,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_lucOnXiNonzeroHadamard_s
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (PathBDirectFullInputBundleAFZ.of_lucOnXiNonzeroHadamard_envelopes
@@ -87719,7 +87718,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_lucOnXiNonzeroHadamard_s
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (arbitrary-region Hadamard
 LUC data + AFZ Stieltjes source, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_lucLogDerivDataHadamard_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -87745,7 +87744,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_lucLogDerivDataHadamard_
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FULL CAPSTONE (arbitrary-region Hadamard
 LUC data + AFZ Stieltjes source, raw Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_lucLogDerivDataHadamard_stieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -87767,14 +87766,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_lucLogDerivDataHadamard_
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (PathBDirectFullInputBundleAFZ.of_lucLogDerivDataHadamard_envelopes
@@ -87784,7 +87783,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBDirectFull_lucLogDerivDataHadamard_
 /-- 🌟🌟🌟 **PROVED — lower a source-level full input bundle to the direct
 AFZ full input bundle.** -/
 noncomputable def PathBSourceFullInputBundle.to_directFull
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBSourceFullInputBundle Dzero) :
     PathBDirectFullInputBundleAFZ Dzero :=
   ⟨PathBDirectNonTuringInputsAFZ.of_sourceInputs H.nonTuring, H.turing⟩
@@ -87792,7 +87791,7 @@ noncomputable def PathBSourceFullInputBundle.to_directFull
 /-- 🌟🌟🌟 **PROVED — lower a publication-level full input bundle to the
 source-level full input bundle.** -/
 noncomputable def PathBFullInputBundle.to_sourceFull
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (H : PathBFullInputBundle Dzero ι) :
     PathBSourceFullInputBundle Dzero :=
@@ -87803,7 +87802,7 @@ noncomputable def PathBFullInputBundle.to_sourceFull
 /-- 🌟🌟🌟 **PROVED — lower a publication-level full input bundle directly
 to the direct AFZ full input bundle.** -/
 noncomputable def PathBFullInputBundle.to_directFull
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (H : PathBFullInputBundle Dzero ι) :
     PathBDirectFullInputBundleAFZ Dzero :=
@@ -87812,7 +87811,7 @@ noncomputable def PathBFullInputBundle.to_directFull
 /-- 🌟🌟🌟 **PROVED — named constructor lowering a source-level full input
 bundle into the direct AFZ full input bundle.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_sourceFullInputBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBSourceFullInputBundle Dzero) :
     PathBDirectFullInputBundleAFZ Dzero :=
   H.to_directFull
@@ -87820,7 +87819,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_sourceFullInputBundle
 /-- 🌟🌟🌟 **PROVED — named constructor lowering a publication-level full
 input bundle into the direct AFZ full input bundle.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_fullInputBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (H : PathBFullInputBundle Dzero ι) :
     PathBDirectFullInputBundleAFZ Dzero :=
@@ -87830,7 +87829,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_fullInputBundle
 Hadamard theorem, publication-level Stieltjes explicit-formula inputs,
 and bundled Turing envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_entireHadamard_classicalStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -87851,7 +87850,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_entireHadamard_classicalStiel
 Hadamard theorem, canonical split Stieltjes inputs, and bundled Turing
 envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_entireHadamard_stieltjesInputs
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -87870,7 +87869,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_entireHadamard_stieltjesInput
 Hadamard theorem, the unified AFZ Stieltjes equality source, and bundled
 Turing envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_entireHadamard_stieltjesEqualitySourceAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -87889,7 +87888,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_entireHadamard_stieltjesEqual
 Hadamard theorem, publication-level Stieltjes explicit-formula inputs,
 and raw Turing envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_entireHadamard_classicalStieltjes_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -87905,14 +87904,14 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_entireHadamard_classicalStiel
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_entireHadamard_classicalStieltjes
@@ -87923,7 +87922,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_entireHadamard_classicalStiel
 Hadamard theorem, canonical split Stieltjes inputs, and raw Turing
 envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_entireHadamard_stieltjesInputs_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -87937,14 +87936,14 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_entireHadamard_stieltjesInput
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_entireHadamard_stieltjesInputs
@@ -87955,7 +87954,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_entireHadamard_stieltjesInput
 Hadamard theorem, the unified AFZ Stieltjes equality source, and raw
 Turing envelopes.** -/
 noncomputable def PathBDirectFullInputBundleAFZ.of_entireHadamard_stieltjesEqualitySourceAFZ_envelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -87969,14 +87968,14 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_entireHadamard_stieltjesEqual
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   PathBDirectFullInputBundleAFZ.of_entireHadamard_stieltjesEqualitySourceAFZ
@@ -87986,7 +87985,7 @@ noncomputable def PathBDirectFullInputBundleAFZ.of_entireHadamard_stieltjesEqual
 /-- 🌟🌟🌟🌟🌟 **PATH B SOURCE ONE-BUNDLE CAPSTONE through the direct AFZ
 route.** -/
 theorem PathBSourceFullInputBundle.to_target_direct
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBSourceFullInputBundle Dzero) :
     XiPullbackAntiHerglotzTarget :=
   H.to_directFull.to_target
@@ -87994,7 +87993,7 @@ theorem PathBSourceFullInputBundle.to_target_direct
 /-- 🌟🌟🌟🌟🌟 **PATH B SOURCE ONE-BUNDLE CAPSTONE through the direct AFZ
 route, theorem form.** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBSourceFullInputBundle_direct
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (H : PathBSourceFullInputBundle Dzero) :
     XiPullbackAntiHerglotzTarget :=
   H.to_target_direct
@@ -88002,7 +88001,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBSourceFullInputBundle_direct
 /-- 🌟🌟🌟🌟🌟 **PATH B PUBLICATION ONE-BUNDLE CAPSTONE through the direct
 AFZ route.** -/
 noncomputable def PathBFullInputBundle.to_target_direct
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (H : PathBFullInputBundle Dzero ι) :
     XiPullbackAntiHerglotzTarget :=
@@ -88011,7 +88010,7 @@ noncomputable def PathBFullInputBundle.to_target_direct
 /-- 🌟🌟🌟🌟🌟 **PATH B PUBLICATION ONE-BUNDLE CAPSTONE through the direct
 AFZ route, theorem form.** -/
 noncomputable def XiPullbackAntiHerglotzTarget_of_pathBFullInputBundle_direct
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (H : PathBFullInputBundle Dzero ι) :
     XiPullbackAntiHerglotzTarget :=
@@ -88023,7 +88022,7 @@ This routes the earlier completed-ξ source bundle through the direct
 pullback non-Turing bundle, using the generic source-to-direct
 log-derivative bridge. -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBSourceInputBundles_direct
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (HnonTuring : PathBNonTuringSourceInputs Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
     XiPullbackAntiHerglotzTarget :=
@@ -88034,7 +88033,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBSourceInputBundles_direct
 
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE from the entire-ξ non-Turing bundle.** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (HnonTuring : PathBNonTuringInputs Dzero ι)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -88048,7 +88047,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE from the entire-ξ non-Turing bundle,
 bundled Turing envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (HnonTuring : PathBNonTuringInputs Dzero ι)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -88059,7 +88058,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct_turingBundle
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE from the entire-ξ non-Turing bundle,
 unbundled Turing envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (HnonTuring : PathBNonTuringInputs Dzero ι)
     (hTuring :
@@ -88067,14 +88066,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct
@@ -88085,7 +88084,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct_turingEnvelopes
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT SOURCE-BUNDLE CAPSTONE, bundled Turing
 envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBSourceInputBundles_direct_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (HnonTuring : PathBNonTuringSourceInputs Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
     XiPullbackAntiHerglotzTarget :=
@@ -88095,21 +88094,21 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBSourceInputBundles_direct_turingBun
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT SOURCE-BUNDLE CAPSTONE, unbundled Turing
 envelopes.** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBSourceInputBundles_direct_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (HnonTuring : PathBNonTuringSourceInputs Dzero)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_pathBSourceInputBundles_direct
@@ -88120,7 +88119,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBSourceInputBundles_direct_turingEnv
 /-- 🌟🌟🌟 **PROVED — method form of the source-bundle capstone with
 bundled Turing envelopes.** -/
 theorem PathBNonTuringSourceInputs.to_target_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBNonTuringSourceInputs Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
     XiPullbackAntiHerglotzTarget :=
@@ -88130,21 +88129,21 @@ theorem PathBNonTuringSourceInputs.to_target_turingBundle
 /-- 🌟🌟🌟 **PROVED — method form of the source-bundle capstone with
 unbundled Turing envelopes.** -/
 theorem PathBNonTuringSourceInputs.to_target_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBNonTuringSourceInputs Dzero)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   HnonTuring.to_target_turingBundle
@@ -88153,7 +88152,7 @@ theorem PathBNonTuringSourceInputs.to_target_turingEnvelopes
 /-- 🌟🌟🌟 **PROVED — method form of the entire-ξ bundle capstone with
 bundled Turing envelopes.** -/
 theorem PathBNonTuringInputs.to_target_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringInputs Dzero ι)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -88164,7 +88163,7 @@ theorem PathBNonTuringInputs.to_target_turingBundle
 /-- 🌟🌟🌟 **PROVED — method form of the entire-ξ bundle capstone with
 unbundled Turing envelopes.** -/
 theorem PathBNonTuringInputs.to_target_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringInputs Dzero ι)
     (hTuring :
@@ -88172,14 +88171,14 @@ theorem PathBNonTuringInputs.to_target_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   HnonTuring.to_target_turingBundle
@@ -88188,7 +88187,7 @@ theorem PathBNonTuringInputs.to_target_turingEnvelopes
 /-- 🌟🌟🌟 **PROVED — raw source components feed the source-bundle target
 with bundled Turing envelopes.** -/
 theorem PathBNonTuringSourceRawComponents.to_target_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
     XiPullbackAntiHerglotzTarget :=
@@ -88197,21 +88196,21 @@ theorem PathBNonTuringSourceRawComponents.to_target_turingBundle
 /-- 🌟🌟🌟 **PROVED — raw source components feed the source-bundle target
 with unbundled Turing envelopes.** -/
 theorem PathBNonTuringSourceRawComponents.to_target_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   HnonTuring.to_sourceInputs.to_target_turingEnvelopes
@@ -88220,7 +88219,7 @@ theorem PathBNonTuringSourceRawComponents.to_target_turingEnvelopes
 /-- 🌟🌟🌟 **PROVED — raw publication components feed the two-bundle target
 with bundled Turing envelopes.** -/
 theorem PathBNonTuringRawComponents.to_target_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -88230,7 +88229,7 @@ theorem PathBNonTuringRawComponents.to_target_turingBundle
 /-- 🌟🌟🌟 **PROVED — raw publication components feed the two-bundle target
 with unbundled Turing envelopes.** -/
 theorem PathBNonTuringRawComponents.to_target_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (hTuring :
@@ -88238,14 +88237,14 @@ theorem PathBNonTuringRawComponents.to_target_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   HnonTuring.to_inputs.to_target_turingEnvelopes
@@ -88254,7 +88253,7 @@ theorem PathBNonTuringRawComponents.to_target_turingEnvelopes
 /-- 🌟🌟🌟 **PROVED — method form of the source-bundle lowering to the
 direct canonical non-Turing bundle.** -/
 theorem PathBNonTuringSourceInputs.to_directAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBNonTuringSourceInputs Dzero) :
     PathBDirectNonTuringInputsAFZ Dzero :=
   PathBDirectNonTuringInputsAFZ.of_sourceInputs H
@@ -88262,7 +88261,7 @@ theorem PathBNonTuringSourceInputs.to_directAFZ
 /-- 🌟🌟🌟 **PROVED — method form of the entire-ξ bundle lowering to the
 direct canonical non-Turing bundle.** -/
 theorem PathBNonTuringInputs.to_directAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (H : PathBNonTuringInputs Dzero ι) :
     PathBDirectNonTuringInputsAFZ Dzero :=
@@ -88271,7 +88270,7 @@ theorem PathBNonTuringInputs.to_directAFZ
 /-- 🌟🌟🌟 **PROVED — raw source components lower to the direct canonical
 non-Turing bundle.** -/
 theorem PathBNonTuringSourceRawComponents.to_directAFZ
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (H : PathBNonTuringSourceRawComponents Dzero) :
     PathBDirectNonTuringInputsAFZ Dzero :=
   H.to_sourceInputs.to_directAFZ
@@ -88279,7 +88278,7 @@ theorem PathBNonTuringSourceRawComponents.to_directAFZ
 /-- 🌟🌟🌟 **PROVED — raw publication components lower to the direct
 canonical non-Turing bundle.** -/
 theorem PathBNonTuringRawComponents.to_directAFZ
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (H : PathBNonTuringRawComponents Dzero ι) :
     PathBDirectNonTuringInputsAFZ Dzero :=
@@ -88288,7 +88287,7 @@ theorem PathBNonTuringRawComponents.to_directAFZ
 /-- 🌟🌟🌟 **PROVED — method form of the direct non-Turing capstone with
 bundled Turing envelopes.** -/
 theorem PathBDirectNonTuringInputsAFZ.to_target_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBDirectNonTuringInputsAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
     XiPullbackAntiHerglotzTarget :=
@@ -88298,21 +88297,21 @@ theorem PathBDirectNonTuringInputsAFZ.to_target_turingBundle
 /-- 🌟🌟🌟 **PROVED — method form of the direct non-Turing capstone with
 unbundled Turing envelopes.** -/
 theorem PathBDirectNonTuringInputsAFZ.to_target_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBDirectNonTuringInputsAFZ Dzero)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_directNonTuringInputsAFZ_turingEnvelopes
@@ -88321,7 +88320,7 @@ theorem PathBDirectNonTuringInputsAFZ.to_target_turingEnvelopes
 /-- 🌟🌟🌟 **PROVED — method form: source-level canonical Path B Stieltjes
 source feeds the direct target with bundled Turing envelopes.** -/
 theorem CanonicalPathBStieltjesSource.to_target_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalPathBStieltjesSource Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -88332,7 +88331,7 @@ theorem CanonicalPathBStieltjesSource.to_target_turingBundle
 /-- 🌟🌟🌟 **PROVED — method form: source-level canonical Path B Stieltjes
 source feeds the direct target with unbundled Turing envelopes.** -/
 theorem CanonicalPathBStieltjesSource.to_target_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalPathBStieltjesSource Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -88340,14 +88339,14 @@ theorem CanonicalPathBStieltjesSource.to_target_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (Hst.to_directNonTuringInputs h_Z_ge_15).to_target_turingEnvelopes
@@ -88356,7 +88355,7 @@ theorem CanonicalPathBStieltjesSource.to_target_turingEnvelopes
 /-- 🌟🌟🌟 **PROVED — method form: unified canonical Stieltjes source
 feeds the direct target with bundled Turing envelopes.** -/
 theorem CanonicalXiPullbackStieltjesSourceAFZ.to_target_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -88367,7 +88366,7 @@ theorem CanonicalXiPullbackStieltjesSourceAFZ.to_target_turingBundle
 /-- 🌟🌟🌟 **PROVED — method form: unified canonical Stieltjes source
 feeds the direct target with unbundled Turing envelopes.** -/
 theorem CanonicalXiPullbackStieltjesSourceAFZ.to_target_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -88375,14 +88374,14 @@ theorem CanonicalXiPullbackStieltjesSourceAFZ.to_target_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (Hst.to_directNonTuringInputs h_Z_ge_15).to_target_turingEnvelopes
@@ -88391,7 +88390,7 @@ theorem CanonicalXiPullbackStieltjesSourceAFZ.to_target_turingEnvelopes
 /-- 🌟🌟🌟 **PROVED — method form: split canonical Stieltjes inputs feed
 the direct target with bundled Turing envelopes.** -/
 theorem CanonicalXiPullbackSplitStieltjesInputsAFZ.to_target_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -88402,7 +88401,7 @@ theorem CanonicalXiPullbackSplitStieltjesInputsAFZ.to_target_turingBundle
 /-- 🌟🌟🌟 **PROVED — method form: split canonical Stieltjes inputs feed
 the direct target with unbundled Turing envelopes.** -/
 theorem CanonicalXiPullbackSplitStieltjesInputsAFZ.to_target_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -88410,14 +88409,14 @@ theorem CanonicalXiPullbackSplitStieltjesInputsAFZ.to_target_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (Hst.to_directNonTuringInputs h_Z_ge_15).to_target_turingEnvelopes
@@ -88426,7 +88425,7 @@ theorem CanonicalXiPullbackSplitStieltjesInputsAFZ.to_target_turingEnvelopes
 /-- 🌟🌟🌟 **PROVED — method form: canonical low-IBP Stieltjes inputs feed
 the direct target with bundled Turing envelopes.** -/
 theorem CanonicalXiPullbackIBPStieltjesInputsAFZ.to_target_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalXiPullbackIBPStieltjesInputsAFZ Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -88437,7 +88436,7 @@ theorem CanonicalXiPullbackIBPStieltjesInputsAFZ.to_target_turingBundle
 /-- 🌟🌟🌟 **PROVED — method form: canonical low-IBP Stieltjes inputs feed
 the direct target with unbundled Turing envelopes.** -/
 theorem CanonicalXiPullbackIBPStieltjesInputsAFZ.to_target_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalXiPullbackIBPStieltjesInputsAFZ Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -88445,14 +88444,14 @@ theorem CanonicalXiPullbackIBPStieltjesInputsAFZ.to_target_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (Hst.to_directNonTuringInputs h_Z_ge_15).to_target_turingEnvelopes
@@ -88461,7 +88460,7 @@ theorem CanonicalXiPullbackIBPStieltjesInputsAFZ.to_target_turingEnvelopes
 /-- 🌟🌟🌟 **PROVED — method form: canonical zero-split Stieltjes inputs
 feed the direct target with bundled Turing envelopes.** -/
 theorem CanonicalXiPullbackZeroSplitStieltjesInputsAFZ.to_target_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalXiPullbackZeroSplitStieltjesInputsAFZ Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -88472,7 +88471,7 @@ theorem CanonicalXiPullbackZeroSplitStieltjesInputsAFZ.to_target_turingBundle
 /-- 🌟🌟🌟 **PROVED — method form: canonical zero-split Stieltjes inputs
 feed the direct target with unbundled Turing envelopes.** -/
 theorem CanonicalXiPullbackZeroSplitStieltjesInputsAFZ.to_target_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (Hst : CanonicalXiPullbackZeroSplitStieltjesInputsAFZ Dzero)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -88480,14 +88479,14 @@ theorem CanonicalXiPullbackZeroSplitStieltjesInputsAFZ.to_target_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (Hst.to_directNonTuringInputs h_Z_ge_15).to_target_turingEnvelopes
@@ -88496,7 +88495,7 @@ theorem CanonicalXiPullbackZeroSplitStieltjesInputsAFZ.to_target_turingEnvelopes
 /-- 🌟🌟🌟 **PROVED — method form: canonical cloud/tail Stieltjes inputs
 feed the direct target with bundled Turing envelopes.** -/
 theorem CanonicalXiPullbackCloudTailStieltjesInputsAFZ.to_target_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {finiteCloud tail : ℂ → ℂ}
     (Hst :
       CanonicalXiPullbackCloudTailStieltjesInputsAFZ
@@ -88510,7 +88509,7 @@ theorem CanonicalXiPullbackCloudTailStieltjesInputsAFZ.to_target_turingBundle
 /-- 🌟🌟🌟 **PROVED — method form: canonical cloud/tail Stieltjes inputs
 feed the direct target with unbundled Turing envelopes.** -/
 theorem CanonicalXiPullbackCloudTailStieltjesInputsAFZ.to_target_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {finiteCloud tail : ℂ → ℂ}
     (Hst :
       CanonicalXiPullbackCloudTailStieltjesInputsAFZ
@@ -88521,14 +88520,14 @@ theorem CanonicalXiPullbackCloudTailStieltjesInputsAFZ.to_target_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (Hst.to_directNonTuringInputs h_Z_ge_15).to_target_turingEnvelopes
@@ -88536,7 +88535,7 @@ theorem CanonicalXiPullbackCloudTailStieltjesInputsAFZ.to_target_turingEnvelopes
 
 /-- 🌟🌟🌟 **PROVED — method form of the source-bundle direct capstone.** -/
 theorem PathBNonTuringSourceInputs.to_target_direct_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBNonTuringSourceInputs Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
     XiPullbackAntiHerglotzTarget :=
@@ -88546,21 +88545,21 @@ theorem PathBNonTuringSourceInputs.to_target_direct_turingBundle
 /-- 🌟🌟🌟 **PROVED — method form of the source-bundle direct capstone with
 unbundled Turing envelopes.** -/
 theorem PathBNonTuringSourceInputs.to_target_direct_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBNonTuringSourceInputs Dzero)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_pathBSourceInputBundles_direct_turingEnvelopes
@@ -88568,7 +88567,7 @@ theorem PathBNonTuringSourceInputs.to_target_direct_turingEnvelopes
 
 /-- 🌟🌟🌟 **PROVED — method form of the entire-ξ bundle direct capstone.** -/
 theorem PathBNonTuringInputs.to_target_direct_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringInputs Dzero ι)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -88579,7 +88578,7 @@ theorem PathBNonTuringInputs.to_target_direct_turingBundle
 /-- 🌟🌟🌟 **PROVED — method form of the entire-ξ bundle direct capstone
 with unbundled Turing envelopes.** -/
 theorem PathBNonTuringInputs.to_target_direct_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringInputs Dzero ι)
     (hTuring :
@@ -88587,14 +88586,14 @@ theorem PathBNonTuringInputs.to_target_direct_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct_turingEnvelopes
@@ -88603,7 +88602,7 @@ theorem PathBNonTuringInputs.to_target_direct_turingEnvelopes
 /-- 🌟🌟🌟 **PROVED — raw source components assemble the source-level
 full input bundle.** -/
 def PathBNonTuringSourceRawComponents.to_sourceFullBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
     PathBSourceFullInputBundle Dzero :=
@@ -88612,7 +88611,7 @@ def PathBNonTuringSourceRawComponents.to_sourceFullBundle
 /-- 🌟🌟🌟 **PROVED — raw source components assemble the direct AFZ full
 input bundle.** -/
 noncomputable def PathBNonTuringSourceRawComponents.to_directFullBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
     PathBDirectFullInputBundleAFZ Dzero :=
@@ -88621,21 +88620,21 @@ noncomputable def PathBNonTuringSourceRawComponents.to_directFullBundle
 /-- 🌟🌟🌟 **PROVED — raw source components assemble the source-level full
 bundle directly from raw Turing envelopes.** -/
 def PathBNonTuringSourceRawComponents.to_sourceFullBundle_envelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBSourceFullInputBundle Dzero :=
   HnonTuring.to_sourceFullBundle
@@ -88644,7 +88643,7 @@ def PathBNonTuringSourceRawComponents.to_sourceFullBundle_envelopes
 /-- 🌟🌟🌟 **PROVED — raw source components survive assembly into a
 source-level full bundle.** -/
 @[simp] theorem PathBNonTuringSourceRawComponents.to_sourceFullBundle_to_rawComponents
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
     (HnonTuring.to_sourceFullBundle Hturing).to_rawComponents = HnonTuring := by
@@ -88654,21 +88653,21 @@ source-level full bundle.** -/
 /-- 🌟🌟🌟 **PROVED — raw source components survive source full-bundle
 assembly from raw Turing envelopes.** -/
 @[simp] theorem PathBNonTuringSourceRawComponents.to_sourceFullBundle_envelopes_to_rawComponents
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     (HnonTuring.to_sourceFullBundle_envelopes hTuring hHighLog).to_rawComponents
       = HnonTuring := by
@@ -88678,21 +88677,21 @@ assembly from raw Turing envelopes.** -/
 /-- 🌟🌟🌟 **PROVED — raw source components assemble the direct AFZ full
 bundle directly from raw Turing envelopes.** -/
 noncomputable def PathBNonTuringSourceRawComponents.to_directFullBundle_envelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   (HnonTuring.to_sourceFullBundle_envelopes hTuring hHighLog).to_directFull
@@ -88700,7 +88699,7 @@ noncomputable def PathBNonTuringSourceRawComponents.to_directFullBundle_envelope
 /-- 🌟🌟🌟🌟 **PROVED — raw source components plus bundled Turing envelopes
 feed the source full-bundle target.** -/
 theorem PathBNonTuringSourceRawComponents.to_target_full_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
     XiPullbackAntiHerglotzTarget :=
@@ -88709,21 +88708,21 @@ theorem PathBNonTuringSourceRawComponents.to_target_full_turingBundle
 /-- 🌟🌟🌟🌟 **PROVED — raw source components plus raw Turing envelopes
 feed the source full-bundle target.** -/
 theorem PathBNonTuringSourceRawComponents.to_target_full_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (HnonTuring.to_sourceFullBundle_envelopes hTuring hHighLog).to_target
@@ -88731,7 +88730,7 @@ theorem PathBNonTuringSourceRawComponents.to_target_full_turingEnvelopes
 /-- 🌟🌟🌟🌟 **PROVED — raw source components plus bundled Turing envelopes
 feed the direct AFZ full-bundle target.** -/
 theorem PathBNonTuringSourceRawComponents.to_target_directFull_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
     XiPullbackAntiHerglotzTarget :=
@@ -88740,21 +88739,21 @@ theorem PathBNonTuringSourceRawComponents.to_target_directFull_turingBundle
 /-- 🌟🌟🌟🌟 **PROVED — raw source components plus raw Turing envelopes feed
 the direct AFZ full-bundle target.** -/
 theorem PathBNonTuringSourceRawComponents.to_target_directFull_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (HnonTuring.to_directFullBundle_envelopes hTuring hHighLog).to_target
@@ -88762,7 +88761,7 @@ theorem PathBNonTuringSourceRawComponents.to_target_directFull_turingEnvelopes
 /-- 🌟🌟🌟 **PROVED — raw publication components assemble the
 publication-level full input bundle.** -/
 def PathBNonTuringRawComponents.to_fullBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -88772,7 +88771,7 @@ def PathBNonTuringRawComponents.to_fullBundle
 /-- 🌟🌟🌟 **PROVED — raw publication components assemble the source-level
 full input bundle.** -/
 noncomputable def PathBNonTuringRawComponents.to_sourceFullBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -88782,7 +88781,7 @@ noncomputable def PathBNonTuringRawComponents.to_sourceFullBundle
 /-- 🌟🌟🌟 **PROVED — raw publication components assemble the direct AFZ
 full input bundle.** -/
 noncomputable def PathBNonTuringRawComponents.to_directFullBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -88792,7 +88791,7 @@ noncomputable def PathBNonTuringRawComponents.to_directFullBundle
 /-- 🌟🌟🌟 **PROVED — raw publication components assemble the
 publication-level full bundle directly from raw Turing envelopes.** -/
 def PathBNonTuringRawComponents.to_fullBundle_envelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (hTuring :
@@ -88800,14 +88799,14 @@ def PathBNonTuringRawComponents.to_fullBundle_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBFullInputBundle Dzero ι :=
   HnonTuring.to_fullBundle
@@ -88816,7 +88815,7 @@ def PathBNonTuringRawComponents.to_fullBundle_envelopes
 /-- 🌟🌟🌟 **PROVED — raw publication components survive assembly into a
 publication-level full bundle.** -/
 @[simp] theorem PathBNonTuringRawComponents.to_fullBundle_to_rawComponents
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -88827,7 +88826,7 @@ publication-level full bundle.** -/
 /-- 🌟🌟🌟 **PROVED — raw publication components survive full-bundle
 assembly from raw Turing envelopes.** -/
 @[simp] theorem PathBNonTuringRawComponents.to_fullBundle_envelopes_to_rawComponents
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (hTuring :
@@ -88835,14 +88834,14 @@ assembly from raw Turing envelopes.** -/
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     (HnonTuring.to_fullBundle_envelopes hTuring hHighLog).to_rawComponents
       = HnonTuring := by
@@ -88852,7 +88851,7 @@ assembly from raw Turing envelopes.** -/
 /-- 🌟🌟🌟 **PROVED — raw publication components assemble the direct AFZ
 full bundle directly from raw Turing envelopes.** -/
 noncomputable def PathBNonTuringRawComponents.to_directFullBundle_envelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (hTuring :
@@ -88860,14 +88859,14 @@ noncomputable def PathBNonTuringRawComponents.to_directFullBundle_envelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     PathBDirectFullInputBundleAFZ Dzero :=
   (HnonTuring.to_fullBundle_envelopes hTuring hHighLog).to_directFull
@@ -88875,7 +88874,7 @@ noncomputable def PathBNonTuringRawComponents.to_directFullBundle_envelopes
 /-- 🌟🌟🌟🌟 **PROVED — raw publication components plus bundled Turing
 envelopes feed the publication full-bundle target.** -/
 theorem PathBNonTuringRawComponents.to_target_full_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -88885,7 +88884,7 @@ theorem PathBNonTuringRawComponents.to_target_full_turingBundle
 /-- 🌟🌟🌟🌟 **PROVED — raw publication components plus raw Turing
 envelopes feed the publication full-bundle target.** -/
 theorem PathBNonTuringRawComponents.to_target_full_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (hTuring :
@@ -88893,14 +88892,14 @@ theorem PathBNonTuringRawComponents.to_target_full_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (HnonTuring.to_fullBundle_envelopes hTuring hHighLog).to_target
@@ -88908,7 +88907,7 @@ theorem PathBNonTuringRawComponents.to_target_full_turingEnvelopes
 /-- 🌟🌟🌟🌟 **PROVED — raw publication components plus bundled Turing
 envelopes feed the direct AFZ full-bundle target.** -/
 theorem PathBNonTuringRawComponents.to_target_directFull_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -88918,7 +88917,7 @@ theorem PathBNonTuringRawComponents.to_target_directFull_turingBundle
 /-- 🌟🌟🌟🌟 **PROVED — raw publication components plus raw Turing
 envelopes feed the direct AFZ full-bundle target.** -/
 theorem PathBNonTuringRawComponents.to_target_directFull_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (hTuring :
@@ -88926,14 +88925,14 @@ theorem PathBNonTuringRawComponents.to_target_directFull_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   (HnonTuring.to_directFullBundle_envelopes hTuring hHighLog).to_target
@@ -88941,7 +88940,7 @@ theorem PathBNonTuringRawComponents.to_target_directFull_turingEnvelopes
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (source raw components through the
 source full bundle, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBSourceRawComponents_full_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
     XiPullbackAntiHerglotzTarget :=
@@ -88950,21 +88949,21 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBSourceRawComponents_full_turingBund
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (source raw components through the
 source full bundle, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBSourceRawComponents_full_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   HnonTuring.to_target_full_turingEnvelopes hTuring hHighLog
@@ -88972,7 +88971,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBSourceRawComponents_full_turingEnve
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (source raw components through the direct
 AFZ full bundle, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBSourceRawComponents_directFull_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
     XiPullbackAntiHerglotzTarget :=
@@ -88981,21 +88980,21 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBSourceRawComponents_directFull_turi
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (source raw components through the direct
 AFZ full bundle, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBSourceRawComponents_directFull_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   HnonTuring.to_target_directFull_turingEnvelopes hTuring hHighLog
@@ -89003,7 +89002,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBSourceRawComponents_directFull_turi
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (publication raw components through the
 publication full bundle, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_full_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -89013,7 +89012,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_full_turingBundle
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (publication raw components through the
 publication full bundle, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_full_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (hTuring :
@@ -89021,14 +89020,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_full_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   HnonTuring.to_target_full_turingEnvelopes hTuring hHighLog
@@ -89036,7 +89035,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_full_turingEnvelopes
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (publication raw components through the
 direct AFZ full bundle, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_directFull_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -89046,7 +89045,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_directFull_turingBund
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (publication raw components through the
 direct AFZ full bundle, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_directFull_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (hTuring :
@@ -89054,14 +89053,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_directFull_turingEnve
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   HnonTuring.to_target_directFull_turingEnvelopes hTuring hHighLog
@@ -89069,7 +89068,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_directFull_turingEnve
 /-- 🌟🌟🌟 **PROVED — raw source components feed the direct target with
 bundled Turing envelopes.** -/
 theorem PathBNonTuringSourceRawComponents.to_target_direct_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
     XiPullbackAntiHerglotzTarget :=
@@ -89078,21 +89077,21 @@ theorem PathBNonTuringSourceRawComponents.to_target_direct_turingBundle
 /-- 🌟🌟🌟 **PROVED — raw source components feed the direct target with
 unbundled Turing envelopes.** -/
 theorem PathBNonTuringSourceRawComponents.to_target_direct_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   HnonTuring.to_sourceInputs.to_target_direct_turingEnvelopes
@@ -89101,7 +89100,7 @@ theorem PathBNonTuringSourceRawComponents.to_target_direct_turingEnvelopes
 /-- 🌟🌟🌟 **PROVED — raw publication components feed the direct target with
 bundled Turing envelopes.** -/
 theorem PathBNonTuringRawComponents.to_target_direct_turingBundle
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -89111,7 +89110,7 @@ theorem PathBNonTuringRawComponents.to_target_direct_turingBundle
 /-- 🌟🌟🌟 **PROVED — raw publication components feed the direct target with
 unbundled Turing envelopes.** -/
 theorem PathBNonTuringRawComponents.to_target_direct_turingEnvelopes
-    {Dzero : Phase1IBP.OrderedFluctuationMeasureData}
+    {Dzero : OrderedFluctuationMeasureData}
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (hTuring :
@@ -89119,14 +89118,14 @@ theorem PathBNonTuringRawComponents.to_target_direct_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   HnonTuring.to_inputs.to_target_direct_turingEnvelopes
@@ -89135,7 +89134,7 @@ theorem PathBNonTuringRawComponents.to_target_direct_turingEnvelopes
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (source raw components + bundled Turing
 envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBSourceRawComponents_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
     XiPullbackAntiHerglotzTarget :=
@@ -89144,21 +89143,21 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBSourceRawComponents_turingBundle
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (source raw components + unbundled Turing
 envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBSourceRawComponents_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   HnonTuring.to_target_turingEnvelopes hTuring hHighLog
@@ -89166,7 +89165,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBSourceRawComponents_turingEnvelopes
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (publication raw components + bundled
 Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -89176,7 +89175,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_turingBundle
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (publication raw components + unbundled
 Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (hTuring :
@@ -89184,14 +89183,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   HnonTuring.to_target_turingEnvelopes hTuring hHighLog
@@ -89199,7 +89198,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_turingEnvelopes
 /-- 🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (source raw components + bundled
 Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBSourceRawComponents_direct_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
     XiPullbackAntiHerglotzTarget :=
@@ -89208,21 +89207,21 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBSourceRawComponents_direct_turingBu
 /-- 🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (source raw components + unbundled
 Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBSourceRawComponents_direct_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (HnonTuring : PathBNonTuringSourceRawComponents Dzero)
     (hTuring :
       ∀ {z : ℂ} {T u : ℝ},
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   HnonTuring.to_target_direct_turingEnvelopes hTuring hHighLog
@@ -89230,7 +89229,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBSourceRawComponents_direct_turingEn
 /-- 🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (publication raw components +
 bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_direct_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -89240,7 +89239,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_direct_turingBundle
 /-- 🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (publication raw components +
 unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_direct_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (HnonTuring : PathBNonTuringRawComponents Dzero ι)
     (hTuring :
@@ -89248,14 +89247,14 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_direct_turingEnvelope
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   HnonTuring.to_target_direct_turingEnvelopes hTuring hHighLog
@@ -89263,7 +89262,7 @@ theorem XiPullbackAntiHerglotzTarget_of_pathBRawComponents_direct_turingEnvelope
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (completed-ξ source-level AFZ
 Stieltjes source).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directCompletedXiSourceStieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (Hst :
@@ -89280,7 +89279,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directCompletedXiSourceStieltjesAFZ_turi
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (completed-ξ source-level AFZ
 Stieltjes source, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directCompletedXiSourceStieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : CompletedXiLogDerivativeSourceAFZ)
     (Hst :
@@ -89291,14 +89290,14 @@ theorem XiPullbackAntiHerglotzTarget_of_directCompletedXiSourceStieltjesAFZ_turi
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_directCompletedXiSourceStieltjesAFZ_turingBundle
@@ -89311,7 +89310,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directCompletedXiSourceStieltjesAFZ_turi
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (completed-ξ Hadamard product
 data + AFZ Stieltjes source).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directHadamardProductData_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : CompletedXiHadamardProductData)
     (Hst :
@@ -89331,7 +89330,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directHadamardProductData_stieltjesAFZ_t
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (classical Path B analytic inputs
 + AFZ Stieltjes source).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directClassicalPathBAnalyticInputs_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : ClassicalPathBAnalyticInputs ι)
@@ -89351,7 +89350,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directClassicalPathBAnalyticInputs_stiel
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (concrete completed-ξ Hadamard
 inputs + AFZ Stieltjes source).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directConcreteCompletedXiHadamard_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : ConcreteCompletedXiHadamardInputs ι)
@@ -89371,7 +89370,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directConcreteCompletedXiHadamard_stielt
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (publication completed-ξ Hadamard
 theorem + AFZ Stieltjes source).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directCompletedXiClassicalHadamard_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : CompletedXiClassicalHadamardTheorem ι)
@@ -89392,7 +89391,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directCompletedXiClassicalHadamard_stiel
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (entire-ξ log-derivative source
 + AFZ Stieltjes source).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directEntireXiSource_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : EntireXiLogDerivativeSourceAFZ)
     (Hst :
@@ -89414,7 +89413,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directEntireXiSource_stieltjesAFZ_turing
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (completed-ξ Hadamard product
 data + AFZ Stieltjes source, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directHadamardProductData_stieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : CompletedXiHadamardProductData)
     (Hst :
@@ -89427,14 +89426,14 @@ theorem XiPullbackAntiHerglotzTarget_of_directHadamardProductData_stieltjesAFZ_t
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_directHadamardProductData_stieltjesAFZ_turingBundle
@@ -89444,7 +89443,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directHadamardProductData_stieltjesAFZ_t
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (classical Path B analytic inputs
 + AFZ Stieltjes source, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directClassicalPathBAnalyticInputs_stieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : ClassicalPathBAnalyticInputs ι)
@@ -89457,14 +89456,14 @@ theorem XiPullbackAntiHerglotzTarget_of_directClassicalPathBAnalyticInputs_stiel
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_directClassicalPathBAnalyticInputs_stieltjesAFZ_turingBundle
@@ -89474,7 +89473,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directClassicalPathBAnalyticInputs_stiel
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (concrete completed-ξ Hadamard
 inputs + AFZ Stieltjes source, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directConcreteCompletedXiHadamard_stieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : ConcreteCompletedXiHadamardInputs ι)
@@ -89487,14 +89486,14 @@ theorem XiPullbackAntiHerglotzTarget_of_directConcreteCompletedXiHadamard_stielt
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_directConcreteCompletedXiHadamard_stieltjesAFZ_turingBundle
@@ -89504,7 +89503,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directConcreteCompletedXiHadamard_stielt
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (publication completed-ξ Hadamard
 theorem + AFZ Stieltjes source, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directCompletedXiClassicalHadamard_stieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : CompletedXiClassicalHadamardTheorem ι)
@@ -89518,14 +89517,14 @@ theorem XiPullbackAntiHerglotzTarget_of_directCompletedXiClassicalHadamard_stiel
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_directCompletedXiClassicalHadamard_stieltjesAFZ_turingBundle
@@ -89535,7 +89534,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directCompletedXiClassicalHadamard_stiel
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (entire-ξ log-derivative source
 + AFZ Stieltjes source, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directEntireXiSource_stieltjesAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hsrc : EntireXiLogDerivativeSourceAFZ)
     (Hst :
@@ -89549,14 +89548,14 @@ theorem XiPullbackAntiHerglotzTarget_of_directEntireXiSource_stieltjesAFZ_turing
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_directEntireXiSource_stieltjesAFZ_turingBundle
@@ -89566,7 +89565,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directEntireXiSource_stieltjesAFZ_turing
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (unified canonical AFZ Stieltjes
 source, routed through the direct non-Turing bundle).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directStieltjesSourceAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -89580,7 +89579,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directStieltjesSourceAFZ_turingBundle
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (unified canonical AFZ Stieltjes
 source, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directStieltjesSourceAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSourceAFZ Dzero)
     (hTuring :
@@ -89588,14 +89587,14 @@ theorem XiPullbackAntiHerglotzTarget_of_directStieltjesSourceAFZ_turingEnvelopes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_directStieltjesSourceAFZ_turingBundle
@@ -89607,7 +89606,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directStieltjesSourceAFZ_turingEnvelopes
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (source-level canonical Path B
 Stieltjes source).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directCanonicalPathBStieltjesSource_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalPathBStieltjesSource Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -89621,7 +89620,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directCanonicalPathBStieltjesSource_turi
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (source-level canonical Path B
 Stieltjes source, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directCanonicalPathBStieltjesSource_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalPathBStieltjesSource Dzero)
     (hTuring :
@@ -89629,14 +89628,14 @@ theorem XiPullbackAntiHerglotzTarget_of_directCanonicalPathBStieltjesSource_turi
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_directCanonicalPathBStieltjesSource_turingBundle
@@ -89648,7 +89647,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directCanonicalPathBStieltjesSource_turi
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (older unguarded canonical Stieltjes
 source).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directUnguardedStieltjesSource_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSource Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -89662,7 +89661,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directUnguardedStieltjesSource_turingBun
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (older unguarded canonical Stieltjes
 source, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directUnguardedStieltjesSource_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackStieltjesSource Dzero)
     (hTuring :
@@ -89670,14 +89669,14 @@ theorem XiPullbackAntiHerglotzTarget_of_directUnguardedStieltjesSource_turingEnv
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_directUnguardedStieltjesSource_turingBundle
@@ -89689,7 +89688,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directUnguardedStieltjesSource_turingEnv
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (older unguarded canonical split
 Stieltjes data).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directUnguardedMidHighLow_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEquality Dzero)
     (Hlow : CanonicalXiPullbackLowFirstZeroFormula Dzero)
@@ -89704,7 +89703,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directUnguardedMidHighLow_turingBundle
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (older unguarded canonical split
 Stieltjes data, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directUnguardedMidHighLow_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HmidHigh : CanonicalXiPullbackMidHighStieltjesEquality Dzero)
     (Hlow : CanonicalXiPullbackLowFirstZeroFormula Dzero)
@@ -89713,14 +89712,14 @@ theorem XiPullbackAntiHerglotzTarget_of_directUnguardedMidHighLow_turingEnvelope
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_directUnguardedMidHighLow_turingBundle
@@ -89732,7 +89731,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directUnguardedMidHighLow_turingEnvelope
 
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (split Stieltjes bundle).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directSplitStieltjesInputsAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -89746,7 +89745,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directSplitStieltjesInputsAFZ_turingBund
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (split Stieltjes bundle, unbundled
 Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directSplitStieltjesInputsAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackSplitStieltjesInputsAFZ Dzero)
     (hTuring :
@@ -89754,14 +89753,14 @@ theorem XiPullbackAntiHerglotzTarget_of_directSplitStieltjesInputsAFZ_turingEnve
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_directSplitStieltjesInputsAFZ_turingBundle
@@ -89772,7 +89771,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directSplitStieltjesInputsAFZ_turingEnve
 
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (low IBP bundle).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directIBPStieltjesInputsAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackIBPStieltjesInputsAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -89786,7 +89785,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directIBPStieltjesInputsAFZ_turingBundle
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (low IBP bundle, unbundled
 Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directIBPStieltjesInputsAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackIBPStieltjesInputsAFZ Dzero)
     (hTuring :
@@ -89794,14 +89793,14 @@ theorem XiPullbackAntiHerglotzTarget_of_directIBPStieltjesInputsAFZ_turingEnvelo
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_directIBPStieltjesInputsAFZ_turingBundle
@@ -89812,7 +89811,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directIBPStieltjesInputsAFZ_turingEnvelo
 
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (low zero-split bundle).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directZeroSplitStieltjesInputsAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackZeroSplitStieltjesInputsAFZ Dzero)
     (Hturing : PathBTuringEnvelopeInputs Dzero) :
@@ -89826,7 +89825,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directZeroSplitStieltjesInputsAFZ_turing
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (low zero-split bundle, unbundled
 Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directZeroSplitStieltjesInputsAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst : CanonicalXiPullbackZeroSplitStieltjesInputsAFZ Dzero)
     (hTuring :
@@ -89834,14 +89833,14 @@ theorem XiPullbackAntiHerglotzTarget_of_directZeroSplitStieltjesInputsAFZ_turing
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_directZeroSplitStieltjesInputsAFZ_turingBundle
@@ -89852,7 +89851,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directZeroSplitStieltjesInputsAFZ_turing
 
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (low cloud/tail bundle).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directCloudTailStieltjesInputsAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {finiteCloud tail : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst :
@@ -89869,7 +89868,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directCloudTailStieltjesInputsAFZ_turing
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT CAPSTONE (low cloud/tail bundle, unbundled
 Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_directCloudTailStieltjesInputsAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {finiteCloud tail : ℂ → ℂ}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hst :
@@ -89880,14 +89879,14 @@ theorem XiPullbackAntiHerglotzTarget_of_directCloudTailStieltjesInputsAFZ_turing
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_directCloudTailStieltjesInputsAFZ_turingBundle
@@ -89899,7 +89898,7 @@ theorem XiPullbackAntiHerglotzTarget_of_directCloudTailStieltjesInputsAFZ_turing
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (Hadamard + canonical Stieltjes,
 bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesInputs_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -89922,7 +89921,7 @@ bundled Turing envelopes).**
 This is the smallest Stieltjes-side input shape: one unified AFZ
 Stieltjes equality source, not the split mid/high/low bundle. -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesEqualitySourceAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -89942,7 +89941,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesEqualitySourceAF
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (Hadamard + unified AFZ Stieltjes source,
 unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesEqualitySourceAFZ_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -89956,14 +89955,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesEqualitySourceAF
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesEqualitySourceAFZ_turingBundle
@@ -89973,7 +89972,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesEqualitySourceAF
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (Hadamard + publication Stieltjes,
 bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_classicalStieltjes_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -89995,7 +89994,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_classicalStieltjes_turing
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (split mid/high + low IBP,
 bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowIBP_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90025,7 +90024,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowIBP_turingBun
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (split mid/high + low zero split,
 bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowZeroSplit_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90055,7 +90054,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowZeroSplit_tur
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (split mid/high + low cloud/tail,
 bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowCloudTail_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90087,7 +90086,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowCloudTail_tur
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (combined mid/high + low IBP,
 bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowIBP_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90112,7 +90111,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowIBP_turingB
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (combined mid/high + low zero split,
 bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowZeroSplit_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90137,7 +90136,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowZeroSplit_t
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (combined mid/high + low cloud/tail,
 bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowCloudTail_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90164,7 +90163,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowCloudTail_t
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (older unguarded split Stieltjes,
 bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedMidHigh_lowFirstZero_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90189,7 +90188,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedMidHigh_lowFirst
 /-- 🌟🌟🌟🌟 **PATH B FRONT DOOR (older unguarded unified Stieltjes source,
 bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedStieltjesSource_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90209,7 +90208,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedStieltjesSource_
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (Hadamard + canonical Stieltjes,
 bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesInputs_direct_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90226,7 +90225,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesInputs_direct_tu
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (Hadamard + unified AFZ
 Stieltjes source, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesEqualitySourceAFZ_direct_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90243,7 +90242,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesEqualitySourceAF
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (Hadamard + publication
 Stieltjes, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_classicalStieltjes_direct_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90262,7 +90261,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_classicalStieltjes_direct
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (split mid/high + low IBP,
 bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowIBP_direct_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90289,7 +90288,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowIBP_direct_tu
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (split mid/high + low zero
 split, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowZeroSplit_direct_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90316,7 +90315,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowZeroSplit_dir
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (split mid/high + low
 cloud/tail, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowCloudTail_direct_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90345,7 +90344,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowCloudTail_dir
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (combined mid/high + low IBP,
 bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowIBP_direct_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90367,7 +90366,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowIBP_direct_
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (combined mid/high + low zero
 split, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowZeroSplit_direct_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90389,7 +90388,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowZeroSplit_d
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (combined mid/high + low
 cloud/tail, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowCloudTail_direct_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90413,7 +90412,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowCloudTail_d
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (older unguarded split
 Stieltjes, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedMidHigh_lowFirstZero_direct_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90435,7 +90434,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedMidHigh_lowFirst
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (older unguarded unified
 Stieltjes source, bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedStieltjesSource_direct_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90452,7 +90451,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedStieltjesSource_
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (Hadamard + canonical Stieltjes,
 unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesInputs_direct_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90466,14 +90465,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesInputs_direct_tu
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct_turingEnvelopes
@@ -90486,7 +90485,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesInputs_direct_tu
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (Hadamard + publication
 Stieltjes, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_classicalStieltjes_direct_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90502,14 +90501,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_classicalStieltjes_direct
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct_turingEnvelopes
@@ -90522,7 +90521,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_classicalStieltjes_direct
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (Hadamard + unified AFZ
 Stieltjes source, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesEqualitySourceAFZ_direct_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90536,14 +90535,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesEqualitySourceAF
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct_turingEnvelopes
@@ -90556,7 +90555,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_stieltjesEqualitySourceAF
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (split mid/high + low IBP,
 unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowIBP_direct_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90580,14 +90579,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowIBP_direct_tu
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct_turingEnvelopes
@@ -90600,7 +90599,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowIBP_direct_tu
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (split mid/high + low zero
 split, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowZeroSplit_direct_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90624,14 +90623,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowZeroSplit_dir
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct_turingEnvelopes
@@ -90644,7 +90643,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowZeroSplit_dir
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (split mid/high + low
 cloud/tail, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowCloudTail_direct_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90670,14 +90669,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowCloudTail_dir
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct_turingEnvelopes
@@ -90690,7 +90689,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_mid_high_lowCloudTail_dir
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (combined mid/high + low IBP,
 unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowIBP_direct_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90709,14 +90708,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowIBP_direct_
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct_turingEnvelopes
@@ -90729,7 +90728,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowIBP_direct_
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (combined mid/high + low zero
 split, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowZeroSplit_direct_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90748,14 +90747,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowZeroSplit_d
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct_turingEnvelopes
@@ -90768,7 +90767,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowZeroSplit_d
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (combined mid/high + low
 cloud/tail, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowCloudTail_direct_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90789,14 +90788,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowCloudTail_d
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct_turingEnvelopes
@@ -90809,7 +90808,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_midHighAFZ_lowCloudTail_d
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (older unguarded split
 Stieltjes, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedMidHigh_lowFirstZero_direct_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90828,14 +90827,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedMidHigh_lowFirst
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct_turingEnvelopes
@@ -90848,7 +90847,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedMidHigh_lowFirst
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B DIRECT FRONT DOOR (older unguarded unified
 Stieltjes source, unbundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedStieltjesSource_direct_turingEnvelopes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (Hhad : EntireXiClassicalHadamardTheorem ι)
@@ -90862,14 +90861,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedStieltjesSource_
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)) :
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_pathBInputBundles_direct_turingEnvelopes
@@ -90882,7 +90881,7 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_unguardedStieltjesSource_
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B PUBLICATION THEOREM (Hadamard LUC on
 `ξ ≠ 0` + classical Stieltjes + bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_lucOnXiNonzeroHadamard_and_classicalStieltjes_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -90917,7 +90916,7 @@ theorem XiPullbackAntiHerglotzTarget_of_lucOnXiNonzeroHadamard_and_classicalStie
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B PUBLICATION THEOREM (Hadamard LUC on
 `ξ ≠ 0` + assembled AFZ Stieltjes + bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_lucOnXiNonzeroHadamard_and_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -90950,7 +90949,7 @@ theorem XiPullbackAntiHerglotzTarget_of_lucOnXiNonzeroHadamard_and_stieltjesAFZ_
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B FRONT DOOR (direct `{ξ ≠ 0}` Hadamard source
 + assembled AFZ Stieltjes + bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_lucOnXiNonzeroHadamardSource_and_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -90983,7 +90982,7 @@ theorem XiPullbackAntiHerglotzTarget_of_lucOnXiNonzeroHadamardSource_and_stieltj
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B FRONT DOOR (direct arbitrary-region Hadamard
 source + assembled AFZ Stieltjes + bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_lucLogDerivDataHadamardSource_and_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -91019,7 +91018,7 @@ theorem XiPullbackAntiHerglotzTarget_of_lucLogDerivDataHadamardSource_and_stielt
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B PUBLICATION THEOREM (arbitrary-region
 Hadamard LUC + classical Stieltjes + bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_lucLogDerivDataHadamard_and_classicalStieltjes_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -91057,7 +91056,7 @@ theorem XiPullbackAntiHerglotzTarget_of_lucLogDerivDataHadamard_and_classicalSti
 /-- 🌟🌟🌟🌟🌟🌟 **PATH B PUBLICATION THEOREM (arbitrary-region
 Hadamard LUC + assembled AFZ Stieltjes + bundled Turing envelopes).** -/
 theorem XiPullbackAntiHerglotzTarget_of_lucLogDerivDataHadamard_and_stieltjesAFZ_turingBundle
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (HZ : ConcreteCompletedXiZeroSystem ι)
@@ -91097,7 +91096,7 @@ This is the publication-style front door after Γ-cancellation has been
 fully discharged. It accepts the genuine entire-ξ Hadamard theorem and
 the publication-level Stieltjes explicit-formula bundle. -/
 theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_and_classicalStieltjes
-    (Dzero : Phase1IBP.OrderedFluctuationMeasureData)
+    (Dzero : OrderedFluctuationMeasureData)
     {ι : Type}
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
     (hTuring :
@@ -91105,14 +91104,14 @@ theorem XiPullbackAntiHerglotzTarget_of_entireHadamard_and_classicalStieltjes
         10 ≤ T → T ≤ 140 → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (slabCD T).1 * Real.log u + (slabCD T).2)
     (hHighLog :
       ∀ {z : ℂ} {T u : ℝ},
         140 ≤ T → 0 < z.im →
         2 * (1 + |z.re| + z.im) ≤ T →
         T ≤ u →
-        |Phase1IBP.finiteFluctuationPrimitive Dzero 10 u|
+        |finiteFluctuationPrimitive Dzero 10 u|
           ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ))
     (Hhad : EntireXiClassicalHadamardTheorem ι)
     {finiteCloud tail : ℂ → ℂ}
