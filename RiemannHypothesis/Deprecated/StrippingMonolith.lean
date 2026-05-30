@@ -59,6 +59,14 @@ import RiemannHypothesis.ExplicitFormula.IntegrationByParts
 import RiemannHypothesis.CauchyKernel.FiniteCloud
 import RiemannHypothesis.CauchyKernel.SmoothTail
 import RiemannHypothesis.ZeroCounting.FiniteVerification
+import RiemannHypothesis.ExplicitFormula.HighHeightRegion
+import RiemannHypothesis.ExplicitFormula.LowHeightRegion
+import RiemannHypothesis.ExplicitFormula.MidHeightRegion
+import RiemannHypothesis.HadamardProduct.ExponentialPrefactor
+import RiemannHypothesis.Reduction.HadamardIdentities
+import RiemannHypothesis.Reduction.StieltjesIdentities
+import RiemannHypothesis.XiDecomposition.ErrorBounds
+import RiemannHypothesis.ZeroCounting.Backlund
 import RiemannHypothesis.Deprecated.LegacyNames
 
 -- Style linter suppressions for this deprecated monolith.
@@ -407,61 +415,6 @@ theorem XiZeroCountingFluctuationFamily.implies_XiPullbackAntiHerglotzTarget
 -- This is the constant the Python adaptive sweep identifies (`D = 18`,
 -- `C = 1/2`).
 
-/-- ⭐ **PROVED — adaptive `18y/u³` bound on the derivative kernel.**
-On the canonical adaptive region `2(1+|x|+y) ≤ T ≤ u`,
-  `|k_z'(u)| ≤ 18 · y / u³`. -/
-theorem abs_pairedCauchyImKernelDeriv_le_adaptive_18
-    {x y T u : ℝ}
-    (hy : 0 ≤ y)
-    (hT : 2 * (1 + |x| + y) ≤ T)
-    (hu : T ≤ u) :
-    |pairedCauchyImKernelDeriv x y u| ≤ 18 * y / u^3 := by
-  have hx_nn : 0 ≤ |x| := abs_nonneg x
-  -- u is large
-  have hu_pos : 0 < u := by linarith
-  have hu_pow_pos : (0 : ℝ) < u^3 := by positivity
-  -- |x| ≤ u/2 (with strict slack)
-  have h_x_le : |x| ≤ u / 2 := by linarith
-  have h_x_lt_u : |x| < u := by linarith
-  have h_sep_ge : u / 2 ≤ u - |x| := by linarith
-  have h_add_ge : u ≤ u + |x| := by linarith
-  have h_sep_pos : 0 < u - |x| := by linarith
-  have h_add_pos : 0 < u + |x| := by linarith
-  -- 1/(u − |x|)³ ≤ 8/u³
-  have h_inv1 : 1 / (u - |x|)^3 ≤ 8 / u^3 := by
-    have h_sep_pow_pos : (0 : ℝ) < (u - |x|)^3 := by positivity
-    rw [div_le_div_iff₀ h_sep_pow_pos hu_pow_pos]
-    have h_half_pos : (0 : ℝ) ≤ u / 2 := by linarith
-    have h_pow_ge : (u / 2)^3 ≤ (u - |x|)^3 :=
-      pow_le_pow_left₀ h_half_pos h_sep_ge 3
-    nlinarith [h_pow_ge]
-  -- 1/(u + |x|)³ ≤ 1/u³
-  have h_inv2 : 1 / (u + |x|)^3 ≤ 1 / u^3 := by
-    have h_add_pow_pos : (0 : ℝ) < (u + |x|)^3 := by positivity
-    rw [div_le_div_iff₀ h_add_pow_pos hu_pow_pos]
-    have h_pow_ge : u^3 ≤ (u + |x|)^3 :=
-      pow_le_pow_left₀ (le_of_lt hu_pos) h_add_ge 3
-    linarith
-  -- Combine via CXLVII-B
-  have h_split := abs_pairedCauchyImKernelDeriv_le_split hy h_x_lt_u
-  have h_2y_nn : (0 : ℝ) ≤ 2 * y := by linarith
-  calc |pairedCauchyImKernelDeriv x y u|
-      ≤ 2 * y * (1 / (u - |x|)^3 + 1 / (u + |x|)^3) := h_split
-    _ ≤ 2 * y * (8 / u^3 + 1 / u^3) :=
-        mul_le_mul_of_nonneg_left (add_le_add h_inv1 h_inv2) h_2y_nn
-    _ = 18 * y / u^3 := by
-        have hu_pow_ne : u^3 ≠ 0 := ne_of_gt hu_pow_pos
-        field_simp
-        ring
-
--- ---------------------------------------------------------------------
--- CXLVIII: Closed-form S-error bound at (C = 1/2, D = 18)
--- ---------------------------------------------------------------------
--- Names the explicit closed-form margin expression that the Python
--- adaptive sweep identifies (`C = 1/2`, `D = 18`) and proves the
--- algebraic equivalence to the term-wise IBP sum so downstream lemmas
--- can use whichever form is easier.
-
 /-- ⭐ **PROVED — algebraic equivalence at `(C = 1/2, D = 18)`.**
 The closed-form bound equals the term-wise IBP sum
   `8·(1/2)·y·log T / T² + 18·(1/2)·y·(log T/(2T²) + 1/(4T²))`. -/
@@ -513,17 +466,6 @@ theorem closedFormSErrorBoundCD_half_zero_eq
   have hT2 : T^2 ≠ 0 := pow_ne_zero 2 hT
   field_simp
   ring
-
-/-- ⭐ **PROVED — half-half simplification.** -/
-theorem closedFormSErrorBoundCD_half_half_eq
-    {T : ℝ} (hT : T ≠ 0) (y : ℝ) :
-    closedFormSErrorBoundCD (1 / 2 : ℝ) (1 / 2 : ℝ) y T
-      = closedFormSErrorBoundHalfPlusHalf y T := by
-  unfold closedFormSErrorBoundCD closedFormSErrorBoundHalfPlusHalf
-  have hT2 : T^2 ≠ 0 := pow_ne_zero 2 hT
-  field_simp
-  ring
--- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
 /-- **Half-log-plus-half S-bound.** The realistic `(C = 1/2, D = 1/2)`
 specialization. -/
@@ -41088,24 +41030,6 @@ noncomputable def LargeTClosedFormDomination.atProbe
 --   = (17/2)·y·log T/T² + (878/20)·y/T²
 --   = (y/T²) · ((17/2)·log T + 439/10).
 
-/-- ⭐ **PROVED — `(C, D) = (1/2, 49/20)` collapse.** -/
-theorem closedFormSErrorBoundCD_half_4920_eq
-    {T : ℝ} (hT : T ≠ 0) (y : ℝ) :
-    closedFormSErrorBoundCD (1 / 2 : ℝ) (49 / 20 : ℝ) y T
-      = closedFormSErrorBoundHalf4920 y T := by
-  unfold closedFormSErrorBoundCD closedFormSErrorBoundHalf4920
-  have hT2 : T^2 ≠ 0 := pow_ne_zero 2 hT
-  field_simp
-  ring
-
--- ---------------------------------------------------------------------
--- CLIII-B: Geometric lower bound  rationalTail ≥ (2/5)·ρ(T)·y/T
--- ---------------------------------------------------------------------
--- Discard the second term (nonnegative) and use the adaptive region:
---   |x| ≤ T/2,  y ≤ T/2,  T − |x| ≥ T/2,
---   (T − |x|)² + y² ≤ T² + T²/4 = (5/4)·T².
--- Then  y·(T − |x|) / ((T − |x|)² + y²)  ≥  y·(T/2) / ((5/4)·T²)  =  2y/(5T).
-
 /-- ⭐ **PROVED — rational tail dominates the elementary `(2/5)·ρ(T)·y/T`
 lower bound** on the canonical adaptive `A = 2` region with `T ≥ 2π`.
 
@@ -41530,16 +41454,6 @@ noncomputable def LargeTClosedFormDomination.of_scalarHypothesisTwoThirds
 --     (first using (T−2|x|)(T+4|x|) ≥ 0).
 --   Sum: 4y/(5T) + 2y/(3T) = 22y/(15T).
 
-/-- **Scalar large-`T` margin condition at constant `c = 22/15`.**
-The sharper sufficient condition: `((22/15)·T/(2π))·log(T/(2π)) ≥
-(17/2)·log T + 439/10`, equivalently `(11T/(15π))·log(T/(2π)) ≥ …`.
-
-Python: this scalar crosses zero at `T ≈ 135`; `T0 = 140` is the clean
-safe threshold. -/
-noncomputable def largeTScalarMarginConditionTwentyTwoFifteenths (T : ℝ) : Prop :=
-  (17 / 2) * Real.log T + 439 / 10
-    ≤ ((22 / 15) * T / (2 * Real.pi)) * Real.log (T / (2 * Real.pi))
-
 /-- ⭐ **PROVED — `c = 22/15` scalar condition ⟹ closed-form domination
 at `(C, D) = (1/2, 49/20)`** for `T ≥ 140`. -/
 theorem largeTScalarConditionTwentyTwoFifteenths_implies_domination
@@ -41622,16 +41536,6 @@ noncomputable def LargeTClosedFormDomination.of_scalarHypothesisTwentyTwoFifteen
 -- gap function, and the full discharge reduces to:
 --   1. one numeric log check at T = 140 (gap_at_140_nonneg);
 --   2. monotonicity of the gap on [140, ∞) (gap_monotone_from_140).
-
-/-- **Scalar gap function for the (22/15) route.**
-Captures the headline inequality
-  `(17/2)·log T + 439/10 ≤ ((22/15)·T/(2π))·log(T/(2π))`
-as nonnegativity of
-  `scalarGap22_15 T := ((22/15)·T/(2π))·log(T/(2π))
-                         − ((17/2)·log T + 439/10)`. -/
-noncomputable def scalarGap22_15 (T : ℝ) : ℝ :=
-  ((22 / 15) * T / (2 * Real.pi)) * Real.log (T / (2 * Real.pi))
-    - ((17 / 2) * Real.log T + 439 / 10)
 
 /-- ⭐ **PROVED — gap nonneg ↔ scalar (22/15) condition.** -/
 theorem largeTScalarMarginConditionTwentyTwoFifteenths_iff_gap22_15_nonneg
@@ -42156,24 +42060,6 @@ theorem closedFormFirstZeroErrorBound_le_closedFormSErrorBoundCD_zero
   have h_sav : 0 ≤ 9 * y * D / gamma1^2 := by positivity
   linarith
 
-/-- ⭐ **PROVED — closed-form first-zero bound dominates a slab-IBP sum.**
-Given closed-form upper bounds on the boundary term (`8 y D / T²`) and on
-the slab-restricted integral (`9 y D / T² − 9 y D / γ₁²`), their sum is
-≤ `closedFormFirstZeroErrorBound y T γ₁ D`. This is the algebraic core
-of the analytic claim "first-zero IBP envelope ≤ closed-form bound";
-the actual IBP integral inequalities are produced by CXLIV-CL applied
-on `[T, γ₁]` instead of `[T, ∞)`. -/
-theorem slabIBP_sum_le_closedFormFirstZeroErrorBound
-    {y T gamma1 D boundaryTerm slabIntegralBound : ℝ}
-    (hbdy : boundaryTerm ≤ 8 * y * D / T^2)
-    (hslabInt : slabIntegralBound ≤ 9 * y * D / T^2 - 9 * y * D / gamma1^2) :
-    boundaryTerm + slabIntegralBound
-      ≤ closedFormFirstZeroErrorBound y T gamma1 D := by
-  unfold closedFormFirstZeroErrorBound
-  have h_split :
-      17 * y * D / T^2 = 8 * y * D / T^2 + 9 * y * D / T^2 := by ring
-  linarith
-
 /-- ⭐ **PROVED — first-zero band certificate from a per-probe closed-form
 domination.** Wraps the per-probe `closedFormFirstZeroErrorBound ≤
 −Im(model z)` proof (the slab-restricted certificate the
@@ -42273,27 +42159,6 @@ theorem FirstZeroCertified.S_eq_neg_N0_on_2pi_10
 -- `[2π, 10]`). The `errorBound` field is a function `ℂ → ℝ` so the
 -- closed-form can target a concrete integral against `-N₀(u)` rather
 -- than the generic `(C·log u + D)`-envelope expression.
-
-/-- **First-zero direct-band model-margin certificate.** A slot for a
-sharper error formula on a slab `[A, B] ⊆ [2π, γ₁)`. The crucial
-difference from `FiniteSlabModelMarginCertificate` is the
-function-valued `errorBound : ℂ → ℝ`, which can target a concrete
-integral expression against `-N₀(u)` rather than the generic
-`(C·log u + D)`-envelope. -/
-structure FirstZeroDirectBandCertificate where
-  A : ℝ
-  B : ℝ
-  gamma1 : ℝ
-  A_ge_two_pi : 2 * Real.pi ≤ A
-  A_le_B : A ≤ B
-  B_lt_gamma1 : B < gamma1
-  model : ℂ → ℂ
-  errorBound : ℂ → ℝ
-  cert :
-    ∀ z : ℂ, ∀ T : ℝ,
-      A ≤ T → T ≤ B →
-      0 < z.im → 2 * (1 + |z.re| + z.im) ≤ T →
-        errorBound z ≤ -(model z).im
 
 /-- ⭐ **PROVED — `FirstZeroDirectBandCertificate ⟹ ModelMarginLowerBound`**
 for any probe in the certified slab. Same shape as the per-probe
@@ -42539,20 +42404,6 @@ theorem hclosed_on_10_140
       cert_32_36 cert_36_48 cert_48_80 cert_80_140).atProbe
     z T hT10 hT140 hy hreg
 -- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
-
-/-- ⭐ **PROVED — list-form: `cloudImNegSum ≥ simpleCloudSum`.**
-Mechanical induction lifting the per-term `cloudTerm_lb` over the
-zero list. -/
-theorem cloudImNegSum_ge_simpleCloudSum
-    (zeros : List ℝ) (x y : ℝ) (hy : 0 < y) :
-    simpleCloudSum zeros x y ≤ cloudImNegSum zeros x y := by
-  unfold simpleCloudSum cloudImNegSum
-  induction zeros with
-  | nil => simp
-  | cons g rest ih =>
-    simp only [List.map_cons, List.sum_cons]
-    have h_head := cloudTerm_lb x y g hy
-    linarith
 
 /-- ⭐ **PROVED — per-zero constant lower bound for simpleCloudSum.**
 On any box where `x² ≤ x_max²` and `y² ≤ y_max²` (and `y > 0`), each
@@ -42899,15 +42750,6 @@ theorem hclosed_on_10_140_of_polyBundle
 -- margin across all nine slabs, so SDP / interval-arithmetic
 -- discharges on this form are sufficient — and strictly easier than on
 -- the full `cloudImNegSum`.
-
-/-- **Per-slab `simpleCloudSum`-form input shape.** Same as
-`SlabPolyIneq` but with `simpleCloudSum` in place of `cloudImNegSum`. -/
-abbrev SlabSimplePolyIneq (zeros : List ℝ) (Tmin Tmax C D : ℝ) : Prop :=
-  ∀ x y T : ℝ,
-    Tmin ≤ T → T ≤ Tmax → 0 < y →
-    2 * (1 + |x| + y) ≤ T →
-      closedFormSErrorBoundCD C D y T
-        ≤ simpleCloudSum zeros x y + smoothTailRationalLowerBoundAbs x y T
 
 /-- ⭐ **PROVED — `SlabSimplePolyIneq ⟹ SlabPolyIneq`.** -/
 theorem SlabPolyIneq.of_simple
@@ -44094,38 +43936,6 @@ theorem trivialModel100_neg_im (T : ℝ) (z : ℂ) :
   simp [Complex.mul_im, Complex.neg_im, Complex.I_re, Complex.I_im,
         Complex.ofReal_re, Complex.ofReal_im]
 
-/-- ⭐ **PROVED — `log T ≤ 5` for `T ≤ 140`** via `2.71⁵ ≥ 140`. -/
-theorem log_T_le_5_of_le_140 {T : ℝ} (hT_pos : 0 < T) (hT : T ≤ 140) :
-    Real.log T ≤ 5 := by
-  have h_e_gt : 2.71 < Real.exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
-  have h_e_pos : 0 < Real.exp 1 := Real.exp_pos 1
-  have h_e_nn : 0 ≤ Real.exp 1 := le_of_lt h_e_pos
-  have h_exp5_eq :
-      Real.exp 5 = Real.exp 1 * Real.exp 1 * Real.exp 1 * Real.exp 1 * Real.exp 1 := by
-    rw [show (5 : ℝ) = 1 + 1 + 1 + 1 + 1 from by norm_num,
-        Real.exp_add, Real.exp_add, Real.exp_add, Real.exp_add]
-  have h_271_nn : (0 : ℝ) ≤ 2.71 := by norm_num
-  have h_e_ge : (2.71 : ℝ) ≤ Real.exp 1 := le_of_lt h_e_gt
-  have h_e_sq_ge : (2.71 : ℝ) * 2.71 ≤ Real.exp 1 * Real.exp 1 :=
-    mul_le_mul h_e_ge h_e_ge h_271_nn h_e_nn
-  have h_e_cube_ge :
-      (2.71 : ℝ) * 2.71 * 2.71 ≤ Real.exp 1 * Real.exp 1 * Real.exp 1 :=
-    mul_le_mul h_e_sq_ge h_e_ge h_271_nn (by positivity)
-  have h_e_q_ge :
-      (2.71 : ℝ) * 2.71 * 2.71 * 2.71
-        ≤ Real.exp 1 * Real.exp 1 * Real.exp 1 * Real.exp 1 :=
-    mul_le_mul h_e_cube_ge h_e_ge h_271_nn (by positivity)
-  have h_e_5_ge :
-      (2.71 : ℝ) * 2.71 * 2.71 * 2.71 * 2.71
-        ≤ Real.exp 1 * Real.exp 1 * Real.exp 1 * Real.exp 1 * Real.exp 1 :=
-    mul_le_mul h_e_q_ge h_e_ge h_271_nn (by positivity)
-  have h_140_le_271_5 :
-      (140 : ℝ) ≤ 2.71 * 2.71 * 2.71 * 2.71 * 2.71 := by norm_num
-  have h_T_le_exp5 : T ≤ Real.exp 5 := by
-    rw [h_exp5_eq]; linarith
-  have h := Real.log_le_log hT_pos h_T_le_exp5
-  rwa [Real.log_exp] at h
-
 /-- ⭐ **PROVED — closed-form expansion.**
 `closedFormSErrorBoundCD C D y T = (y/T²)·(17·C·log T + 17·D + 9·C/2)`. -/
 theorem closedFormSErrorBoundCD_expand
@@ -44770,17 +44580,6 @@ theorem discreteZeroCounting_riemann_at_zero :
 -- CLXX: SlabSimplePolyIneq → x ≥ 0 reduction (user-recommended)
 -- ---------------------------------------------------------------------
 
-/-- ⭐ **PROVED — `simpleCloudSum` is even in `x`.**
-Per-term: `2y/((-x)² + γ² + y²) = 2y/(x² + γ² + y²)`. -/
-theorem simpleCloudSum_neg_x (zeros : List ℝ) (x y : ℝ) :
-    simpleCloudSum zeros (-x) y = simpleCloudSum zeros x y := by
-  unfold simpleCloudSum
-  congr 1
-  apply List.map_congr_left
-  intro g _
-  have : (-x)^2 = x^2 := by ring
-  rw [this]
-
 /-- ⭐ **PROVED — `SlabSimplePolyIneq` reduces to its `x ≥ 0` form.**
 Mirror of `slabPolyIneq_of_nonneg_x` for the `simpleCloudSum` variant.
 Halves SDP certificate complexity: the external solver only needs to
@@ -44827,43 +44626,6 @@ theorem slabSimplePolyIneq_of_nonneg_x
 -- CLXXIII: Sharper cloud bound + affine log lemmas
 -- ---------------------------------------------------------------------
 
-/-- ⭐ **PROVED — sharper cloud lower bound using combined `x² + y²` cap.**
-For any `M ≥ 0` with `x² + y² ≤ M²` and `y > 0`:
-  `simpleCloudSum zeros x y ≥ 2y · Σ 1/(M² + γ²)`.
-Tighter than the per-axis `simpleCloudSum_ge_const_bound` (which uses
-`x_max² + y_max²`, loose when worst-case `(x_max, y_max)` is impossible). -/
-theorem simpleCloudSum_ge_T_box_bound
-    (zeros : List ℝ) (x y M : ℝ)
-    (h_sq : x^2 + y^2 ≤ M^2) (hy : 0 < y) :
-    2 * y * (zeros.map fun g => 1 / (M^2 + g^2)).sum
-      ≤ simpleCloudSum zeros x y := by
-  unfold simpleCloudSum
-  induction zeros with
-  | nil => simp
-  | cons g rest ih =>
-    simp only [List.map_cons, List.sum_cons]
-    have h_den_pos : 0 < x^2 + g^2 + y^2 := by positivity
-    have h_den_le : x^2 + g^2 + y^2 ≤ M^2 + g^2 := by linarith [sq_nonneg g]
-    have h_term : 1 / (M^2 + g^2) ≤ 1 / (x^2 + g^2 + y^2) :=
-      one_div_le_one_div_of_le h_den_pos h_den_le
-    have hy_nn : (0 : ℝ) ≤ 2 * y := by linarith
-    have h_term_mul : 2 * y * (1 / (M^2 + g^2))
-                    ≤ 2 * y * (1 / (x^2 + g^2 + y^2)) :=
-      mul_le_mul_of_nonneg_left h_term hy_nn
-    have h_two_y_div :
-        2 * y * (1 / (x^2 + g^2 + y^2)) = 2 * y / (x^2 + g^2 + y^2) := by
-      field_simp
-    have h_two_y_div_max :
-        2 * y * (1 / (M^2 + g^2)) = 2 * y / (M^2 + g^2) := by field_simp
-    have h_distrib :
-        2 * y * (1 / (M^2 + g^2)
-            + (List.map (fun g => 1 / (M^2 + g^2)) rest).sum)
-          = 2 * y * (1 / (M^2 + g^2))
-            + 2 * y * (List.map (fun g => 1 / (M^2 + g^2)) rest).sum := by
-      ring
-    rw [h_distrib]
-    linarith [h_term_mul, h_two_y_div, h_two_y_div_max, ih]
-
 /-- ⭐ **PROVED — `log T ≤ log T₀ + (T - T₀)/T₀`** for `T, T₀ > 0`.
 Concavity of log; tangent at `T₀` is an upper bound. -/
 theorem Real.log_le_tangent {T T₀ : ℝ} (hT : 0 < T) (hT₀ : 0 < T₀) :
@@ -44878,24 +44640,6 @@ theorem Real.log_le_tangent {T T₀ : ℝ} (hT : 0 < T) (hT₀ : 0 < T₀) :
     field_simp
   linarith [h, h_simp]
 
-/-- ⭐ **PROVED — Helper 1: box bound from adaptive region.**
-On the adaptive region, `x² + y² ≤ (T/2 - 1)²`. Removes repeated
-geometry from every cert. -/
-lemma x2_add_y2_le_T_half_sub_one_sq
-    {x y T : ℝ}
-    (hx : 0 ≤ x) (hy : 0 ≤ y)
-    (hreg : 2 * (1 + x + y) ≤ T) :
-    x^2 + y^2 ≤ (T / 2 - 1)^2 := by
-  have hxy : x + y ≤ T / 2 - 1 := by linarith
-  have hsum_nn : 0 ≤ x + y := by linarith
-  have h_T_half_nn : 0 ≤ T / 2 - 1 := by linarith
-  have hxyle : x^2 + y^2 ≤ (x + y)^2 := by
-    nlinarith [mul_nonneg hx hy]
-  have hsq_le : (x + y)^2 ≤ (T / 2 - 1)^2 := by
-    have h1 : -(T/2 - 1) ≤ x + y := by linarith
-    exact sq_le_sq' h1 hxy
-  linarith
-
 /-- ⭐ **PROVED — Helper 2: simpleCloudSum lower bound via adaptive box.**
 Wraps `simpleCloudSum_ge_T_box_bound` with `M = T/2 - 1` extracted from
 the adaptive region. The slab cert never needs to manually prove the
@@ -44909,50 +44653,6 @@ lemma simpleCloudSum_ge_admissible_T_bound
   have hbox : x^2 + y^2 ≤ (T / 2 - 1)^2 :=
     x2_add_y2_le_T_half_sub_one_sq hx hy0 hreg
   exact simpleCloudSum_ge_T_box_bound zeros x y (T / 2 - 1) hbox hy
-
-/-- ⭐ **PROVED — Helper 3a: `log(12/(2π)) ≥ 2/5`.**
-Via `Real.add_one_le_exp(-2/5)` ⟹ `exp(2/5) ≤ 5/3 ≤ 12/(2π)`. -/
-lemma log_12_div_2pi_ge_2_5 :
-    (2 / 5 : ℝ) ≤ Real.log (12 / (2 * Real.pi)) := by
-  have h_pi_pos : 0 < Real.pi := Real.pi_pos
-  have h_pi_lt : Real.pi < 3.15 := Real.pi_lt_d2
-  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
-  have h_exp_pos : 0 < Real.exp (2/5) := Real.exp_pos _
-  have h_one_sub : (-(2/5 : ℝ)) + 1 ≤ Real.exp (-(2/5)) := Real.add_one_le_exp _
-  have h_35 : (3/5 : ℝ) ≤ Real.exp (-(2/5)) := by linarith
-  rw [Real.exp_neg] at h_35
-  have h_exp_le : Real.exp (2/5) ≤ 5/3 := by
-    have := mul_le_mul_of_nonneg_right h_35 (le_of_lt h_exp_pos)
-    rw [inv_mul_cancel₀ (ne_of_gt h_exp_pos)] at this
-    linarith
-  have h_12_2pi_ge : (5/3 : ℝ) ≤ 12 / (2 * Real.pi) := by
-    rw [le_div_iff₀ h_2pi_pos]; nlinarith
-  have h_T_ge_exp : Real.exp (2/5) ≤ 12 / (2 * Real.pi) :=
-    le_trans h_exp_le h_12_2pi_ge
-  have h := Real.log_le_log h_exp_pos h_T_ge_exp
-  rwa [Real.log_exp] at h
-
-/-- ⭐ **PROVED — Helper 3b: `log(13/(2π)) ≥ 1/2`.**
-Via `Real.add_one_le_exp(-1/2)` ⟹ `exp(1/2) ≤ 2 ≤ 13/(2π)`. -/
-lemma log_13_div_2pi_ge_1_2 :
-    (1 / 2 : ℝ) ≤ Real.log (13 / (2 * Real.pi)) := by
-  have h_pi_pos : 0 < Real.pi := Real.pi_pos
-  have h_pi_lt : Real.pi < 3.15 := Real.pi_lt_d2
-  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
-  have h_exp_pos : 0 < Real.exp (1/2) := Real.exp_pos _
-  have h_one_sub : (-(1/2 : ℝ)) + 1 ≤ Real.exp (-(1/2)) := Real.add_one_le_exp _
-  have h_half : (1/2 : ℝ) ≤ Real.exp (-(1/2)) := by linarith
-  rw [Real.exp_neg] at h_half
-  have h_exp_le : Real.exp (1/2) ≤ 2 := by
-    have := mul_le_mul_of_nonneg_right h_half (le_of_lt h_exp_pos)
-    rw [inv_mul_cancel₀ (ne_of_gt h_exp_pos)] at this
-    linarith
-  have h_13_2pi_ge : (2 : ℝ) ≤ 13 / (2 * Real.pi) := by
-    rw [le_div_iff₀ h_2pi_pos]; nlinarith
-  have h_T_ge_exp : Real.exp (1/2) ≤ 13 / (2 * Real.pi) :=
-    le_trans h_exp_le h_13_2pi_ge
-  have h := Real.log_le_log h_exp_pos h_T_ge_exp
-  rwa [Real.log_exp] at h
 
 /-- ⭐ **PROVED — Helper 4: affine LB for `log(T/(2π))` on `[12, 13]`.**
 Combines endpoint bounds with `Real.secant_le_log` applied to `log`.
@@ -45016,17 +44716,6 @@ lemma zeroDensityRho_ge_affine_12_13
         = Real.log (T / (2 * Real.pi)) / (2 * Real.pi) by ring]
   apply div_le_div_of_nonneg_right h_log_ge (le_of_lt h_2pi_pos)
 
-/-- ⭐ **PROVED — Helper 6a: `closedFormSErrorBoundCD` at `C = 0`.**
-With `C = 0`, all `log T` terms vanish and the bound collapses to a
-pure rational expression: `closedFormSErrorBoundCD 0 D y T = y · 17·D / T²`. -/
-lemma closedFormSErrorBoundCD_zero
-    {D y T : ℝ} (hT : T ≠ 0) :
-    closedFormSErrorBoundCD 0 D y T = y * (17 * D / T^2) := by
-  unfold closedFormSErrorBoundCD
-  have hT2 : T^2 ≠ 0 := pow_ne_zero 2 hT
-  field_simp
-  ring
-
 /-- ⭐ **PROVED — Helper 6b: closed-form specialized to `[12, 13]` constants.**
 `17 · (31/100) = 527/100`. -/
 lemma closedFormSErrorBoundCD_12_13
@@ -45076,16 +44765,6 @@ lemma smoothTail_ge_affine_12_13
   rw [h_y_form]
   exact le_trans h_chain h_base
 
-/-- ⭐ **PROVED — Helper 8b-prep: `1/(2π) ≥ 3/19`.**
-Since `2π ≤ 6.3 ≤ 19/3`. -/
-lemma one_div_two_pi_ge_three_nineteenths :
-    (3 / 19 : ℝ) ≤ 1 / (2 * Real.pi) := by
-  have h_pi_lt : Real.pi < 3.15 := Real.pi_lt_d2
-  have h_pi_pos : 0 < Real.pi := Real.pi_pos
-  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
-  rw [le_div_iff₀ h_2pi_pos]
-  nlinarith
-
 /-- ⭐ **PROVED — Helper 8b: `tailK_12_13 T ≥ 7/1000` on `[12, 13]`.**
 Chain: `tailK = (22/15)·((affine LB)/(2π))/T`. With affine LB ≥ 2/5,
 `1/(2π) ≥ 3/19`, and `1/T ≥ 1/13`:
@@ -45130,23 +44809,6 @@ lemma tailK_12_13_ge_const
 -- CLXXVI: Helper 8a — 25-ceiling zero list + cloud constant LB
 -- ---------------------------------------------------------------------
 
-/-- ⭐ **PROVED — Helper: `simpleCloudSum` monotone under list append.** -/
-lemma simpleCloudSum_append_ge_left
-    (zs extra : List ℝ) {x y : ℝ} (hy : 0 < y) :
-    simpleCloudSum zs x y ≤ simpleCloudSum (zs ++ extra) x y := by
-  unfold simpleCloudSum
-  rw [List.map_append, List.sum_append]
-  have hnonneg :
-      0 ≤ (extra.map (fun γ => 2 * y / (x^2 + γ^2 + y^2))).sum := by
-    apply List.sum_nonneg
-    intro a ha
-    simp only [List.mem_map] at ha
-    rcases ha with ⟨γ, _, rfl⟩
-    have hnum : (0 : ℝ) ≤ 2 * y := by linarith
-    have hdenpos : 0 < x^2 + γ^2 + y^2 := by positivity
-    exact div_nonneg hnum (le_of_lt hdenpos)
-  linarith
-
 /-- ⭐ **PROVED — Helper: `cloudK_T` monotone under list append.** -/
 lemma cloudK_T_append_ge_left
     (zs extra : List ℝ) (T : ℝ) :
@@ -45163,35 +44825,6 @@ lemma cloudK_T_append_ge_left
     exact one_div_nonneg.mpr hden_nn
   linarith
 
-/-- ⭐ **PROVED — termwise comparison T→11/2 for the cloud denominator.**
-For `12 ≤ T ≤ 13` and any `γ`,
-  `1/((11/2)² + γ²) ≤ 1/((T/2 - 1)² + γ²)`.
-(The denominator on the right is positive since `T/2 - 1 ≥ 5 > 0`.) -/
-lemma one_div_Tbox_le_one_div_12_13
-    {T γ : ℝ}
-    (hT12 : 12 ≤ T) (hT13 : T ≤ 13) :
-    1 / (((11 / 2 : ℝ)^2) + γ^2)
-      ≤ 1 / (((T / 2 - 1)^2) + γ^2) := by
-  have hlow : 0 ≤ T / 2 - 1 := by linarith
-  have hhi : T / 2 - 1 ≤ (11 / 2 : ℝ) := by linarith
-  have hsq : (T / 2 - 1)^2 ≤ ((11 / 2 : ℝ)^2) := sq_le_sq' (by linarith) hhi
-  have hden : (T / 2 - 1)^2 + γ^2 ≤ ((11 / 2 : ℝ)^2) + γ^2 := by linarith
-  have hT_half_pos : 0 < T / 2 - 1 := by linarith
-  have hTsq_pos : 0 < (T / 2 - 1)^2 := pow_pos hT_half_pos 2
-  have hdenpos : 0 < (T / 2 - 1)^2 + γ^2 := by
-    have hγ2 : 0 ≤ γ^2 := sq_nonneg _
-    linarith
-  exact one_div_le_one_div_of_le hdenpos hden
-
-/-- ⭐ **PROVED — sum of 1/((11/2)²+γ²) over `zeros25ceil` ≥ `37/2500`.**
-Pure rational arithmetic: 25 explicit reciprocals summed via `norm_num`. -/
-lemma cloudK12_const_le_zeros25ceil_sum :
-    cloudK12_const ≤
-      (zeros25ceil.map (fun γ : ℝ => 1 / (((11 / 2 : ℝ)^2) + γ^2))).sum := by
-  unfold cloudK12_const zeros25ceil
-  simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, add_zero]
-  norm_num
-
 /-- ⭐ **PROVED — `cloudK_T zeros25ceil T ≥ 37/2500`** on `[12, 13]`.
 Termwise comparison via `one_div_Tbox_le_one_div_12_13_of_gamma_sq_pos`
 + the static rational sum bound. -/
@@ -45207,14 +44840,6 @@ lemma cloudK_T_zeros25ceil_ge_const_12_13
     intro a _ha
     exact one_div_Tbox_le_one_div_12_13 hT12 hT13
   linarith [h_static, h_sum_le]
-
-/-- ⭐ **PROVED — scalar inequality at constants.**
-Direct rational arithmetic: `527 / 14400 ≤ 2·(37/2500) + 7/1000 = 183/5000`. -/
-lemma scalar_12_13_const_cert :
-    (527 / 100 : ℝ) / 12^2
-      ≤ 2 * cloudK12_const + tailK12_const := by
-  unfold cloudK12_const tailK12_const
-  norm_num
 
 /-- ⭐ **PROVED — T-dependent scalar cert on `[12, 13]`.**
 Combines constant scalar cert + cloudK monotonicity (T ≤ 13) + tailK
@@ -45292,29 +44917,6 @@ theorem slabSimple_12_13_cert :
 -- Replicates the [12, 13] factory with a CONSTANT log lower bound 9/25
 -- on [10, 12], which keeps the exp/log chain pure linear arithmetic.
 -- ---------------------------------------------------------------------
-
-/-- ⭐ **PROVED — Endpoint bound: `log(10/(2π)) ≥ 9/25`.**
-Chain: `exp(-9/25) ≥ 16/25` (from `add_one_le_exp`) ⟹ `exp(9/25) ≤ 25/16`
-⟹ `25/16 ≤ 10/(2π)` (since `π < 3.15 < 3.2 = 16/5`). -/
-lemma log_10_div_2pi_ge_9_25 :
-    (9 / 25 : ℝ) ≤ Real.log (10 / (2 * Real.pi)) := by
-  have h_pi_pos : 0 < Real.pi := Real.pi_pos
-  have h_pi_lt : Real.pi < 3.15 := Real.pi_lt_d2
-  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
-  have h_exp_pos : 0 < Real.exp (9/25) := Real.exp_pos _
-  have h_one_sub : (-(9/25 : ℝ)) + 1 ≤ Real.exp (-(9/25)) := Real.add_one_le_exp _
-  have h_1625 : (16/25 : ℝ) ≤ Real.exp (-(9/25)) := by linarith
-  rw [Real.exp_neg] at h_1625
-  have h_exp_le : Real.exp (9/25) ≤ 25/16 := by
-    have := mul_le_mul_of_nonneg_right h_1625 (le_of_lt h_exp_pos)
-    rw [inv_mul_cancel₀ (ne_of_gt h_exp_pos)] at this
-    linarith
-  have h_10_2pi_ge : (25/16 : ℝ) ≤ 10 / (2 * Real.pi) := by
-    rw [le_div_iff₀ h_2pi_pos]; nlinarith
-  have h_T_ge_exp : Real.exp (9/25) ≤ 10 / (2 * Real.pi) :=
-    le_trans h_exp_le h_10_2pi_ge
-  have h := Real.log_le_log h_exp_pos h_T_ge_exp
-  rwa [Real.log_exp] at h
 
 /-- ⭐ **PROVED — Constant LB for `log(T/(2π))` on `[10, 12]`.**
 Via monotonicity of `log` plus the endpoint bound. -/
@@ -45417,31 +45019,6 @@ lemma tailK_10_12_ge_const
   have h_const_eq : (22 / 15 : ℝ) * (9 / 25) * (3/19) * (1/12) = 33/4750 := by norm_num
   linarith [h3, h_C_le_A, h_const_eq]
 
-/-- ⭐ **PROVED — sum of `1/(5² + γ²)` over `zeros25ceil` ≥ `37/2500`.** -/
-lemma cloudK10_const_le_zeros25ceil_sum :
-    cloudK10_const ≤
-      (zeros25ceil.map (fun γ : ℝ => 1 / (((5 : ℝ)^2) + γ^2))).sum := by
-  unfold cloudK10_const zeros25ceil
-  simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, add_zero]
-  norm_num
-
-/-- ⭐ **PROVED — termwise comparison T→5 for the cloud denominator** on `[10, 12]`. -/
-lemma one_div_Tbox_le_one_div_10_12
-    {T γ : ℝ}
-    (hT10 : 10 ≤ T) (hT12 : T ≤ 12) :
-    1 / (((5 : ℝ)^2) + γ^2)
-      ≤ 1 / (((T / 2 - 1)^2) + γ^2) := by
-  have hlow : 0 ≤ T / 2 - 1 := by linarith
-  have hhi : T / 2 - 1 ≤ (5 : ℝ) := by linarith
-  have hsq : (T / 2 - 1)^2 ≤ ((5 : ℝ)^2) := sq_le_sq' (by linarith) hhi
-  have hden : (T / 2 - 1)^2 + γ^2 ≤ ((5 : ℝ)^2) + γ^2 := by linarith
-  have hT_half_pos : 0 < T / 2 - 1 := by linarith
-  have hTsq_pos : 0 < (T / 2 - 1)^2 := pow_pos hT_half_pos 2
-  have hdenpos : 0 < (T / 2 - 1)^2 + γ^2 := by
-    have hγ2 : 0 ≤ γ^2 := sq_nonneg _
-    linarith
-  exact one_div_le_one_div_of_le hdenpos hden
-
 /-- ⭐ **PROVED — `cloudK_T zeros25ceil T ≥ 37/2500`** on `[10, 12]`. -/
 lemma cloudK_T_zeros25ceil_ge_const_10_12
     {T : ℝ} (hT10 : 10 ≤ T) (hT12 : T ≤ 12) :
@@ -45463,14 +45040,6 @@ lemma closedFormSErrorBoundCD_10_12
     closedFormSErrorBoundCD 0 (21 / 100 : ℝ) y T = y * (357 / 100 / T^2) := by
   rw [closedFormSErrorBoundCD_zero hT]
   ring
-
-/-- ⭐ **PROVED — scalar inequality at constants for `[10, 12]`.**
-`357/10000 ≤ 2·(37/2500) + 33/4750`. -/
-lemma scalar_10_12_const_cert :
-    (357 / 100 : ℝ) / 10^2
-      ≤ 2 * cloudK10_const + tailK10_const := by
-  unfold cloudK10_const tailK10_const
-  norm_num
 
 /-- ⭐ **PROVED — T-dependent scalar cert on `[10, 12]`.** -/
 lemma scalar_10_12_cert
@@ -45544,40 +45113,6 @@ theorem slabSimple_10_12_cert :
 -- ---------------------------------------------------------------------
 -- CLXXVIII: New infrastructure — 100-zero ceiling list, sharper 1/(2π),
 --            generic T-box monotonicity helper.
--- ---------------------------------------------------------------------
-
-/-- ⭐ **PROVED — Sharper π reciprocal: `1/(2π) ≥ 7/44`.**
-Via `Real.pi_lt_d4 : π < 3.1416`, hence `2π < 6.2832 < 44/7`,
-hence `(7/44)·(2π) ≤ 1`. -/
-lemma one_div_two_pi_ge_seven_fortyfour :
-    (7 / 44 : ℝ) ≤ 1 / (2 * Real.pi) := by
-  have hpi : Real.pi < 3.1416 := Real.pi_lt_d4
-  have hpi_pos : 0 < Real.pi := Real.pi_pos
-  have h2pi_pos : 0 < 2 * Real.pi := by linarith
-  rw [le_div_iff₀ h2pi_pos]
-  nlinarith
-
-/-- ⭐ **PROVED — Generic termwise T-box monotonicity.**
-For any `T, γ, B` with `T/2 - 1` between `0` and `B` strictly positive,
-`1/(B² + γ²) ≤ 1/((T/2-1)² + γ²)`. -/
-lemma one_div_Tbox_le_one_div_of_box
-    {T γ B : ℝ}
-    (hlo : 0 ≤ T / 2 - 1)
-    (hhi : T / 2 - 1 ≤ B)
-    (hposbox : 0 < T / 2 - 1) :
-    1 / (B^2 + γ^2) ≤ 1 / (((T / 2 - 1)^2) + γ^2) := by
-  have hsq : (T / 2 - 1)^2 ≤ B^2 := by
-    have hB : 0 ≤ B := le_trans hlo hhi
-    exact sq_le_sq' (by linarith) hhi
-  have hden : (T / 2 - 1)^2 + γ^2 ≤ B^2 + γ^2 := by linarith
-  have hdenpos : 0 < (T / 2 - 1)^2 + γ^2 := by
-    have hsqpos : 0 < (T / 2 - 1)^2 := pow_pos hposbox 2
-    nlinarith [sq_nonneg γ]
-  exact one_div_le_one_div_of_le hdenpos hden
-
--- ---------------------------------------------------------------------
--- CLXXVIII: Third cert — `slabSimple_13_14_cert`
--- Uses zeros100ceil + tighter (7/44) π bound + log_13_div_2pi_ge_1_2.
 -- ---------------------------------------------------------------------
 
 /-- ⭐ **PROVED — Constant LB for `log(T/(2π))` on `[13, 14]`.** -/
@@ -45679,15 +45214,6 @@ lemma tailK_13_14_ge_const
   have h_const_eq : (22 / 15 : ℝ) * (1 / 2) * (7/44) * (1/14) = 1/120 := by norm_num
   linarith [h3, h_C_le_A, h_const_eq]
 
-/-- ⭐ **PROVED — sum of `1/(6² + γ²)` over `zeros100ceil` ≥ `3593/200000`.**
-This is a 100-term `norm_num` check. -/
-lemma cloudK13_const_le_zeros100ceil_sum :
-    cloudK13_const ≤
-      (zeros100ceil.map (fun γ : ℝ => 1 / (((6 : ℝ)^2) + γ^2))).sum := by
-  unfold cloudK13_const zeros100ceil
-  simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, add_zero]
-  norm_num
-
 /-- ⭐ **PROVED — `cloudK_T zeros100ceil T ≥ 3593/200000`** on `[13, 14]`. -/
 lemma cloudK_T_zeros100ceil_ge_const_13_14
     {T : ℝ} (hT13 : 13 ≤ T) (hT14 : T ≤ 14) :
@@ -45712,14 +45238,6 @@ lemma closedFormSErrorBoundCD_13_14
     closedFormSErrorBoundCD 0 (44 / 100 : ℝ) y T = y * (187 / 25 / T^2) := by
   rw [closedFormSErrorBoundCD_zero hT]
   ring
-
-/-- ⭐ **PROVED — scalar inequality at constants for `[13, 14]`.**
-`187/4225 ≤ 2·(3593/200000) + 1/120`. -/
-lemma scalar_13_14_const_cert :
-    (187 / 25 : ℝ) / 13^2
-      ≤ 2 * cloudK13_const + tailK13_const := by
-  unfold cloudK13_const tailK13_const
-  norm_num
 
 /-- ⭐ **PROVED — T-dependent scalar cert on `[13, 14]`.** -/
 lemma scalar_13_14_cert
@@ -45794,62 +45312,6 @@ theorem slabSimple_13_14_cert :
 -- Needs `log(14/(2π)) ≥ 3/4`, proved via `exp(3) = (exp 1)^3 ≤ (17/8)^4`
 -- (taking a 4th root using `pow_le_pow_iff_left₀`).
 -- ---------------------------------------------------------------------
-
-/-- ⭐ **PROVED — Endpoint bound: `log(14/(2π)) ≥ 3/4`.**
-Chain: `exp 1 < 2.7182818286` (Mathlib `exp_one_lt_d9`).
-Cubing: `(exp 1)^3 < 2.7182818286^3 ≤ (17/8)^4` (norm_num).
-∴ `exp 3 ≤ (17/8)^4`. Hence `exp(3/4)^4 ≤ (17/8)^4`, so
-`exp(3/4) ≤ 17/8`. Finally `17/8 ≤ 14/(2π)` since `(17/8)·(2π) ≤ 14`
-via `π < 3.1416`. -/
-lemma log_14_div_2pi_ge_3_4 :
-    (3 / 4 : ℝ) ≤ Real.log (14 / (2 * Real.pi)) := by
-  have h_pi_pos : 0 < Real.pi := Real.pi_pos
-  have h_pi_lt : Real.pi < 3.1416 := Real.pi_lt_d4
-  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
-  -- Step 1: exp 1 < 2.7182818286 (Mathlib)
-  have h_exp_1_lt : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
-  have h_exp_1_pos : 0 < Real.exp 1 := Real.exp_pos _
-  have h_2718_pos : (0 : ℝ) < 2.7182818286 := by norm_num
-  -- Step 2: (exp 1)^3 < 2.7182818286^3 ≤ (17/8)^4
-  have h_exp_1_cubed_lt : (Real.exp 1)^3 < (2.7182818286 : ℝ)^3 := by
-    have := pow_lt_pow_left₀ h_exp_1_lt (le_of_lt h_exp_1_pos) (n := 3) (by norm_num)
-    exact this
-  have h_27_cube_le : (2.7182818286 : ℝ)^3 ≤ (17/8 : ℝ)^4 := by norm_num
-  have h_exp_1_cubed_le : (Real.exp 1)^3 ≤ (17/8 : ℝ)^4 := by linarith
-  -- Step 3: exp 3 = (exp 1)^3
-  have h_exp_3_eq : Real.exp 3 = (Real.exp 1)^3 := by
-    have := Real.exp_one_pow 3
-    -- this : Real.exp 1 ^ 3 = Real.exp 3
-    -- but for natCast 3, need to bridge
-    have h_cast : ((3 : ℕ) : ℝ) = (3 : ℝ) := by norm_num
-    rw [← h_cast]
-    exact this.symm
-  -- Step 4: (exp(3/4))^4 = exp 3
-  have h_exp_3_4_pow : (Real.exp (3/4 : ℝ))^4 = Real.exp 3 := by
-    have := Real.exp_nat_mul (3/4 : ℝ) 4
-    -- this : Real.exp ((4 : ℕ) * (3/4 : ℝ)) = Real.exp (3/4) ^ 4
-    have h_eq : ((4 : ℕ) : ℝ) * (3/4 : ℝ) = 3 := by norm_num
-    rw [h_eq] at this
-    exact this.symm
-  -- Step 5: exp(3/4) ≤ 17/8 via taking 4th root
-  have h_exp_3_le : Real.exp 3 ≤ (17/8 : ℝ)^4 := h_exp_3_eq ▸ h_exp_1_cubed_le
-  have h_exp_3_4_le : Real.exp (3/4 : ℝ) ≤ 17/8 := by
-    have h_pow_4_le : (Real.exp (3/4 : ℝ))^4 ≤ (17/8 : ℝ)^4 := h_exp_3_4_pow ▸ h_exp_3_le
-    have h_exp_pos : 0 ≤ Real.exp (3/4 : ℝ) := le_of_lt (Real.exp_pos _)
-    have h_178_pos : (0 : ℝ) ≤ 17/8 := by norm_num
-    exact (pow_le_pow_iff_left₀ h_exp_pos h_178_pos (by norm_num : (4 : ℕ) ≠ 0)).mp h_pow_4_le
-  -- Step 6: 17/8 ≤ 14/(2π) via π < 3.1416
-  have h_178_le_142pi : (17/8 : ℝ) ≤ 14 / (2 * Real.pi) := by
-    rw [le_div_iff₀ h_2pi_pos]
-    nlinarith
-  -- Step 7: ∴ exp(3/4) ≤ 14/(2π)
-  have h_exp_3_4_le_142pi : Real.exp (3/4 : ℝ) ≤ 14 / (2 * Real.pi) :=
-    le_trans h_exp_3_4_le h_178_le_142pi
-  -- Step 8: ∴ 3/4 ≤ log(14/(2π))
-  have h_142pi_pos : 0 < 14 / (2 * Real.pi) := by positivity
-  have h_exp_pos : 0 < Real.exp (3/4 : ℝ) := Real.exp_pos _
-  have h := Real.log_le_log h_exp_pos h_exp_3_4_le_142pi
-  rwa [Real.log_exp] at h
 
 /-- ⭐ **PROVED — Constant LB for `log(T/(2π))` on `[14, 19]`.** -/
 lemma log_T_over_2pi_ge_const_14_19
@@ -45950,14 +45412,6 @@ lemma tailK_14_19_ge_const
   have h_const_eq : (22 / 15 : ℝ) * (3 / 4) * (7/44) * (1/19) = 7/760 := by norm_num
   linarith [h3, h_C_le_A, h_const_eq]
 
-/-- ⭐ **PROVED — sum of `1/((17/2)² + γ²)` over `zeros100ceil` ≥ `171/10000`.** -/
-lemma cloudK14_const_le_zeros100ceil_sum :
-    cloudK14_const ≤
-      (zeros100ceil.map (fun γ : ℝ => 1 / (((17 / 2 : ℝ)^2) + γ^2))).sum := by
-  unfold cloudK14_const zeros100ceil
-  simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, add_zero]
-  norm_num
-
 /-- ⭐ **PROVED — `cloudK_T zeros100ceil T ≥ 171/10000`** on `[14, 19]`. -/
 lemma cloudK_T_zeros100ceil_ge_const_14_19
     {T : ℝ} (hT14 : 14 ≤ T) (hT19 : T ≤ 19) :
@@ -45982,14 +45436,6 @@ lemma closedFormSErrorBoundCD_14_19
     closedFormSErrorBoundCD 0 (1 / 2 : ℝ) y T = y * (17 / 2 / T^2) := by
   rw [closedFormSErrorBoundCD_zero hT]
   ring
-
-/-- ⭐ **PROVED — scalar inequality at constants for `[14, 19]`.**
-`17/392 ≤ 2·(171/10000) + 7/760`. -/
-lemma scalar_14_19_const_cert :
-    (17 / 2 : ℝ) / 14^2
-      ≤ 2 * cloudK14_const + tailK14_const := by
-  unfold cloudK14_const tailK14_const
-  norm_num
 
 /-- ⭐ **PROVED — T-dependent scalar cert on `[14, 19]`.** -/
 lemma scalar_14_19_cert
@@ -46064,43 +45510,6 @@ theorem slabSimple_14_19_cert :
 -- The capstone slab: pins (C, D) = (1/2, 49/20) and uses
 -- `log(80/(2π)) ≥ 2` via the `(exp 1)^2 ≤ 8` chain.
 -- ---------------------------------------------------------------------
-
-/-- ⭐ **PROVED — Endpoint bound: `log(80/(2π)) ≥ 2`.**
-Chain: `exp 1 < 2.7182818286` (Mathlib `exp_one_lt_d9`).
-Squaring: `(exp 1)² < 2.7182818286² ≤ 8` (norm_num).
-∴ `exp 2 ≤ 8`. Finally `8 ≤ 80/(2π)` since `8·(2π) ≤ 80`
-via `π < 4`. -/
-lemma log_80_div_2pi_ge_2 :
-    (2 : ℝ) ≤ Real.log (80 / (2 * Real.pi)) := by
-  have h_pi_pos : 0 < Real.pi := Real.pi_pos
-  have h_pi_lt_4 : Real.pi < 4 := Real.pi_lt_four
-  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
-  -- Step 1: exp 1 < 2.7182818286 (Mathlib)
-  have h_exp_1_lt : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
-  have h_exp_1_pos : 0 < Real.exp 1 := Real.exp_pos _
-  -- Step 2: (exp 1)^2 < 2.7182818286^2 ≤ 8
-  have h_exp_1_sq_lt : (Real.exp 1)^2 < (2.7182818286 : ℝ)^2 :=
-    pow_lt_pow_left₀ h_exp_1_lt (le_of_lt h_exp_1_pos) (n := 2) (by norm_num)
-  have h_27_sq_le : (2.7182818286 : ℝ)^2 ≤ 8 := by norm_num
-  have h_exp_1_sq_le : (Real.exp 1)^2 ≤ 8 := by linarith
-  -- Step 3: exp 2 = (exp 1)^2
-  have h_exp_2_eq : Real.exp 2 = (Real.exp 1)^2 := by
-    have := Real.exp_one_pow 2
-    have h_cast : ((2 : ℕ) : ℝ) = (2 : ℝ) := by norm_num
-    rw [← h_cast]; exact this.symm
-  -- Step 4: exp 2 ≤ 8
-  have h_exp_2_le : Real.exp 2 ≤ 8 := h_exp_2_eq ▸ h_exp_1_sq_le
-  -- Step 5: 8 ≤ 80/(2π) via π < 4
-  have h_8_le : (8 : ℝ) ≤ 80 / (2 * Real.pi) := by
-    rw [le_div_iff₀ h_2pi_pos]
-    nlinarith
-  -- Step 6: ∴ exp 2 ≤ 80/(2π)
-  have h_exp_2_le_ratio : Real.exp 2 ≤ 80 / (2 * Real.pi) :=
-    le_trans h_exp_2_le h_8_le
-  -- Step 7: ∴ 2 ≤ log(80/(2π))
-  have h_exp_pos : 0 < Real.exp 2 := Real.exp_pos _
-  have h := Real.log_le_log h_exp_pos h_exp_2_le_ratio
-  rwa [Real.log_exp] at h
 
 /-- ⭐ **PROVED — Constant LB for `log(T/(2π))` on `[80, 140]`.** -/
 lemma log_T_over_2pi_ge_const_80_140
@@ -46201,16 +45610,6 @@ lemma tailK_80_140_ge_const
   have h_const_eq : (22 / 15 : ℝ) * (2 : ℝ) * (7/44) * (1/140) = 1/300 := by norm_num
   linarith [h3, h_C_le_A, h_const_eq]
 
-/-- ⭐ **PROVED — sum of `1/(69² + γ²)` over `zeros100ceil` ≥ `57/10000`.**
-This is a 100-term `norm_num` check. The box bound `B = 69` arises from
-`T/2 - 1 ≤ 140/2 - 1 = 69`. -/
-lemma cloudK80_const_le_zeros100ceil_sum :
-    cloudK80_const ≤
-      (zeros100ceil.map (fun γ : ℝ => 1 / (((69 : ℝ)^2) + γ^2))).sum := by
-  unfold cloudK80_const zeros100ceil
-  simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, add_zero]
-  norm_num
-
 /-- ⭐ **PROVED — `cloudK_T zeros100ceil T ≥ 57/10000`** on `[80, 140]`. -/
 lemma cloudK_T_zeros100ceil_ge_const_80_140
     {T : ℝ} (hT80 : 80 ≤ T) (hT140 : T ≤ 140) :
@@ -46262,14 +45661,6 @@ lemma closedFormSErrorBoundCD_80_140_le_const
           exact div_le_div_of_nonneg_left (by norm_num : (0:ℝ) ≤ 432/5)
             (by norm_num : (0:ℝ) < 6400) hT2_ge
       _ = y * (27 / 2000 : ℝ) := by norm_num
-
-/-- ⭐ **PROVED — scalar inequality at constants for `[80, 140]`.**
-`27/2000 ≤ 2·(57/10000) + 1/300`. Numerically `0.0135 ≤ 0.01473…`. -/
-lemma scalar_80_140_const_cert :
-    (27 / 2000 : ℝ)
-      ≤ 2 * cloudK80_const + tailK80_const := by
-  unfold cloudK80_const tailK80_const
-  norm_num
 
 /-- ⭐ **PROVED — `slabSimple_80_140_core`.** Assembles the closed-form
 bound, scalar cert, cloud LB, and tail LB into the slab-cert inequality
@@ -46341,93 +45732,6 @@ theorem slabSimple_80_140_cert :
 --   * Full 100-term cloud (no compression — prefix/grouped fail)
 --   * 3-piece interval split [19, 19.5], [19.5, 22], [22, 32]
 -- ---------------------------------------------------------------------
-
-/-- ⭐ **PROVED — Endpoint bound: `log(19/(2π)) ≥ 11/10`.**
-Chain: `exp 1 < 2.7182818286` → `(exp 1)^11 < 2.7182818286^11 ≤ (301/100)^10`
-→ `exp(11/10)^10 ≤ (301/100)^10` → `exp(11/10) ≤ 301/100`
-→ `301/100 ≤ 19/(2π)` via `π < 3.1416`. -/
-lemma log_19_div_2pi_ge_11_10 :
-    (11 / 10 : ℝ) ≤ Real.log (19 / (2 * Real.pi)) := by
-  have h_pi_pos : 0 < Real.pi := Real.pi_pos
-  have h_pi_lt : Real.pi < 3.1416 := Real.pi_lt_d4
-  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
-  have h_exp_1_lt : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
-  have h_exp_1_pos : 0 < Real.exp 1 := Real.exp_pos _
-  have h_exp_1_nn : 0 ≤ Real.exp 1 := le_of_lt h_exp_1_pos
-  have h_exp_1_11_lt : (Real.exp 1)^11 < (2.7182818286 : ℝ)^11 :=
-    pow_lt_pow_left₀ h_exp_1_lt h_exp_1_nn (by norm_num)
-  have h_27_le_301 : (2.7182818286 : ℝ)^11 ≤ (301/100 : ℝ)^10 := by norm_num
-  have h_exp_1_11_le : (Real.exp 1)^11 ≤ (301/100 : ℝ)^10 := by linarith
-  have h_exp_11_eq : Real.exp 11 = (Real.exp 1)^11 := by
-    have h := Real.exp_one_pow 11
-    have h_cast : ((11 : ℕ) : ℝ) = (11 : ℝ) := by norm_num
-    rw [← h_cast]; exact h.symm
-  have h_exp_11_10_pow : (Real.exp (11/10 : ℝ))^10 = Real.exp 11 := by
-    have h := Real.exp_nat_mul (11/10 : ℝ) 10
-    have h_eq : ((10 : ℕ) : ℝ) * (11/10 : ℝ) = 11 := by norm_num
-    rw [h_eq] at h
-    exact h.symm
-  have h_exp_11_le : Real.exp 11 ≤ (301/100 : ℝ)^10 := h_exp_11_eq ▸ h_exp_1_11_le
-  have h_exp_11_10_le : Real.exp (11/10 : ℝ) ≤ 301/100 := by
-    have h_pow_10_le : (Real.exp (11/10 : ℝ))^10 ≤ (301/100 : ℝ)^10 :=
-      h_exp_11_10_pow ▸ h_exp_11_le
-    have h_exp_pos : 0 ≤ Real.exp (11/10 : ℝ) := le_of_lt (Real.exp_pos _)
-    have h_301_pos : (0 : ℝ) ≤ 301/100 := by norm_num
-    exact (pow_le_pow_iff_left₀ h_exp_pos h_301_pos
-              (by norm_num : (10 : ℕ) ≠ 0)).mp h_pow_10_le
-  have h_301_le_192pi : (301/100 : ℝ) ≤ 19 / (2 * Real.pi) := by
-    rw [le_div_iff₀ h_2pi_pos]
-    nlinarith
-  have h_exp_11_10_le_192pi : Real.exp (11/10 : ℝ) ≤ 19 / (2 * Real.pi) :=
-    le_trans h_exp_11_10_le h_301_le_192pi
-  have h_exp_pos : 0 < Real.exp (11/10 : ℝ) := Real.exp_pos _
-  have h := Real.log_le_log h_exp_pos h_exp_11_10_le_192pi
-  rwa [Real.log_exp] at h
-
-/-- ⭐ **PROVED — Endpoint bound: `log(32/(2π)) ≥ 8/5`.**
-Chain: `(exp 1)^8 < 2.7182818286^8 ≤ 5^5` → `exp(8/5) ≤ 5`
-→ `5 ≤ 32/(2π)` via `π < 3.15`. -/
-lemma log_32_div_2pi_ge_8_5 :
-    (8 / 5 : ℝ) ≤ Real.log (32 / (2 * Real.pi)) := by
-  have h_pi_pos : 0 < Real.pi := Real.pi_pos
-  have h_pi_lt : Real.pi < 3.15 := Real.pi_lt_d2
-  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
-  have h_exp_1_lt : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
-  have h_exp_1_pos : 0 < Real.exp 1 := Real.exp_pos _
-  have h_exp_1_nn : 0 ≤ Real.exp 1 := le_of_lt h_exp_1_pos
-  have h_exp_1_8_lt : (Real.exp 1)^8 < (2.7182818286 : ℝ)^8 :=
-    pow_lt_pow_left₀ h_exp_1_lt h_exp_1_nn (by norm_num)
-  have h_27_le_5 : (2.7182818286 : ℝ)^8 ≤ (5 : ℝ)^5 := by norm_num
-  have h_exp_1_8_le : (Real.exp 1)^8 ≤ (5 : ℝ)^5 := by linarith
-  have h_exp_8_eq : Real.exp 8 = (Real.exp 1)^8 := by
-    have h := Real.exp_one_pow 8
-    have h_cast : ((8 : ℕ) : ℝ) = (8 : ℝ) := by norm_num
-    rw [← h_cast]; exact h.symm
-  have h_exp_8_5_pow : (Real.exp (8/5 : ℝ))^5 = Real.exp 8 := by
-    have h := Real.exp_nat_mul (8/5 : ℝ) 5
-    have h_eq : ((5 : ℕ) : ℝ) * (8/5 : ℝ) = 8 := by norm_num
-    rw [h_eq] at h
-    exact h.symm
-  have h_exp_8_le : Real.exp 8 ≤ (5 : ℝ)^5 := h_exp_8_eq ▸ h_exp_1_8_le
-  have h_exp_8_5_le : Real.exp (8/5 : ℝ) ≤ 5 := by
-    have h_pow_5_le : (Real.exp (8/5 : ℝ))^5 ≤ (5 : ℝ)^5 :=
-      h_exp_8_5_pow ▸ h_exp_8_le
-    have h_exp_pos : 0 ≤ Real.exp (8/5 : ℝ) := le_of_lt (Real.exp_pos _)
-    have h_5_pos : (0 : ℝ) ≤ 5 := by norm_num
-    exact (pow_le_pow_iff_left₀ h_exp_pos h_5_pos
-              (by norm_num : (5 : ℕ) ≠ 0)).mp h_pow_5_le
-  have h_5_le_322pi : (5 : ℝ) ≤ 32 / (2 * Real.pi) := by
-    rw [le_div_iff₀ h_2pi_pos]
-    nlinarith
-  have h_exp_8_5_le_322pi : Real.exp (8/5 : ℝ) ≤ 32 / (2 * Real.pi) :=
-    le_trans h_exp_8_5_le h_5_le_322pi
-  have h_exp_pos : 0 < Real.exp (8/5 : ℝ) := Real.exp_pos _
-  have h := Real.log_le_log h_exp_pos h_exp_8_5_le_322pi
-  rwa [Real.log_exp] at h
-
-/-- **Helper def**: affine log lower bound on `[19, 32]`. -/
-noncomputable def logAffine_19_32 (T : ℝ) : ℝ :=
-  (11 / 10 : ℝ) + (T - 19) / 26
 
 /-- ⭐ **PROVED — Affine LB for `log(T/(2π))` on `[19, 32]`.**
 At T=19 gives 11/10; at T=32 gives 11/10 + 13/26 = 8/5. Via `Real.secant_le_log`. -/
@@ -46544,22 +45848,6 @@ lemma smoothTail_ge_affine_19_32
       = (22 / 15 : ℝ) * (logAffine_19_32 T / (2 * Real.pi)) * y / T := by ring
   rw [h_y_form]
   exact le_trans h_chain h_base
-
-/-- ⭐ **PROVED — `cloudK_T` is anti-monotone in `T`** on positive box. -/
-lemma cloudK_T_antitone_T (zeros : List ℝ) {T₁ T₂ : ℝ}
-    (h_T₁_pos : 0 < T₁ / 2 - 1) (h_T_le : T₁ ≤ T₂) :
-    cloudK_T zeros T₂ ≤ cloudK_T zeros T₁ := by
-  unfold cloudK_T
-  apply List.sum_le_sum
-  intro γ _hγ
-  have h_T₂_pos : 0 < T₂ / 2 - 1 := by linarith
-  have h_sq_le : (T₁ / 2 - 1)^2 ≤ (T₂ / 2 - 1)^2 :=
-    sq_le_sq' (by linarith) (by linarith)
-  have h_den_le : (T₁ / 2 - 1)^2 + γ^2 ≤ (T₂ / 2 - 1)^2 + γ^2 := by linarith
-  have h_T₁_box_pos : 0 < (T₁ / 2 - 1)^2 + γ^2 := by
-    have hsq : 0 < (T₁ / 2 - 1)^2 := pow_pos h_T₁_pos 2
-    nlinarith [sq_nonneg γ]
-  exact one_div_le_one_div_of_le h_T₁_box_pos h_den_le
 
 /-- ⭐ **PROVED — `tailK19_rat` is anti-monotone in `T`** on `[19, 32]`. -/
 lemma tailK19_rat_antitone_T {T₁ T₂ : ℝ}
@@ -46709,55 +45997,6 @@ theorem slabSimple_19_32_cert :
 -- [54,56], [56,64], [64,80]. Splitting lets the cloud box shrink, so
 -- per-subband constants close though a single global box does not.
 -- ---------------------------------------------------------------------
-
-/-- ⭐ **PROVED — `log T ≤ 4` for `T ≤ 54`.**
-Chain: `2.718 < exp 1` (from `exp_one_gt_d9`), `2.718^4 ≥ 54` (norm_num),
-so `54 ≤ (exp 1)^4 = exp 4`, hence `log T ≤ log 54 ≤ 4` by monotonicity. -/
-theorem log_T_le_4_of_le_54 {T : ℝ} (hT_pos : 0 < T) (hT : T ≤ 54) :
-    Real.log T ≤ 4 := by
-  have h_2718_lt_exp_1 : (2.718 : ℝ) < Real.exp 1 :=
-    lt_trans (by norm_num : (2.718 : ℝ) < 2.7182818283) Real.exp_one_gt_d9
-  have h_2718_nn : (0 : ℝ) ≤ 2.718 := by norm_num
-  have h_pow_le : (2.718 : ℝ)^4 ≤ (Real.exp 1)^4 :=
-    pow_le_pow_left₀ h_2718_nn (le_of_lt h_2718_lt_exp_1) 4
-  have h_exp_4_eq : Real.exp 4 = (Real.exp 1)^4 := by
-    have := Real.exp_one_pow 4
-    have h_cast : ((4 : ℕ) : ℝ) = (4 : ℝ) := by norm_num
-    rw [← h_cast]; exact this.symm
-  have h_54_le_pow : (54 : ℝ) ≤ (2.718 : ℝ)^4 := by norm_num
-  have h_54_le_exp_4 : (54 : ℝ) ≤ Real.exp 4 := by
-    rw [h_exp_4_eq]; linarith
-  have h_T_le : T ≤ Real.exp 4 := le_trans hT h_54_le_exp_4
-  have h := Real.log_le_log hT_pos h_T_le
-  rwa [Real.log_exp] at h
-
-/-- ⭐ **PROVED — Endpoint bound: `log(48/(2π)) ≥ 2`.**
-Chain: `(exp 1)² ≤ 7.4` (from `exp_one_lt_d9`) and `7.4·(2π) ≤ 48` via
-`π < 3.1416`. Tighter than the [80,140] chain because `8·(2π) > 48`. -/
-lemma log_48_div_2pi_ge_2 :
-    (2 : ℝ) ≤ Real.log (48 / (2 * Real.pi)) := by
-  have h_pi_lt : Real.pi < 3.1416 := Real.pi_lt_d4
-  have h_pi_pos : 0 < Real.pi := Real.pi_pos
-  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
-  have h_exp_1_lt : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
-  have h_exp_1_pos : 0 < Real.exp 1 := Real.exp_pos _
-  have h_exp_1_sq_lt : (Real.exp 1)^2 < (2.7182818286 : ℝ)^2 :=
-    pow_lt_pow_left₀ h_exp_1_lt (le_of_lt h_exp_1_pos) (n := 2) (by norm_num)
-  have h_27_sq_le : (2.7182818286 : ℝ)^2 ≤ 7.4 := by norm_num
-  have h_exp_1_sq_le : (Real.exp 1)^2 ≤ 7.4 := by linarith
-  have h_exp_2_eq : Real.exp 2 = (Real.exp 1)^2 := by
-    have := Real.exp_one_pow 2
-    have h_cast : ((2 : ℕ) : ℝ) = (2 : ℝ) := by norm_num
-    rw [← h_cast]; exact this.symm
-  have h_exp_2_le : Real.exp 2 ≤ 7.4 := h_exp_2_eq ▸ h_exp_1_sq_le
-  have h_74_le : (7.4 : ℝ) ≤ 48 / (2 * Real.pi) := by
-    rw [le_div_iff₀ h_2pi_pos]
-    nlinarith
-  have h_exp_2_le_ratio : Real.exp 2 ≤ 48 / (2 * Real.pi) :=
-    le_trans h_exp_2_le h_74_le
-  have h_exp_pos : 0 < Real.exp 2 := Real.exp_pos _
-  have h := Real.log_le_log h_exp_pos h_exp_2_le_ratio
-  rwa [Real.log_exp] at h
 
 /-- ⭐ **PROVED — `log(T/(2π)) ≥ 2` for `T ≥ 48`** via monotonicity. -/
 lemma log_T_over_2pi_ge_2_of_ge_48
@@ -46939,13 +46178,6 @@ lemma slabSimple_48_80_subband_assembly
 -- Subband [64, 80]: box B = 39, cloud 9/1000, tail 7/1200, log ≤ 5
 -- ---------------------------------------------------------------------
 
-lemma cloudK64_80_const_le_zeros100ceil_sum :
-    cloudK64_80_const ≤
-      (zeros100ceil.map (fun γ : ℝ => 1 / (((39 : ℝ)^2) + γ^2))).sum := by
-  unfold cloudK64_80_const zeros100ceil
-  simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, add_zero]
-  norm_num
-
 lemma cloudK_T_zeros100ceil_ge_const_64_80
     {T : ℝ} (hT64 : 64 ≤ T) (hT80 : T ≤ 80) :
     cloudK64_80_const ≤ cloudK_T zeros100ceil T := by
@@ -46999,13 +46231,6 @@ lemma slabSimple_64_80_core
 -- Subband [56, 64]: box B = 31, cloud 21/2000, tail 7/960, log ≤ 5
 -- ---------------------------------------------------------------------
 
-lemma cloudK56_64_const_le_zeros100ceil_sum :
-    cloudK56_64_const ≤
-      (zeros100ceil.map (fun γ : ℝ => 1 / (((31 : ℝ)^2) + γ^2))).sum := by
-  unfold cloudK56_64_const zeros100ceil
-  simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, add_zero]
-  norm_num
-
 lemma cloudK_T_zeros100ceil_ge_const_56_64
     {T : ℝ} (hT56 : 56 ≤ T) (hT64 : T ≤ 64) :
     cloudK56_64_const ≤ cloudK_T zeros100ceil T := by
@@ -47057,13 +46282,6 @@ lemma slabSimple_56_64_core
 -- ---------------------------------------------------------------------
 -- Subband [54, 56]: box B = 27, cloud 57/5000, tail 7/840, log ≤ 5
 -- ---------------------------------------------------------------------
-
-lemma cloudK54_56_const_le_zeros100ceil_sum :
-    cloudK54_56_const ≤
-      (zeros100ceil.map (fun γ : ℝ => 1 / (((27 : ℝ)^2) + γ^2))).sum := by
-  unfold cloudK54_56_const zeros100ceil
-  simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, add_zero]
-  norm_num
 
 lemma cloudK_T_zeros100ceil_ge_const_54_56
     {T : ℝ} (hT54 : 54 ≤ T) (hT56 : T ≤ 56) :
@@ -47117,13 +46335,6 @@ lemma slabSimple_54_56_core
 -- Subband [50, 54]: box B = 26, cloud 29/2500, tail 7/810, log ≤ 4
 -- ---------------------------------------------------------------------
 
-lemma cloudK50_54_const_le_zeros100ceil_sum :
-    cloudK50_54_const ≤
-      (zeros100ceil.map (fun γ : ℝ => 1 / (((26 : ℝ)^2) + γ^2))).sum := by
-  unfold cloudK50_54_const zeros100ceil
-  simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, add_zero]
-  norm_num
-
 lemma cloudK_T_zeros100ceil_ge_const_50_54
     {T : ℝ} (hT50 : 50 ≤ T) (hT54 : T ≤ 54) :
     cloudK50_54_const ≤ cloudK_T zeros100ceil T := by
@@ -47175,13 +46386,6 @@ lemma slabSimple_50_54_core
 -- ---------------------------------------------------------------------
 -- Subband [49, 50]: box B = 24, cloud 3/250, tail 7/750, log ≤ 4
 -- ---------------------------------------------------------------------
-
-lemma cloudK49_50_const_le_zeros100ceil_sum :
-    cloudK49_50_const ≤
-      (zeros100ceil.map (fun γ : ℝ => 1 / (((24 : ℝ)^2) + γ^2))).sum := by
-  unfold cloudK49_50_const zeros100ceil
-  simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, add_zero]
-  norm_num
 
 lemma cloudK_T_zeros100ceil_ge_const_49_50
     {T : ℝ} (hT49 : 49 ≤ T) (hT50 : T ≤ 50) :
@@ -47236,13 +46440,6 @@ lemma slabSimple_49_50_core
 -- Subband [48, 49]: box B = 47/2, cloud 61/5000, tail 7/735, log ≤ 4
 -- Tightest scalar margin of the six.
 -- ---------------------------------------------------------------------
-
-lemma cloudK48_49_const_le_zeros100ceil_sum :
-    cloudK48_49_const ≤
-      (zeros100ceil.map (fun γ : ℝ => 1 / (((47 / 2 : ℝ)^2) + γ^2))).sum := by
-  unfold cloudK48_49_const zeros100ceil
-  simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, add_zero]
-  norm_num
 
 lemma cloudK_T_zeros100ceil_ge_const_48_49
     {T : ℝ} (hT48 : 48 ≤ T) (hT49 : T ≤ 49) :
@@ -47331,45 +46528,6 @@ theorem slabSimple_48_80_cert :
 -- `1/(2π) ≥ 7/44`, full cloudK_T zeros100ceil, 2-piece split.
 -- ---------------------------------------------------------------------
 
-/-- ⭐ **PROVED — `log T ≤ 18/5` on `[32, 36]`.**
-Via monotonicity + `log 36 ≤ 18/5`. The endpoint check uses
-`2.7182818283 < exp 1` → `(2.7182818283)^18 < exp(18)` and
-`36^5 ≤ (2.7182818283)^18` (norm_num). Taking 5th roots yields
-`36 ≤ exp(18/5)`, hence `log 36 ≤ 18/5`. -/
-lemma log_T_le_18_5_on_32_36
-    {T : ℝ} (hT32 : 32 ≤ T) (hT36 : T ≤ 36) :
-    Real.log T ≤ 18 / 5 := by
-  have hTpos : 0 < T := by linarith
-  have h36_pos : (0 : ℝ) < 36 := by norm_num
-  have hlog_mono : Real.log T ≤ Real.log 36 := Real.log_le_log hTpos hT36
-  have h_exp_1_gt : 2.7182818283 < Real.exp 1 := Real.exp_one_gt_d9
-  have h_2718_pos : (0 : ℝ) < 2.7182818283 := by norm_num
-  have h_exp_1_18 : (2.7182818283 : ℝ)^18 < (Real.exp 1)^18 :=
-    pow_lt_pow_left₀ h_exp_1_gt (le_of_lt h_2718_pos) (by norm_num)
-  have h_36_5_le_27 : (36 : ℝ)^5 ≤ (2.7182818283 : ℝ)^18 := by norm_num
-  have h_36_5_le_exp_1_18 : (36 : ℝ)^5 ≤ (Real.exp 1)^18 := by linarith
-  have h_exp_18_eq : Real.exp 18 = (Real.exp 1)^18 := by
-    have h := Real.exp_one_pow 18
-    have h_cast : ((18 : ℕ) : ℝ) = (18 : ℝ) := by norm_num
-    rw [← h_cast]; exact h.symm
-  have h_exp_18_5_pow : (Real.exp (18/5 : ℝ))^5 = Real.exp 18 := by
-    have h := Real.exp_nat_mul (18/5 : ℝ) 5
-    have h_eq : ((5 : ℕ) : ℝ) * (18/5 : ℝ) = 18 := by norm_num
-    rw [h_eq] at h
-    exact h.symm
-  have h_36_5_le_exp_18_5_pow : (36 : ℝ)^5 ≤ (Real.exp (18/5 : ℝ))^5 := by
-    have h1 : (Real.exp 1)^18 = Real.exp 18 := h_exp_18_eq.symm
-    have h2 : Real.exp 18 = (Real.exp (18/5 : ℝ))^5 := h_exp_18_5_pow.symm
-    linarith
-  have h_exp_18_5_nn : (0 : ℝ) ≤ Real.exp (18/5 : ℝ) := le_of_lt (Real.exp_pos _)
-  have h_36_le_exp : (36 : ℝ) ≤ Real.exp (18/5 : ℝ) :=
-    (pow_le_pow_iff_left₀ (by norm_num : (0:ℝ) ≤ 36) h_exp_18_5_nn
-              (by norm_num : (5 : ℕ) ≠ 0)).mp h_36_5_le_exp_18_5_pow
-  have h_log_36_le : Real.log 36 ≤ 18/5 := by
-    have h := Real.log_le_log h36_pos h_36_le_exp
-    rwa [Real.log_exp] at h
-  linarith [hlog_mono, h_log_36_le]
-
 /-- ⭐ **PROVED — Constant LB for `log(T/(2π))` on `[32, 36]`** via monotonicity. -/
 lemma log_T_over_2pi_ge_const_32_36
     {T : ℝ} (hT32 : 32 ≤ T) (_hT36 : T ≤ 36) :
@@ -47416,21 +46574,6 @@ lemma tailK32_rat_le_tailK_32_36
         = (22 / 15 : ℝ) * (8 / 5) * (1 / (2 * Real.pi)) / T := by ring
   rw [h_form_eq]
   apply div_le_div_of_nonneg_right h_step1 (le_of_lt hT_pos)
-
-/-- ⭐ **PROVED — `tailK32_rat` is anti-monotone in `T`.** -/
-lemma tailK32_rat_antitone_T {T₁ T₂ : ℝ}
-    (hT₁_pos : 0 < T₁) (h_T_le : T₁ ≤ T₂) :
-    tailK32_rat T₂ ≤ tailK32_rat T₁ := by
-  unfold tailK32_rat
-  have hT₂_pos : 0 < T₂ := by linarith
-  have hinv : 1 / T₂ ≤ 1 / T₁ := one_div_le_one_div_of_le hT₁_pos h_T_le
-  have h_pos_factor : (0 : ℝ) ≤ (22 / 15) * (8 / 5) * (7 / 44) := by norm_num
-  have h_form₁ : (22 / 15 : ℝ) * (8/5) * (7/44) / T₁
-                  = (22 / 15) * (8/5) * (7/44) * (1/T₁) := by ring
-  have h_form₂ : (22 / 15 : ℝ) * (8/5) * (7/44) / T₂
-                  = (22 / 15) * (8/5) * (7/44) * (1/T₂) := by ring
-  rw [h_form₁, h_form₂]
-  exact mul_le_mul_of_nonneg_left hinv h_pos_factor
 
 /-- ⭐ **PROVED — smooth-tail LB on `[32, 36]`** via constant ρ. -/
 lemma smoothTail_ge_const_32_36
@@ -47515,22 +46658,6 @@ lemma scalar_32_36_piece_lift
     tailK32_rat_antitone_T hT_pos h_T_hi
   linarith [h_lhs, h_num, h_cloud, h_tail]
 
-/-- ⭐ **PROVED — Numerical check for piece [32, 33].** -/
-lemma scalar_32_36_piece1_num :
-    (827 / 20 : ℝ) / (32 : ℝ)^2
-      ≤ 2 * cloudK_T zeros100ceil (33 : ℝ) + tailK32_rat (33 : ℝ) := by
-  unfold cloudK_T tailK32_rat zeros100ceil
-  simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, add_zero]
-  norm_num
-
-/-- ⭐ **PROVED — Numerical check for piece [33, 36].** -/
-lemma scalar_32_36_piece2_num :
-    (827 / 20 : ℝ) / (33 : ℝ)^2
-      ≤ 2 * cloudK_T zeros100ceil (36 : ℝ) + tailK32_rat (36 : ℝ) := by
-  unfold cloudK_T tailK32_rat zeros100ceil
-  simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, add_zero]
-  norm_num
-
 /-- ⭐ **PROVED — Full scalar cert for `[32, 36]` via 2-piece split.** -/
 lemma scalar_32_36_rat_cert
     {T : ℝ} (hT32 : 32 ≤ T) (hT36 : T ≤ 36) :
@@ -47612,55 +46739,6 @@ theorem slabSimple_32_36_cert :
 --   [44, 48]  : L = 4      (existing)
 -- Tail constant: 7/(18·B), from (22/15)·(5/3)·(7/44) = 7/18.
 -- ---------------------------------------------------------------------
-
-theorem closedFormSErrorBoundCD_half_one_eq
-    {T : ℝ} (hT : T ≠ 0) (y : ℝ) :
-    closedFormSErrorBoundCD (1 / 2 : ℝ) 1 y T
-      = closedFormSErrorBoundHalfOne y T := by
-  unfold closedFormSErrorBoundCD closedFormSErrorBoundHalfOne
-  have hT2 : T^2 ≠ 0 := pow_ne_zero 2 hT
-  field_simp
-  ring
-
-/-- `log(36/(2π)) ≥ 5/3`. Route: `exp(5/3)^3 = exp 5 = (exp 1)^5 ≤ (11/2)^3`. -/
-lemma log_36_div_2pi_ge_5_3 :
-    (5 / 3 : ℝ) ≤ Real.log (36 / (2 * Real.pi)) := by
-  have h_pi_pos : 0 < Real.pi := Real.pi_pos
-  have h_pi_lt : Real.pi < 3.1416 := Real.pi_lt_d4
-  have h_2pi_pos : 0 < 2 * Real.pi := by linarith
-  have h_exp_1_lt : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
-  have h_exp_1_pos : 0 < Real.exp 1 := Real.exp_pos _
-  have h_exp_1_pow_lt :
-      (Real.exp 1)^5 < (2.7182818286 : ℝ)^5 :=
-    pow_lt_pow_left₀ h_exp_1_lt (le_of_lt h_exp_1_pos)
-      (n := 5) (by norm_num)
-  have h_num_pow_le : (2.7182818286 : ℝ)^5 ≤ (11 / 2 : ℝ)^3 := by norm_num
-  have h_exp_1_pow_le : (Real.exp 1)^5 ≤ (11 / 2 : ℝ)^3 := by linarith
-  have h_exp_5_eq : Real.exp 5 = (Real.exp 1)^5 := by
-    have h := Real.exp_one_pow 5
-    have h_cast : ((5 : ℕ) : ℝ) = (5 : ℝ) := by norm_num
-    rw [← h_cast]; exact h.symm
-  have h_exp_5_le : Real.exp 5 ≤ (11 / 2 : ℝ)^3 := by
-    rw [h_exp_5_eq]; exact h_exp_1_pow_le
-  have h_exp_5_3_pow : (Real.exp (5 / 3 : ℝ))^3 = Real.exp 5 := by
-    have h := Real.exp_nat_mul (5 / 3 : ℝ) 3
-    have h_eq : ((3 : ℕ) : ℝ) * (5 / 3 : ℝ) = 5 := by norm_num
-    rw [h_eq] at h; exact h.symm
-  have h_exp_5_3_le : Real.exp (5 / 3 : ℝ) ≤ 11 / 2 := by
-    have h_pow : (Real.exp (5 / 3 : ℝ))^3 ≤ (11 / 2 : ℝ)^3 := by
-      rw [h_exp_5_3_pow]; exact h_exp_5_le
-    have h_exp_nn : 0 ≤ Real.exp (5 / 3 : ℝ) := le_of_lt (Real.exp_pos _)
-    have h_112_nn : 0 ≤ (11 / 2 : ℝ) := by norm_num
-    exact (pow_le_pow_iff_left₀ h_exp_nn h_112_nn
-      (by norm_num : (3 : ℕ) ≠ 0)).mp h_pow
-  have h_112_le_36_2pi : (11 / 2 : ℝ) ≤ 36 / (2 * Real.pi) := by
-    rw [le_div_iff₀ h_2pi_pos]; nlinarith
-  have h_exp_le_ratio :
-      Real.exp (5 / 3 : ℝ) ≤ 36 / (2 * Real.pi) :=
-    le_trans h_exp_5_3_le h_112_le_36_2pi
-  have h_exp_pos : 0 < Real.exp (5 / 3 : ℝ) := Real.exp_pos _
-  have h := Real.log_le_log h_exp_pos h_exp_le_ratio
-  rwa [Real.log_exp] at h
 
 lemma log_T_over_2pi_ge_5_3_of_ge_36
     {T : ℝ} (hT36 : 36 ≤ T) :
@@ -47870,122 +46948,6 @@ lemma slabSimple_36_48_subband_assembly
 -- Per-subband `log T ≤ L` helpers
 -- ---------------------------------------------------------------------
 
-/-- `log T ≤ 18/5` for `T ≤ 73/2`. Endpoint: `(73/2)^5 ≤ (2.7182818283)^18`. -/
-theorem log_T_le_18_5_of_le_365
-    {T : ℝ} (hT_pos : 0 < T) (hT : T ≤ 73 / 2) :
-    Real.log T ≤ 18 / 5 := by
-  have h365_pos : (0 : ℝ) < 73 / 2 := by norm_num
-  have hlog_mono : Real.log T ≤ Real.log (73 / 2) :=
-    Real.log_le_log hT_pos hT
-  have h_2718_lt : (2.7182818283 : ℝ) < Real.exp 1 := Real.exp_one_gt_d9
-  have h_2718_pos : (0 : ℝ) < 2.7182818283 := by norm_num
-  have h_pow_lt : (2.7182818283 : ℝ)^18 < (Real.exp 1)^18 :=
-    pow_lt_pow_left₀ h_2718_lt (le_of_lt h_2718_pos) (by norm_num)
-  have h_365_5_le : (73 / 2 : ℝ)^5 ≤ (2.7182818283 : ℝ)^18 := by norm_num
-  have h_365_5_le_e18 : (73 / 2 : ℝ)^5 ≤ (Real.exp 1)^18 := by linarith
-  have h_exp_18_eq : Real.exp 18 = (Real.exp 1)^18 := by
-    have h := Real.exp_one_pow 18
-    have h_cast : ((18 : ℕ) : ℝ) = (18 : ℝ) := by norm_num
-    rw [← h_cast]; exact h.symm
-  have h_exp_18_5_pow : (Real.exp (18 / 5 : ℝ))^5 = Real.exp 18 := by
-    have h := Real.exp_nat_mul (18 / 5 : ℝ) 5
-    have h_eq : ((5 : ℕ) : ℝ) * (18 / 5 : ℝ) = 18 := by norm_num
-    rw [h_eq] at h; exact h.symm
-  have h_365_5_le_exp_pow : (73 / 2 : ℝ)^5 ≤ (Real.exp (18 / 5 : ℝ))^5 := by
-    have h1 : (Real.exp 1)^18 = Real.exp 18 := h_exp_18_eq.symm
-    have h2 : Real.exp 18 = (Real.exp (18 / 5 : ℝ))^5 := h_exp_18_5_pow.symm
-    linarith
-  have h_exp_nn : (0 : ℝ) ≤ Real.exp (18 / 5 : ℝ) := le_of_lt (Real.exp_pos _)
-  have h_365_le_exp : (73 / 2 : ℝ) ≤ Real.exp (18 / 5 : ℝ) :=
-    (pow_le_pow_iff_left₀ (by norm_num : (0:ℝ) ≤ (73 / 2 : ℝ))
-                          h_exp_nn (by norm_num : (5 : ℕ) ≠ 0)).mp
-      h_365_5_le_exp_pow
-  have h_log_365_le : Real.log (73 / 2 : ℝ) ≤ 18 / 5 := by
-    have h := Real.log_le_log h365_pos h_365_le_exp
-    rwa [Real.log_exp] at h
-  linarith [hlog_mono, h_log_365_le]
-
-/-- `log T ≤ 11/3` for `T ≤ 38`. Endpoint: `38^3 ≤ (2.71)^11`. -/
-theorem log_T_le_11_3_of_le_38
-    {T : ℝ} (hT_pos : 0 < T) (hT : T ≤ 38) :
-    Real.log T ≤ 11 / 3 := by
-  have h38_pos : (0 : ℝ) < 38 := by norm_num
-  have hlog_mono : Real.log T ≤ Real.log 38 := Real.log_le_log hT_pos hT
-  have h_271_lt : (2.71 : ℝ) < Real.exp 1 :=
-    lt_trans (by norm_num : (2.71 : ℝ) < 2.7182818283) Real.exp_one_gt_d9
-  have h_271_pos : (0 : ℝ) < 2.71 := by norm_num
-  have h_pow_lt : (2.71 : ℝ)^11 < (Real.exp 1)^11 :=
-    pow_lt_pow_left₀ h_271_lt (le_of_lt h_271_pos) (by norm_num)
-  have h_38_3_le : (38 : ℝ)^3 ≤ (2.71 : ℝ)^11 := by norm_num
-  have h_38_3_le_e11 : (38 : ℝ)^3 ≤ (Real.exp 1)^11 := by linarith
-  have h_exp_11_eq : Real.exp 11 = (Real.exp 1)^11 := by
-    have h := Real.exp_one_pow 11
-    have h_cast : ((11 : ℕ) : ℝ) = (11 : ℝ) := by norm_num
-    rw [← h_cast]; exact h.symm
-  have h_exp_11_3_pow : (Real.exp (11 / 3 : ℝ))^3 = Real.exp 11 := by
-    have h := Real.exp_nat_mul (11 / 3 : ℝ) 3
-    have h_eq : ((3 : ℕ) : ℝ) * (11 / 3 : ℝ) = 11 := by norm_num
-    rw [h_eq] at h; exact h.symm
-  have h_38_3_le_exp_pow : (38 : ℝ)^3 ≤ (Real.exp (11 / 3 : ℝ))^3 := by
-    have h1 : (Real.exp 1)^11 = Real.exp 11 := h_exp_11_eq.symm
-    have h2 : Real.exp 11 = (Real.exp (11 / 3 : ℝ))^3 := h_exp_11_3_pow.symm
-    linarith
-  have h_exp_nn : (0 : ℝ) ≤ Real.exp (11 / 3 : ℝ) := le_of_lt (Real.exp_pos _)
-  have h_38_le_exp : (38 : ℝ) ≤ Real.exp (11 / 3 : ℝ) :=
-    (pow_le_pow_iff_left₀ (by norm_num : (0:ℝ) ≤ (38 : ℝ))
-                          h_exp_nn (by norm_num : (3 : ℕ) ≠ 0)).mp
-      h_38_3_le_exp_pow
-  have h_log_38_le : Real.log 38 ≤ 11 / 3 := by
-    have h := Real.log_le_log h38_pos h_38_le_exp
-    rwa [Real.log_exp] at h
-  linarith [hlog_mono, h_log_38_le]
-
-/-- `log T ≤ 23/6` for `T ≤ 40`. Endpoint: `40^6 ≤ (2.71)^23`. -/
-theorem log_T_le_23_6_of_le_40
-    {T : ℝ} (hT_pos : 0 < T) (hT : T ≤ 40) :
-    Real.log T ≤ 23 / 6 := by
-  have h40_pos : (0 : ℝ) < 40 := by norm_num
-  have hlog_mono : Real.log T ≤ Real.log 40 := Real.log_le_log hT_pos hT
-  have h_271_lt : (2.71 : ℝ) < Real.exp 1 :=
-    lt_trans (by norm_num : (2.71 : ℝ) < 2.7182818283) Real.exp_one_gt_d9
-  have h_271_pos : (0 : ℝ) < 2.71 := by norm_num
-  have h_pow_lt : (2.71 : ℝ)^23 < (Real.exp 1)^23 :=
-    pow_lt_pow_left₀ h_271_lt (le_of_lt h_271_pos) (by norm_num)
-  have h_40_6_le : (40 : ℝ)^6 ≤ (2.71 : ℝ)^23 := by norm_num
-  have h_40_6_le_e23 : (40 : ℝ)^6 ≤ (Real.exp 1)^23 := by linarith
-  have h_exp_23_eq : Real.exp 23 = (Real.exp 1)^23 := by
-    have h := Real.exp_one_pow 23
-    have h_cast : ((23 : ℕ) : ℝ) = (23 : ℝ) := by norm_num
-    rw [← h_cast]; exact h.symm
-  have h_exp_23_6_pow : (Real.exp (23 / 6 : ℝ))^6 = Real.exp 23 := by
-    have h := Real.exp_nat_mul (23 / 6 : ℝ) 6
-    have h_eq : ((6 : ℕ) : ℝ) * (23 / 6 : ℝ) = 23 := by norm_num
-    rw [h_eq] at h; exact h.symm
-  have h_40_6_le_exp_pow : (40 : ℝ)^6 ≤ (Real.exp (23 / 6 : ℝ))^6 := by
-    have h1 : (Real.exp 1)^23 = Real.exp 23 := h_exp_23_eq.symm
-    have h2 : Real.exp 23 = (Real.exp (23 / 6 : ℝ))^6 := h_exp_23_6_pow.symm
-    linarith
-  have h_exp_nn : (0 : ℝ) ≤ Real.exp (23 / 6 : ℝ) := le_of_lt (Real.exp_pos _)
-  have h_40_le_exp : (40 : ℝ) ≤ Real.exp (23 / 6 : ℝ) :=
-    (pow_le_pow_iff_left₀ (by norm_num : (0:ℝ) ≤ (40 : ℝ))
-                          h_exp_nn (by norm_num : (6 : ℕ) ≠ 0)).mp
-      h_40_6_le_exp_pow
-  have h_log_40_le : Real.log 40 ≤ 23 / 6 := by
-    have h := Real.log_le_log h40_pos h_40_le_exp
-    rwa [Real.log_exp] at h
-  linarith [hlog_mono, h_log_40_le]
-
--- ---------------------------------------------------------------------
--- Subband [36, 73/2] — box 69/4, K = 7/500, L = 18/5
--- ---------------------------------------------------------------------
-
-lemma cloudK36_365_const_le_zeros100ceil_sum :
-    cloudK36_365_const ≤
-      (zeros100ceil.map (fun γ : ℝ => 1 / (((69 / 4 : ℝ)^2) + γ^2))).sum := by
-  unfold cloudK36_365_const zeros100ceil
-  simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, add_zero]
-  norm_num
-
 lemma cloudK_T_zeros100ceil_ge_const_36_365
     {T : ℝ} (hT36 : 36 ≤ T) (hT365 : T ≤ 73 / 2) :
     cloudK36_365_const ≤ cloudK_T zeros100ceil T := by
@@ -47995,12 +46957,6 @@ lemma cloudK_T_zeros100ceil_ge_const_36_365
   · linarith
   · linarith
   · linarith
-
-lemma scalar_36_365_const_cert :
-    (((17 / 2 : ℝ) * (18 / 5) + 77 / 4) / 36^2)
-      ≤ 2 * cloudK36_365_const + 7 / (18 * (73 / 2)) := by
-  unfold cloudK36_365_const
-  norm_num
 
 lemma slabSimple_36_365_core
     {x y T : ℝ}
@@ -48027,13 +46983,6 @@ lemma slabSimple_36_365_core
 -- Subband [73/2, 38] — box 18, K = 277/20000, L = 11/3
 -- ---------------------------------------------------------------------
 
-lemma cloudK365_38_const_le_zeros100ceil_sum :
-    cloudK365_38_const ≤
-      (zeros100ceil.map (fun γ : ℝ => 1 / (((18 : ℝ)^2) + γ^2))).sum := by
-  unfold cloudK365_38_const zeros100ceil
-  simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, add_zero]
-  norm_num
-
 lemma cloudK_T_zeros100ceil_ge_const_365_38
     {T : ℝ} (hT365 : 73 / 2 ≤ T) (hT38 : T ≤ 38) :
     cloudK365_38_const ≤ cloudK_T zeros100ceil T := by
@@ -48043,12 +46992,6 @@ lemma cloudK_T_zeros100ceil_ge_const_365_38
   · linarith
   · linarith
   · linarith
-
-lemma scalar_365_38_const_cert :
-    (((17 / 2 : ℝ) * (11 / 3) + 77 / 4) / (73 / 2)^2)
-      ≤ 2 * cloudK365_38_const + 7 / (18 * 38) := by
-  unfold cloudK365_38_const
-  norm_num
 
 lemma slabSimple_365_38_core
     {x y T : ℝ}
@@ -48075,13 +47018,6 @@ lemma slabSimple_365_38_core
 -- Subband [38, 40] — box 19, K = 67/5000, L = 23/6
 -- ---------------------------------------------------------------------
 
-lemma cloudK38_40_const_le_zeros100ceil_sum :
-    cloudK38_40_const ≤
-      (zeros100ceil.map (fun γ : ℝ => 1 / (((19 : ℝ)^2) + γ^2))).sum := by
-  unfold cloudK38_40_const zeros100ceil
-  simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, add_zero]
-  norm_num
-
 lemma cloudK_T_zeros100ceil_ge_const_38_40
     {T : ℝ} (hT38 : 38 ≤ T) (hT40 : T ≤ 40) :
     cloudK38_40_const ≤ cloudK_T zeros100ceil T := by
@@ -48091,12 +47027,6 @@ lemma cloudK_T_zeros100ceil_ge_const_38_40
   · linarith
   · linarith
   · linarith
-
-lemma scalar_38_40_const_cert :
-    (((17 / 2 : ℝ) * (23 / 6) + 77 / 4) / 38^2)
-      ≤ 2 * cloudK38_40_const + 7 / (18 * 40) := by
-  unfold cloudK38_40_const
-  norm_num
 
 lemma slabSimple_38_40_core
     {x y T : ℝ}
@@ -48123,13 +47053,6 @@ lemma slabSimple_38_40_core
 -- Subband [40, 44] — box 21, K = 123/10000, L = 4
 -- ---------------------------------------------------------------------
 
-lemma cloudK40_44_const_le_zeros100ceil_sum :
-    cloudK40_44_const ≤
-      (zeros100ceil.map (fun γ : ℝ => 1 / (((21 : ℝ)^2) + γ^2))).sum := by
-  unfold cloudK40_44_const zeros100ceil
-  simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, add_zero]
-  norm_num
-
 lemma cloudK_T_zeros100ceil_ge_const_40_44
     {T : ℝ} (hT40 : 40 ≤ T) (hT44 : T ≤ 44) :
     cloudK40_44_const ≤ cloudK_T zeros100ceil T := by
@@ -48139,12 +47062,6 @@ lemma cloudK_T_zeros100ceil_ge_const_40_44
   · linarith
   · linarith
   · linarith
-
-lemma scalar_40_44_const_cert :
-    (((17 / 2 : ℝ) * 4 + 77 / 4) / 40^2)
-      ≤ 2 * cloudK40_44_const + 7 / (18 * 44) := by
-  unfold cloudK40_44_const
-  norm_num
 
 lemma slabSimple_40_44_core
     {x y T : ℝ}
@@ -48171,13 +47088,6 @@ lemma slabSimple_40_44_core
 -- Subband [44, 48] — box 23, K = 3/250, L = 4
 -- ---------------------------------------------------------------------
 
-lemma cloudK44_48_const_le_zeros100ceil_sum :
-    cloudK44_48_const ≤
-      (zeros100ceil.map (fun γ : ℝ => 1 / (((23 : ℝ)^2) + γ^2))).sum := by
-  unfold cloudK44_48_const zeros100ceil
-  simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, add_zero]
-  norm_num
-
 lemma cloudK_T_zeros100ceil_ge_const_44_48
     {T : ℝ} (hT44 : 44 ≤ T) (hT48 : T ≤ 48) :
     cloudK44_48_const ≤ cloudK_T zeros100ceil T := by
@@ -48187,12 +47097,6 @@ lemma cloudK_T_zeros100ceil_ge_const_44_48
   · linarith
   · linarith
   · linarith
-
-lemma scalar_44_48_const_cert :
-    (((17 / 2 : ℝ) * 4 + 77 / 4) / 44^2)
-      ≤ 2 * cloudK44_48_const + 7 / (18 * 48) := by
-  unfold cloudK44_48_const
-  norm_num
 
 lemma slabSimple_44_48_core
     {x y T : ℝ}
@@ -48256,12 +47160,6 @@ theorem slabSimple_36_48_cert :
 -- one `NineSlabSimplePolyInequalities zeros100ceil` bundle, then derives
 -- the top-level `hclosed_on_10_140` estimate via the existing
 -- `hclosed_on_10_140_of_simplePolyBundle` plumbing.
-
-/-- ⭐ **PROVED — `zeros100ceil = zeros25ceil ++ zeros75ceil_tail`.** -/
-lemma zeros100ceil_eq_zeros25ceil_append :
-    zeros100ceil = zeros25ceil ++ zeros75ceil_tail := by
-  unfold zeros100ceil zeros25ceil zeros75ceil_tail
-  rfl
 
 /-- ⭐ **PROVED — `[10, 12]` cert lifted to `zeros100ceil`.** -/
 theorem slabSimple_10_12_cert_zeros100ceil :
@@ -48366,19 +47264,6 @@ def localPackage_of_finiteBandSandwich
 -- a deterministic `slabCD : ℝ → ℝ × ℝ` that picks the right (C, D) per T.
 -- Essential for composing with the IBP/Stieltjes error bound, which must
 -- use the SAME (C, D) as the slab cert.
-
-/-- **Deterministic slab `(C, D)` selector.** Maps `T ∈ [10, 140]` to the
-slab-specific `(C, D)` pair from `NineSlabSimplePolyInequalities`. -/
-noncomputable def slabCD (T : ℝ) : ℝ × ℝ :=
-  if T ≤ 12 then (0, 21/100)
-  else if T ≤ 13 then (0, 31/100)
-  else if T ≤ 14 then (0, 44/100)
-  else if T ≤ 19 then (0, 1/2)
-  else if T ≤ 32 then (0, 1)
-  else if T ≤ 36 then (1/2, 1/2)
-  else if T ≤ 48 then (1/2, 1)
-  else if T ≤ 80 then (1/2, 49/20)
-  else (1/2, 49/20)
 
 /-- ⭐ **PROVED — Single-slab chain: slab cert + cloud im + tail LB → model margin.**
 
@@ -48545,68 +47430,11 @@ theorem finiteBand_errorMargin_of_slabCD
 -- adaptive region. Plumbing only — the real analytic decomposition and
 -- IBP/Stieltjes error bound remain open.
 
-/-- ⭐ **PROVED — `-Im(linearDensityTail100 z) = 100·z.im`.** -/
-lemma linearDensityTail100_neg_im (z : ℂ) :
-    -(linearDensityTail100 z).im = 100 * z.im := by
-  unfold linearDensityTail100
-  simp [Complex.mul_im, Complex.neg_im, Complex.I_re, Complex.I_im,
-        Complex.ofReal_re, Complex.ofReal_im]
-
 /-- ⭐ **PROVED — `(linearDensityTail100 z).im = -100·z.im ≤ 0`** for `0 < z.im`. -/
 lemma linearDensityTail100_im_nonpos
     {z : ℂ} (hz : 0 < z.im) :
     (linearDensityTail100 z).im ≤ 0 := by
   have h := linearDensityTail100_neg_im z
-  linarith
-
-/-- ⭐ **PROVED — Crude smooth-tail upper bound on the adaptive region.**
-`smoothTail ≤ ρ(T)·5y/T ≤ T·5y/T = 5y ≤ 100·y`. -/
-lemma smoothTailRationalLowerBoundAbs_le_100y
-    {x y T : ℝ}
-    (hT2pi : 2 * Real.pi ≤ T)
-    (hy : 0 < y)
-    (hreg : 2 * (1 + |x| + y) ≤ T) :
-    smoothTailRationalLowerBoundAbs x y T ≤ 100 * y := by
-  unfold smoothTailRationalLowerBoundAbs
-  have h_pi_pos : 0 < Real.pi := Real.pi_pos
-  have hT_pos : 0 < T := by linarith
-  have hy_nn : 0 ≤ y := le_of_lt hy
-  have h_rho_le : zeroDensityRho T ≤ T := zeroDensityRho_le_T hT2pi
-  have h_rho_nn : 0 ≤ zeroDensityRho T := by
-    unfold zeroDensityRho
-    have h_2pi_pos : 0 < 2 * Real.pi := by linarith
-    have hT_2pi_ge_one : (1 : ℝ) ≤ T / (2 * Real.pi) := by
-      rw [le_div_iff₀ h_2pi_pos]; linarith
-    have h_log_nn : 0 ≤ Real.log (T / (2 * Real.pi)) := Real.log_nonneg hT_2pi_ge_one
-    positivity
-  have h_kernel : (y * (T - |x|) / ((T - |x|)^2 + y^2)
-                    + y * (T + |x|) / ((T + |x|)^2 + y^2))
-                    ≤ 5 * y / T :=
-    smoothTail_kernel_le_five_y_div_T hy hreg
-  have h_kernel_nn :
-      0 ≤ y * (T - |x|) / ((T - |x|)^2 + y^2)
-            + y * (T + |x|) / ((T + |x|)^2 + y^2) := by
-    have h_absx_nn : 0 ≤ |x| := abs_nonneg _
-    have hT_ge : T ≥ 2 := by linarith
-    have h_T_minus_x_pos : 0 < T - |x| := by linarith
-    have h_T_plus_x_pos : 0 < T + |x| := by linarith
-    have h1 : 0 ≤ y * (T - |x|) / ((T - |x|)^2 + y^2) := by
-      apply div_nonneg
-      · exact mul_nonneg hy_nn (le_of_lt h_T_minus_x_pos)
-      · positivity
-    have h2 : 0 ≤ y * (T + |x|) / ((T + |x|)^2 + y^2) := by
-      apply div_nonneg
-      · exact mul_nonneg hy_nn (le_of_lt h_T_plus_x_pos)
-      · positivity
-    linarith
-  have h_combine :
-      zeroDensityRho T * (y * (T - |x|) / ((T - |x|)^2 + y^2)
-        + y * (T + |x|) / ((T + |x|)^2 + y^2))
-        ≤ T * (5 * y / T) := by
-    apply mul_le_mul h_rho_le h_kernel h_kernel_nn (by linarith)
-  have h_T5y : T * (5 * y / T) = 5 * y := by
-    field_simp
-  have h_5y_le : 5 * y ≤ 100 * y := by linarith
   linarith
 
 /-- ⭐ **PROVED — `linearDensityTail100` discharges the rational LB obligation.** -/
@@ -48866,12 +47694,6 @@ noncomputable def localPackage_of_globalErrorControl
 -- Output: a deterministic closed-form bound + `le_trans`-style adapter so
 -- the high field of `PerWindowGlobalErrorControl` has a clean landing pad.
 
-/-- **Deterministic high-`T` closed-form bound.** At all `T ≥ 140` we know
-the closed form at `(C, D) = (1/2, 49/20)` is dominated by
-`smoothTailRationalLowerBoundAbs`, which in turn is bounded by `-Im(densityTail)`. -/
-noncomputable def highTClosedFormBound (y T : ℝ) : ℝ :=
-  closedFormSErrorBoundCD (1 / 2) (49 / 20) y T
-
 /-- ⭐ **PROVED — High-`T` closed-form bound dominates `-Im(M.model)`** for
 `T ≥ 140` and `M.zeros = zeros100ceil`. Chain:
 
@@ -48947,18 +47769,6 @@ theorem highT_errorMargin_of_highTErrorControlled
 -- `closedFormSErrorBoundCD (slabCD T)` in the mid range — a function-valued
 -- bound supplied by the first-zero analytic infrastructure.
 
-/-- **Low-`T` error control predicate.** Says `|Im(error z)|` is bounded
-by a function-valued `errorBound : ℂ → ℝ` on the `[2π, 10]` adaptive region. -/
-def lowTErrorControlled
-    (error : ℂ → ℂ)
-    (errorBound : ℂ → ℝ) : Prop :=
-  ∀ {z : ℂ} {T : ℝ},
-    2 * Real.pi ≤ T →
-    T ≤ 10 →
-    0 < z.im →
-    2 * (1 + |z.re| + z.im) ≤ T →
-      |(error z).im| ≤ errorBound z
-
 /-- 🌟 **PROVED — Generic low-T error margin** via `FirstZeroDirectBandCertificate`.
 Chains the IBP-side error control (`herr`) with the certificate's
 model-margin domination (`F.cert`), BOTH using `F.errorBound z`. -/
@@ -49007,39 +47817,6 @@ theorem lowT_errorMargin_of_firstZeroDirect
 -- but weaken Route B's *input* predicates to demand the analytic bound
 -- only where `XiPullback z ≠ 0`. The zero case is handled internally
 -- by a single algebra lemma.
-
-/-- **Algebra at a zero of `XiPullback`.** If `Λ[Ξ] z = M.model z + error z`
-holds and `M.model` is anti-Herglotz on the UHP, then at any UHP zero of
-`XiPullback` the totalization `Λ[Ξ] ρ = 0` forces
-`|Im(error ρ)| = −Im(M.model ρ)`, hence the margin inequality holds with
-equality. This is the structural lemma that lets the analytic
-hypotheses skip the zero case without going through the totalization. -/
-theorem errorMargin_at_XiPullback_zero_of_decomp
-    {M : CloudDensityTailModelDecomposition}
-    {error : ℂ → ℂ}
-    (hmodelAnti : AntiHerglotzUHP M.model)
-    (hdecomp : ∀ z : ℂ,
-      logDerivativeResponse XiPullback z = M.model z + error z)
-    {z : ℂ}
-    (hz : 0 < z.im)
-    (hzero : XiPullback z = 0) :
-    |(error z).im| ≤ -(M.model z).im := by
-  have hΛ0 : logDerivativeResponse XiPullback z = 0 :=
-    logDerivativeResponse_eq_zero_at_zero hzero
-  have hsum : M.model z + error z = 0 := by
-    calc
-      M.model z + error z = logDerivativeResponse XiPullback z := by
-        rw [hdecomp z]
-      _ = 0 := hΛ0
-  have him : (error z).im = -(M.model z).im := by
-    have h := congrArg Complex.im hsum
-    simp [Complex.add_im] at h
-    linarith
-  have hnonneg : 0 ≤ -(M.model z).im := by
-    have hm := hmodelAnti z hz
-    linarith
-  rw [him]
-  exact le_of_eq (abs_of_nonneg hnonneg)
 
 /-- **High-`T` error control, only away from zeros of `XiPullback`.**
 The guarded version of `highTErrorControlled`. Discharging this
@@ -52587,32 +51364,6 @@ end Phase1IBP
 -- uniformly larger (`17C` vs `9C`, `17D` vs `9D`, same `9C/2`). Difference
 -- equals `8y(C·log T + D)/T² ≥ 0`.
 
-/-- 🌟 **PROVED — KEY ALGEBRAIC BOUND**:
-  `-derivativeSideMajorantPrimitive y C D T  ≤  closedFormSErrorBoundCD C D y T`
-when `0 ≤ C, D, y` and `T ≥ 1`. The difference is `8y(C·log T + D)/T²`. -/
-lemma neg_derivativeSideMajorantPrimitive_le_closedFormSErrorBoundCD
-    (C D y T : ℝ) (hC : 0 ≤ C) (hD : 0 ≤ D) (hT_ge_1 : 1 ≤ T) (hy : 0 ≤ y) :
-    -derivativeSideMajorantPrimitive y C D T
-      ≤ closedFormSErrorBoundCD C D y T := by
-  have hT_pos : 0 < T := lt_of_lt_of_le zero_lt_one hT_ge_1
-  have hT2_pos : 0 < T^2 := by positivity
-  have hT2_ne : T^2 ≠ 0 := ne_of_gt hT2_pos
-  have hlog_T : 0 ≤ Real.log T := Real.log_nonneg hT_ge_1
-  have h_diff :
-      closedFormSErrorBoundCD C D y T
-        - (-derivativeSideMajorantPrimitive y C D T)
-        = 8 * y * (C * Real.log T + D) / T^2 := by
-    unfold derivativeSideMajorantPrimitive closedFormSErrorBoundCD
-    field_simp
-    ring
-  have h_diff_nn : 0 ≤ 8 * y * (C * Real.log T + D) / T^2 := by
-    apply div_nonneg _ hT2_pos.le
-    have h1 : 0 ≤ C * Real.log T := mul_nonneg hC hlog_T
-    have h2 : 0 ≤ C * Real.log T + D := by linarith
-    have h3 : 0 ≤ 8 * y := by linarith
-    exact mul_nonneg h3 h2
-  linarith
-
 /-- 🌟🌟 **PROVED — discharge `closedFormErrorControlledOnFiniteBand`
 from a pointwise majorant-primitive bound on `Im(error z)`.**
 
@@ -52900,12 +51651,6 @@ noncomputable def ActualDensityTailData.ofComplexConvergence
 -- imaginary-part identity, which still needs to be proven once the
 -- specific `pairedCauchyKernel` is wired in (separate task).
 
-/-- **`upperHalfPoint x y`** — convenience for the complex number
-`x + I·y`, used as a uniform encoding so that the bridge theorems can
-quantify cleanly over real coordinates `(x, y)` while landing in `ℂ`. -/
-noncomputable def upperHalfPoint (x y : ℝ) : ℂ :=
-  (x : ℂ) + Complex.I * (y : ℂ)
-
 /-- ⭐ **PROVED — `upperHalfPoint` recovers any complex number from
 its components.** Lets the bridge theorems written in `(x, y)`-form
 specialize directly to a complex `z` via `z.re, z.im`. -/
@@ -53093,15 +51838,6 @@ theorem hbound_of_complexTailIBPBoundData
 -- here; the next step (separate task) is to replace the wrapper with
 -- the actual rational complex kernel and prove the corresponding
 -- `_im` lemma — the bridge above will then carry over unchanged.
-
-/-- **Complex paired-Cauchy kernel derivative (wrapper).**
-For now, the lift `realKernel x y u · I`. Its imaginary part at
-`upperHalfPoint x y` is exactly `pairedCauchyImKernelDeriv x y u`,
-which is what the §CCXV bridge requires. To be replaced by the true
-rational complex kernel once that lands; the bridge theorems below
-will keep working as long as the `_im` lemma still holds. -/
-noncomputable def pairedCauchyComplexKernelDeriv (u : ℝ) (z : ℂ) : ℂ :=
-  (pairedCauchyImKernelDeriv z.re z.im u : ℂ) * Complex.I
 
 /-- ⭐ **PROVED — pointwise Im of the wrapper kernel at `upperHalfPoint`.** -/
 lemma pairedCauchyComplexKernelDeriv_im (u x y : ℝ) :
@@ -54391,17 +53127,6 @@ theorem finiteFluctuation_derivative_integrable_of_regular
 -- `IntervalIntegrable.mono_set`, which requires `T0 ≤ T` over the
 -- adaptive band (so `T0 ≤ 10` is sufficient since adaptive `T ≥ 10`).
 
-/-- **Per-`i` indicator term for the any-window discrete primitive.**
-Mirrors `Phase1IBP.discreteKernelDerivIndicatorTerm` but with the
-two-condition indicator that appears in
-`discreteCountingPrimitive D T0 u` for arbitrary `T0`. -/
-noncomputable def discreteCountingKernelDerivTermAnyWindow
-    (D : OrderedFluctuationMeasureData)
-    (x y T0 : ℝ) (i : ℕ) : ℝ → ℝ :=
-  fun u =>
-    (if T0 ≤ D.Z i ∧ D.Z i ≤ u then (D.mult i : ℝ) else 0)
-      * pairedCauchyImKernelDeriv x y u
-
 /-- ⭐ **PROVED — per-`i` term is interval-integrable on any window.**
 Case-split on `T0 ≤ D.Z i`: in the `≤` case, the integrand reduces to
 the §CXCVIII single-indicator pattern (use
@@ -54735,15 +53460,6 @@ theorem wrap_int_of_finiteFluctuation
 --   finiteFluctuationPrimitive_trueKernel_intervalIntegrable    — reassembled
 --   true_int_of_finiteFluctuation                               — adaptive form
 
-/-- **Per-`i` true-kernel indicator term.** Top-level definition to
-keep the elaborator cheap inside `IntervalIntegrable.sum`. -/
-noncomputable def discreteCountingTrueKernelTerm
-    (D : OrderedFluctuationMeasureData)
-    (T0 : ℝ) (z : ℂ) (i : ℕ) : ℝ → ℂ :=
-  fun u =>
-    pairedCauchyComplexKernelTrue u z
-      * ((if T0 ≤ D.Z i ∧ D.Z i ≤ u then (D.mult i : ℝ) else 0) : ℂ)
-
 /-- ⭐ **PROVED — per-`i` true-kernel term is interval-integrable.**
 Case-splits on `T0 ≤ D.Z i`: in the `≤` case, the integrand reduces to
 an indicator × continuous-kernel pattern (built via `.indicator
@@ -55037,19 +53753,6 @@ lemma norm_pairedCauchyComplexKernelTrue_le_eight_div_sq_eventually
 --   log_div_id_atTop_tendsto_zero             — `log x / x → 0`
 --   trueKernelLogMajorantPrimitive_tendsto_zero
 --   trueKernelLogMajorantConverges            — improper convergence
-
-/-- **True-kernel log majorant**: `(8/u²) · (C log u + D)`. Real
-upper bound for `‖trueKernel u z · S u‖` when `|S u| ≤ C log u + D`
-and `u` is large enough that `‖trueKernel u z‖ ≤ 8/u²`. -/
-noncomputable def trueKernelLogMajorant
-    (C D : ℝ) (u : ℝ) : ℝ :=
-  8 * (C * Real.log u + D) / u^2
-
-/-- **Explicit primitive** of `trueKernelLogMajorant` on `u > 0`:
-  `P(u) = -8(C(log u + 1) + D) / u`. -/
-noncomputable def trueKernelLogMajorantPrimitive
-    (C D : ℝ) (u : ℝ) : ℝ :=
-  -8 * (C * (Real.log u + 1) + D) / u
 
 /-- 🌟 **PROVED — `P'(u) = M(u)`** for `u > 0`. -/
 lemma hasDerivAt_trueKernelLogMajorantPrimitive
@@ -55738,13 +54441,6 @@ noncomputable def actualCloudDensityModelData_of_cloudTailDecomposition
   hmodelAnti  := D.antiHerglotz
 -- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
-/-- ⭐ **PROVED — finite cloud anti-Herglotz.** Direct wrapper around
-`positive_paired_cloud_antiHerglotz`. -/
-theorem pairedFiniteCloudFromZeros_antiHerglotz (us : List ℝ) :
-    AntiHerglotzUHP (pairedFiniteCloudFromZeros us) :=
-  positive_paired_cloud_antiHerglotz us
--- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
-
 /-- 🌟🌟🌟🌟 **PROVED — `ActualCloudDensityModelData` from finite cloud
 + smooth tail + model equation.** End-to-end constructor:
 
@@ -56018,57 +54714,6 @@ noncomputable def smoothDensityTailModelData_of_converges
 --   smoothDensityTailModelPartial_im_nonpos
 --   smoothDensityTailFiniteAntiData_of_nonneg
 
-/-- 🌟🌟 **PROVED — `(smoothDensityTailModelPartial ρ T X z).im ≤ 0`**
-for `T ≤ X`, `0 < z.im`, and `ρ ≥ 0` on `[T, ∞)`. Routes Im through
-the integral via `Complex.imCLM.intervalIntegral_comp_comm`, then
-applies `intervalIntegral.integral_nonneg` to the negation. -/
-lemma smoothDensityTailModelPartial_im_nonpos
-    (ρ : ℝ → ℝ) (T X : ℝ) {z : ℂ}
-    (hTX : T ≤ X) (hz : 0 < z.im)
-    (hρ_nonneg : ∀ u, T ≤ u → 0 ≤ ρ u)
-    (hInt :
-      IntervalIntegrable
-        (fun u =>
-          (ρ u : ℂ) *
-            ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ))))
-        MeasureTheory.volume T X) :
-    (smoothDensityTailModelPartial ρ T X z).im ≤ 0 := by
-  unfold smoothDensityTailModelPartial
-  -- Pull `.im` inside the integral via Complex.imCLM commutation
-  have h_imCLM_comm := Complex.imCLM.intervalIntegral_comp_comm
-    (μ := MeasureTheory.volume) (a := T) (b := X) hInt
-  -- Both sides written with Complex.imCLM, then simp to .im
-  have him_eq :
-      (∫ u in T..X,
-        (ρ u : ℂ) *
-          ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ)))).im
-        =
-      ∫ u in T..X,
-        ((ρ u : ℂ) *
-          ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ)))).im := by
-    simpa [Complex.imCLM_apply] using h_imCLM_comm.symm
-  rw [him_eq]
-  -- Apply nonnegativity to the negation
-  have h_neg_nonneg :
-      0 ≤ ∫ u in T..X,
-        -(((ρ u : ℂ) *
-            ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ)))).im) := by
-    apply intervalIntegral.integral_nonneg hTX
-    intro u hu
-    have hTu : T ≤ u := hu.1
-    have hpt := smoothDensityTail_integrand_im_nonpos ρ T u hTu hρ_nonneg hz
-    linarith
-  have h_int_neg :
-      (∫ u in T..X,
-        -(((ρ u : ℂ) *
-            ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ)))).im))
-        =
-      -(∫ u in T..X,
-        ((ρ u : ℂ) *
-          ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ)))).im) :=
-    intervalIntegral.integral_neg
-  linarith
-
 /-- 🌟🌟🌟 **PROVED — `SmoothDensityTailFiniteAntiData` from
 nonnegative ρ + finite-window integrability.** Each finite partial
 `smoothDensityTailModelPartial ρ T X` is anti-Herglotz on UHP. -/
@@ -56196,64 +54841,6 @@ noncomputable def smoothDensityTailModelData_of_majorant_nonneg
 --   smoothDensityTailMajorantData_of_logGrowth
 --     — full constructor with explicit log envelope on `|ρ|`
 
-/-- 🌟🌟 **PROVED — paired Cauchy kernel norm `1/u²` decay.** For each
-fixed `z`, eventually `‖1/(z-u) + 1/(z+u)‖ ≤ 4(‖z‖+1)/u²`. Proof: use
-the cancellation identity `1/(z-u) + 1/(z+u) = 2z/(z²-u²)` (existing
-`pairedCauchyKernel_eq_two_mul`), bound `‖z² - u²‖ ≥ u²/2` for `u`
-large via reverse triangle, and conclude. -/
-lemma norm_pairedCauchyKernel_le_const_div_sq_eventually
-    (z : ℂ) :
-    ∀ᶠ u : ℝ in Filter.atTop,
-      ‖(1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ))‖
-        ≤ 4 * (‖z‖ + 1) / u^2 := by
-  filter_upwards
-    [Filter.eventually_ge_atTop (2 * (‖z‖ + 1)),
-     Filter.eventually_gt_atTop (0 : ℝ)]
-    with u hu_large hu_pos
-  have h_z_nn : 0 ≤ ‖z‖ := norm_nonneg z
-  have h_u_pos_sq : 0 < u^2 := by positivity
-  have h_2_zp1_nn : (0 : ℝ) ≤ 2 * (‖z‖ + 1) := by linarith
-  have h_u_sq_ge : (2 * (‖z‖ + 1))^2 ≤ u^2 := by
-    have := mul_self_le_mul_self h_2_zp1_nn hu_large
-    nlinarith [this]
-  have h_diff_bound : u^2 / 2 ≤ u^2 - ‖z‖^2 := by
-    nlinarith [h_u_sq_ge, h_z_nn]
-  have h_norm_u_sq : ‖((u : ℂ))^2‖ = u^2 := by
-    have h_pow : ((u : ℂ))^2 = ((u^2 : ℝ) : ℂ) := by push_cast; ring
-    rw [h_pow, Complex.norm_real, Real.norm_eq_abs,
-        abs_of_nonneg (sq_nonneg u)]
-  have h_norm_z_sq : ‖z^2‖ = ‖z‖^2 := by
-    rw [pow_two, pow_two, norm_mul]
-  have h_rev_tri : u^2 - ‖z‖^2 ≤ ‖z^2 - (u : ℂ)^2‖ := by
-    have h := norm_sub_norm_le ((u : ℂ)^2) (z^2)
-    rw [h_norm_u_sq, h_norm_z_sq, ← norm_sub_rev] at h
-    exact h
-  have h_diff_lower : u^2 / 2 ≤ ‖z^2 - (u : ℂ)^2‖ :=
-    le_trans h_diff_bound h_rev_tri
-  have h_u_half_pos : 0 < u^2 / 2 := by linarith
-  have h_diff_norm_pos : 0 < ‖z^2 - (u : ℂ)^2‖ :=
-    lt_of_lt_of_le h_u_half_pos h_diff_lower
-  have h_diff_ne : z^2 - (u : ℂ)^2 ≠ 0 := norm_pos_iff.mp h_diff_norm_pos
-  have h_z_sq_ne : z^2 ≠ (u : ℂ)^2 := sub_ne_zero.mp h_diff_ne
-  have h_kernel_eq :
-      (1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ))
-        = 2 * z / (z^2 - (u : ℂ)^2) := by
-    have := pairedCauchyKernel_eq_two_mul u z h_z_sq_ne
-    unfold pairedCauchyKernel at this
-    exact this
-  rw [h_kernel_eq, norm_div]
-  have h_num_norm : ‖(2 : ℂ) * z‖ = 2 * ‖z‖ := by
-    rw [norm_mul]; simp
-  rw [h_num_norm]
-  have h_2z_nn : 0 ≤ 2 * ‖z‖ := by linarith
-  calc 2 * ‖z‖ / ‖z^2 - (u : ℂ)^2‖
-      ≤ 2 * ‖z‖ / (u^2 / 2) :=
-        div_le_div_of_nonneg_left h_2z_nn h_u_half_pos h_diff_lower
-    _ = 4 * ‖z‖ / u^2 := by field_simp; ring
-    _ ≤ 4 * (‖z‖ + 1) / u^2 := by
-        gcongr
-        linarith
-
 /-- 🌟🌟🌟🌟 **PROVED — `SmoothDensityTailMajorantData` from log growth.**
 Given a log envelope `|ρ u| ≤ A log u + B` and finite-window
 integrability of the integrand, produces the full majorant bundle.
@@ -56323,80 +54910,6 @@ noncomputable def smoothDensityTailMajorantData_of_logGrowth
 -- Adds:
 --   zeroDensityRho_abs_le_log_div_two_pi_of_ge_two_pi
 --   zeroDensityRho_log_growth_eventually
-
-/-- ⭐ **PROVED — eventual log-growth bound for `zeroDensityRho`.**
-For `A := 1/(2π)`, `B := 0`, eventually `|ρ u| ≤ A · log u + B`. Direct
-form for plugging into §CCXXXVIII's `smoothDensityTailMajorantData_of_logGrowth`. -/
-lemma zeroDensityRho_log_growth_eventually :
-    ∀ᶠ u : ℝ in Filter.atTop,
-      |zeroDensityRho u| ≤ (1 / (2 * Real.pi)) * Real.log u + 0 := by
-  filter_upwards [Filter.eventually_ge_atTop (2 * Real.pi)] with u hu
-  have := zeroDensityRho_abs_le_log_div_two_pi_of_ge_two_pi hu
-  linarith
-
--- =====================================================================
--- §CCXL. UHP-restricted smooth density majorant chain
--- =====================================================================
--- Compatibility refinement: the existing §CCXXXV / §CCXXXVII universal-`z`
--- structures `SmoothDensityTailModelConverges` and
--- `SmoothDensityTailMajorantData` are too strong for densities like
--- `zeroDensityRho` whose paired-kernel integrand has poles at real
--- `z ∈ [T, X]`. This section adds UHP-restricted siblings that quantify
--- the convergence / integrability fields over `0 < z.im` only — which
--- is what the downstream `AntiHerglotzUHP` actually consumes.
---
--- Adds:
---   AntiHerglotzUHP.of_eventual_pointwise_tendsto_UHP
---   SmoothDensityTailModelConvergesUHP
---   SmoothDensityTailMajorantDataUHP
---   smoothDensityTailModel_converges_at_UHP
---   smoothDensityTailModelConvergesUHP_of_majorant
---   smoothDensityTailModelData_of_converges_UHP
---   smoothDensityTailModelData_of_majorant_nonneg_UHP
---   smoothDensityTailMajorantDataUHP_of_logGrowth
-
-/-- 🌟🌟 **PROVED — UHP-restricted closure for `AntiHerglotzUHP`.**
-If `F X` is eventually anti-Herglotz and `F X z → f z` pointwise *only
-on UHP*, then `f` is anti-Herglotz. Same proof structure as
-`AntiHerglotzUHP.of_eventual_pointwise_tendsto` (§CCXXXV), just
-restricting the convergence hypothesis to `0 < z.im`. -/
-theorem AntiHerglotzUHP.of_eventual_pointwise_tendsto_UHP
-    {F : ℝ → ℂ → ℂ} {f : ℂ → ℂ}
-    (hF : ∀ᶠ X in Filter.atTop, AntiHerglotzUHP (F X))
-    (hlim : ∀ z, 0 < z.im →
-      Tendsto (fun X => F X z) Filter.atTop (𝓝 (f z))) :
-    AntiHerglotzUHP f := by
-  intro z hz
-  have him_tendsto :
-      Tendsto (fun X => (F X z).im) Filter.atTop (𝓝 (f z).im) :=
-    (Complex.continuous_im.tendsto _).comp (hlim z hz)
-  have hF_im_le : ∀ᶠ X in Filter.atTop, (F X z).im ≤ 0 := by
-    filter_upwards [hF] with X hFX
-    exact hFX z hz
-  exact le_of_tendsto him_tendsto hF_im_le
--- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
-
-/-- 🌟🌟 **PROVED — UHP pointwise smooth tail convergence from
-majorant.** Sibling of §CCXXXVII's `smoothDensityTailModel_converges_at`
-restricted to UHP `z`. -/
-theorem smoothDensityTailModel_converges_at_UHP
-    (ρ : ℝ → ℝ) (T : ℝ)
-    (H : SmoothDensityTailMajorantDataUHP ρ T)
-    (z : ℂ) (hz : 0 < z.im) :
-    ∃ L : ℂ,
-      Tendsto
-        (fun X : ℝ => smoothDensityTailModelPartial ρ T X z)
-        Filter.atTop (𝓝 L) := by
-  rcases H.majorant_converges z hz with ⟨LM, hLM⟩
-  exact improperComplexIntegralConverges_of_normMajorant
-    (f := fun u =>
-      (ρ u : ℂ) *
-        ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ))))
-    (M := H.majorant z) (T := T) (LM := LM)
-    (fun X hTX => H.integrand_intervalIntegrable z X hz hTX)
-    (fun X hTX => H.majorant_intervalIntegrable z X hz hTX)
-    hLM
-    (H.norm_bound_eventually z hz)
 
 /-- 🌟🌟🌟 **PROVED — `SmoothDensityTailModelConvergesUHP` from
 majorant data.** Uses `Classical.choose` on the UHP pointwise
@@ -56510,23 +55023,6 @@ noncomputable def smoothDensityTailMajorantDataUHP_of_logGrowth
 --   continuous_pairedCauchyKernel_u_of_im_pos
 --   zeroDensityRho_pairedCauchyKernel_intervalIntegrable_UHP
 --   smoothDensityTailModelData_zeroDensityRho
-
-/-- 🌟🌟 **PROVED — paired Cauchy kernel continuous in `u` for UHP `z`.**
-For `0 < z.im`, the map `u ↦ 1/(z - u) + 1/(z + u)` is continuous on ℝ,
-since both denominators are non-vanishing. -/
-lemma continuous_pairedCauchyKernel_u_of_im_pos
-    {z : ℂ} (hz : 0 < z.im) :
-    Continuous fun u : ℝ =>
-      (1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ)) := by
-  refine Continuous.add ?_ ?_
-  · apply Continuous.div₀ continuous_const
-    · exact continuous_const.sub Complex.continuous_ofReal
-    · intro u
-      exact complex_sub_real_ne_zero_of_im_pos hz u
-  · apply Continuous.div₀ continuous_const
-    · exact continuous_const.add Complex.continuous_ofReal
-    · intro u
-      exact complex_add_real_ne_zero_of_im_pos hz u
 
 /-- 🌟🌟🌟 **PROVED — UHP interval integrability of
 `zeroDensityRho × paired Cauchy kernel`.** For `0 < T ≤ X` and
@@ -57014,20 +55510,6 @@ theorem XiPullbackAntiHerglotzTarget_of_errorFormula
 --   canonicalAdaptiveT_spec                                  — spec lemma
 --   XiLogDerivativeFormulaPieces.ofErrorAsCanonicalTail      — canonical-T constructor
 --   XiPullbackAntiHerglotzTarget_of_errorFormula_canonical   — final front door
-
-/-- **Canonical adaptive cutoff at `z`.** A deterministic choice of `T`
-satisfying the adaptive band condition `10 ≤ T ≤ 140` and
-`2(1 + |z.re| + z.im) ≤ T`, via `Classical.choose` inside a `dite`.
-Outside the adaptive region (i.e. when no such `T` exists), returns
-the sentinel `10`. -/
-noncomputable def canonicalAdaptiveT (z : ℂ) : ℝ :=
-  letI : Decidable
-      (∃ T : ℝ, 10 ≤ T ∧ T ≤ 140 ∧ 2 * (1 + |z.re| + z.im) ≤ T) :=
-    Classical.propDecidable _
-  if h : ∃ T : ℝ, 10 ≤ T ∧ T ≤ 140 ∧ 2 * (1 + |z.re| + z.im) ≤ T then
-    Classical.choose h
-  else
-    10
 
 /-- ⭐ **PROVED — canonical T is in the adaptive band when the band
 exists for `z`.** -/
@@ -57930,24 +56412,6 @@ lemma lowMidHighCover_of_high_complement
 --   exists_highT                                        — admissible T ≥ 140 for any UHP z
 --   highLocalPackage_of_highTErrorControlled            — Route B high wrapper
 
-/-- **High-region predicate.** The complement (within the open upper
-half-plane) of the adaptive mid-band: equivalent to
-`140 < 2 * (1 + |z.re| + z.im)` (via §CCXLIX.4 `midRegion_iff_le_140`).
-Designed so that
-`lowMidHighCover_of_high_complement` discharges the three-way cover
-for the package built below. -/
-def highComplementRegion (z : ℂ) : Prop :=
-  ¬ ∃ T : ℝ, 10 ≤ T ∧ T ≤ 140 ∧ 2 * (1 + |z.re| + z.im) ≤ T
-
-/-- ⭐ **PROVED — admissible adaptive `T ≥ 140` for any UHP point.**
-Take `T := max 140 (2 * (1 + |z.re| + z.im))`. Works regardless of
-whether `z` is in the high-region complement; this lemma is what makes
-the high-band `errorMargin` chain go through. -/
-lemma exists_highT (z : ℂ) :
-    ∃ T : ℝ, 140 ≤ T ∧ 2 * (1 + |z.re| + z.im) ≤ T :=
-  ⟨max 140 (2 * (1 + |z.re| + z.im)),
-    le_max_left _ _, le_max_right _ _⟩
-
 /-- 🌟🌟🌟 **PROVED — high-band `LocalXiCloudDensityErrorPackage`** from
 Route A's high-band model-margin chain. Takes:
 * `M, hzeros, hmodelAnti` — cloud-density model;
@@ -58021,13 +56485,6 @@ noncomputable def highLocalPackage_of_highTErrorControlledAwayFromZeros
 -- Adds:
 --   lowRegion                                           — low-band Prop on z
 --   lowLocalPackage_of_firstZeroDirect                  — Route B low wrapper
-
-/-- **Low-region predicate.** UHP points admissible by some adaptive
-`T ∈ [2π, 10]` (the pre-first-zero band). Concretely equivalent to
-`2 * (1 + |z.re| + z.im) ≤ 10`, but kept as the existential form to
-match `FirstZeroDirectBandCertificate.cert`. -/
-def lowRegion (z : ℂ) : Prop :=
-  ∃ T : ℝ, 2 * Real.pi ≤ T ∧ T ≤ 10 ∧ 2 * (1 + |z.re| + z.im) ≤ T
 
 /-- 🌟🌟 **PROVED — low-band `LocalXiCloudDensityErrorPackage`** from a
 `FirstZeroDirectBandCertificate` matched to `M.model` on `[2π, 10]`
@@ -58668,14 +57125,6 @@ theorem highTErrorControlled_of_highTuringLogEnvelope
 --   firstZeroDirectBandCertificate_pass_through     — cert wrapper
 --   lowLocalPackage_of_lowMargin                    — one-shot low package
 
-/-- **Trivial `errorBound` candidate** for `FirstZeroDirectBandCertificate`:
-the model's own `-Im` value. With this choice the cert reduces to
-`le_refl`, and the entire analytic content moves to
-`lowTErrorControlled error (firstZeroDirectErrorBoundCandidate M)`. -/
-noncomputable def firstZeroDirectErrorBoundCandidate
-    (M : CloudDensityTailModelDecomposition) : ℂ → ℝ :=
-  fun z => -(M.model z).im
-
 /-- 🌟 **PROVED — pass-through `FirstZeroDirectBandCertificate`** from
 `M` and `(A, B, γ₁)` constraints. No analytic input required: `cert` is
 `le_refl` because `errorBound = -Im(model)` by definition. -/
@@ -58744,12 +57193,6 @@ noncomputable def lowLocalPackage_of_lowMargin
 --   xiResidualError                                 — canonical residual
 --   xiResidualError_decomp                          — definitional decomp
 --   XiPullbackAntiHerglotzTarget_of_residualFormulaData
-
-/-- **Canonical residual error.** The unique `error` for which
-`Λ[Ξ] z = M.model z + error z` holds globally and definitionally. -/
-noncomputable def xiResidualError
-    (M : CloudDensityTailModelDecomposition) : ℂ → ℂ :=
-  fun z => logDerivativeResponse XiPullback z - M.model z
 
 /-- ⭐ **PROVED — decomposition is definitional for the canonical
 residual.** -/
@@ -59998,12 +58441,6 @@ theorem XiPullbackAntiHerglotzTarget_of_honestPackages_canonicalMid
 --   XiPullbackAntiHerglotzTarget_of_honestPackages_lowCompact
 --                                                 — final front door consuming `Hlow`
 
-/-- **Low-band compact region predicate.** Equivalent to the
-adaptive-band condition for any `T ∈ [2π, 10]`: `0 < z.im ∧
-2(1 + |z.re| + z.im) ≤ 10`. -/
-def lowCompactRegion (z : ℂ) : Prop :=
-  0 < z.im ∧ 2 * (1 + |z.re| + z.im) ≤ 10
-
 /-- ⭐ **PROVED — low `T`-parametric region ⟹ low compact region.** -/
 lemma lowCompactRegion_of_lowT
     {z : ℂ} {T : ℝ}
@@ -60278,15 +58715,6 @@ theorem XiPullbackAntiHerglotzTarget_of_honestZeroDensity
 --   neg_pairedCauchyImKernel_eq                            — pointwise identity
 --   smoothDensityTailModelPartial_neg_im_eq_real_integral  — -Im(partial) as real integral
 
-/-- ⭐ **PROVED — pointwise identity for `-pairedCauchyImKernel`.**
-Writes `-pairedCauchyImKernel x y u` as the explicit positive
-combination `y · (1/((x-u)²+y²) + 1/((x+u)²+y²))`. -/
-lemma neg_pairedCauchyImKernel_eq (x y u : ℝ) :
-    -pairedCauchyImKernel x y u
-      = y * (1 / ((x - u)^2 + y^2) + 1 / ((x + u)^2 + y^2)) := by
-  unfold pairedCauchyImKernel
-  ring
-
 /-- 🌟🌟 **PROVED — `-Im` of the smooth-density finite partial as a
 real integral.** Pointwise Im identity + `Complex.imCLM.intervalIntegral_comp_comm`
 yields the positive real integrand. -/
@@ -60439,22 +58867,6 @@ theorem zeroDensitySmoothTailModel_neg_im_tendsto_real_integral
 --   zeroDensityRho_le_of_tail
 --   zeroDensity_kernel_lower_bound
 
-/-- ⭐ **PROVED — `positiveSmoothKernel` is nonneg for `y > 0`.** -/
-lemma positiveSmoothKernel_nonneg
-    {x y u : ℝ} (hy : 0 < y) :
-    0 ≤ positiveSmoothKernel x y u := by
-  unfold positiveSmoothKernel
-  have h1 : (0 : ℝ) < (x - u)^2 + y^2 := by positivity
-  have h2 : (0 : ℝ) < (x + u)^2 + y^2 := by positivity
-  have hy' : (0 : ℝ) ≤ y := le_of_lt hy
-  positivity
-
-/-- ⭐ **PROVED — `ρ(T) ≤ ρ(u)` on the tail.** -/
-lemma zeroDensityRho_le_of_tail
-    {T u : ℝ} (hT : 2 * Real.pi ≤ T) (hTu : T ≤ u) :
-    zeroDensityRho T ≤ zeroDensityRho u := by
-  exact zeroDensityRho_mono_on_tail hT (le_trans hT hTu) hTu
-
 /-- 🌟 **PROVED — pointwise weighted-kernel lower bound on the tail.**
 For `u ≥ T ≥ 2π`, `ρ(T) · K(u) ≤ ρ(u) · K(u)`. -/
 lemma zeroDensity_kernel_lower_bound
@@ -60528,26 +58940,6 @@ theorem zeroDensity_realIntegral_ge_constDensity_finite
 --   tendsto_arctan_shift_atTop                              — atTop limit of shift
 --   cauchy_one_side_tail_integral_tendsto                   — tail Tendsto
 
-/-- 🌟 **PROVED — chain rule: derivative of `arctan ((u - a) / y)` in `u`.** -/
-lemma hasDerivAt_arctan_shift_div
-    (a : ℝ) {y : ℝ} (hy : y ≠ 0) (u : ℝ) :
-    HasDerivAt
-      (fun v : ℝ => Real.arctan ((v - a) / y))
-      (y / ((u - a) ^ 2 + y ^ 2))
-      u := by
-  have h_inner :
-      HasDerivAt (fun v : ℝ => (v - a) / y) (1 / y) u := by
-    have h_sub : HasDerivAt (fun v : ℝ => v - a) (1 : ℝ) u :=
-      (hasDerivAt_id u).sub_const a
-    simpa [one_div] using h_sub.div_const y
-  have h_arctan :=
-    (Real.hasDerivAt_arctan ((u - a) / y)).comp u h_inner
-  -- h_arctan : HasDerivAt (fun v => arctan ((v - a)/y))
-  --              ((1 / (1 + ((u - a)/y)^2)) * (1 / y)) u
-  have h_eq := arctan_shift_deriv_algebra (a := a) (y := y) (u := u) hy
-  rw [h_eq] at h_arctan
-  exact h_arctan
-
 /-- 🌟🌟 **PROVED — FTC for the one-sided Cauchy kernel.**
 `∫_T^X y / ((u - a)² + y²) du = arctan((X - a)/y) − arctan((T - a)/y)`. -/
 lemma integral_cauchy_one_side_eq_arctan_sub
@@ -60606,19 +58998,6 @@ lemma cauchy_one_side_tail_integral_tendsto
 --   positiveSmoothKernel_eq_sum_one_sides                    — paired pointwise split
 --   positiveSmoothKernel_tail_integral_tendsto               — paired tail Tendsto
 --   constDensity_positiveSmoothKernel_tail_tendsto           — × ρ(T) version
-
-/-- ⭐ **PROVED — paired positive kernel as sum of two one-sided pieces.**
-Aligns with the one-sided lemma by taking `a := x` and `a := -x`. -/
-lemma positiveSmoothKernel_eq_sum_one_sides
-    (x y u : ℝ) :
-    positiveSmoothKernel x y u
-      = y / ((u - x) ^ 2 + y ^ 2)
-        + y / ((u - (-x)) ^ 2 + y ^ 2) := by
-  unfold positiveSmoothKernel
-  have h1 : (x - u) ^ 2 = (u - x) ^ 2 := by ring
-  have h2 : (x + u) ^ 2 = (u - (-x)) ^ 2 := by ring
-  rw [h1, h2]
-  ring
 
 /-- 🌟🌟🌟 **PROVED — paired `positiveSmoothKernel` tail integral
 Tendsto.** Sum of two one-sided arctan-shift Tendsto results
@@ -60685,40 +59064,6 @@ theorem constDensity_positiveSmoothKernel_tail_tendsto
 --   div_one_add_sq_le_arctan                  — rational lower bound on `arctan`
 --   arctan_div_lower_rational                 — `y·A/(A²+y²) ≤ arctan(y/A)` form
 
-/-- 🌟🌟 **PROVED — `s/(1+s²) ≤ arctan s` for `s ≥ 0`.** Routes through
-the FTC for `f(t) := arctan t − t/(1+t²)`, noting `f(0) = 0` and
-`f' ≥ 0`. -/
-lemma div_one_add_sq_le_arctan {s : ℝ} (hs : 0 ≤ s) :
-    s / (1 + s ^ 2) ≤ Real.arctan s := by
-  have h_zero : Real.arctan 0 - 0 / (1 + (0 : ℝ) ^ 2) = 0 := by
-    rw [Real.arctan_zero]; simp
-  have h_cont :
-      Continuous (fun t : ℝ => 2 * t ^ 2 / (1 + t ^ 2) ^ 2) := by
-    refine (continuous_const.mul (continuous_pow 2)).div ?_ ?_
-    · exact ((continuous_const.add (continuous_pow 2)).pow 2)
-    · intro t
-      have h1 : (0 : ℝ) ≤ t ^ 2 := sq_nonneg t
-      have h_pos : (0 : ℝ) < 1 + t ^ 2 := by linarith
-      have : (0 : ℝ) < (1 + t ^ 2) ^ 2 := by positivity
-      linarith
-  have hFTC :
-      (Real.arctan s - s / (1 + s ^ 2))
-          - (Real.arctan 0 - 0 / (1 + (0 : ℝ) ^ 2))
-        = ∫ t in (0 : ℝ)..s, 2 * t ^ 2 / (1 + t ^ 2) ^ 2 := by
-    have h := intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (fun t _ => hasDerivAt_arctan_minus_div_one_add_sq t)
-      (h_cont.intervalIntegrable 0 s)
-    exact h.symm
-  rw [h_zero, sub_zero] at hFTC
-  have h_int_nn :
-      0 ≤ ∫ t in (0 : ℝ)..s, 2 * t ^ 2 / (1 + t ^ 2) ^ 2 := by
-    apply intervalIntegral.integral_nonneg hs
-    intro u _
-    have h_t_sq : (0 : ℝ) ≤ 2 * u ^ 2 := by nlinarith [sq_nonneg u]
-    have h_den : (0 : ℝ) < (1 + u ^ 2) ^ 2 := by positivity
-    exact div_nonneg h_t_sq (le_of_lt h_den)
-  linarith
-
 /-- 🌟🌟🌟 **PROVED — CLV-shaped rational lower bound on `arctan (y/A)`.**
 For `A > 0`, `y ≥ 0`:
 
@@ -60747,16 +59092,6 @@ lemma arctan_div_lower_rational
 --   pi_div_two_sub_arctan_eq_arctan_inv
 --   pi_div_two_sub_arctan_shift_eq_arctan_div
 --   one_side_tail_lower_rational
-
-/-- ⭐ **PROVED — `π/2 − arctan(A/y) = arctan(y/A)` for `A, y > 0`.**
-CLV-shaped specialization of the complement identity. -/
-lemma pi_div_two_sub_arctan_shift_eq_arctan_div
-    {A y : ℝ} (hA : 0 < A) (hy : 0 < y) :
-    Real.pi / 2 - Real.arctan (A / y) = Real.arctan (y / A) := by
-  have hs : 0 < A / y := div_pos hA hy
-  rw [pi_div_two_sub_arctan_eq_arctan_inv hs]
-  congr 1
-  field_simp
 
 /-- 🌟🌟 **PROVED — one-sided tail rational lower bound.**
 For `A, y > 0`:
@@ -60828,25 +59163,6 @@ lemma paired_arctan_tail_lower_rational
 --   zeroDensity_realIntegral_mono_lower_limit
 --   constDensity_arctanTail_le_zeroDensitySmoothTail_neg_im
 --   HonestSmoothTailRationalLB_twoPi
-
-/-- ⭐ **PROVED — `positiveSmoothKernel` is continuous in `u` for `y ≠ 0`.**
-Denominators `(x ± u)² + y² ≥ y² > 0` are nonvanishing. -/
-lemma positiveSmoothKernel_continuous {x y : ℝ} (hy : y ≠ 0) :
-    Continuous (fun u : ℝ => positiveSmoothKernel x y u) := by
-  have hy2 : (0 : ℝ) < y ^ 2 := by positivity
-  unfold positiveSmoothKernel
-  refine continuous_const.mul ?_
-  refine Continuous.add ?_ ?_
-  · refine continuous_const.div ?_ ?_
-    · exact ((continuous_const.sub continuous_id).pow 2).add continuous_const
-    · intro u
-      have h : (0 : ℝ) ≤ (x - u) ^ 2 := sq_nonneg _
-      linarith
-  · refine continuous_const.div ?_ ?_
-    · exact ((continuous_const.add continuous_id).pow 2).add continuous_const
-    · intro u
-      have h : (0 : ℝ) ≤ (x + u) ^ 2 := sq_nonneg _
-      linarith
 
 /-- ⭐ **PROVED — `positiveSmoothKernel` is interval-integrable.** -/
 lemma positiveSmoothKernel_intervalIntegrable
@@ -61711,14 +60027,6 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicit_arith
 --   XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicitAt_arith
 --                                                       — front door consuming At-arith directly
 
-/-- **Parameterized low residual explicit bound** —
-`closedFormFirstZeroErrorBound` at user-supplied first-zero parameters
-`(T, γ₁, D)`. The §CCLXXVII constant-parameter `lowResidualExplicitBound`
-is the `(2π, 14, 1/2)` specialization (definitionally). -/
-noncomputable def lowResidualExplicitBoundAt
-    (T gamma1 D : ℝ) (z : ℂ) : ℝ :=
-  closedFormFirstZeroErrorBound z.im T gamma1 D
-
 /-- ⭐ **PROVED — `lowResidualExplicitBound` is the `(2π, 14, 1/2)`
 specialization of the parameterized form.** -/
 lemma lowResidualExplicitBound_eq_At (z : ℂ) :
@@ -61948,33 +60256,6 @@ abbrev LowExplicitArithmeticBound_11_14_half : Prop :=
 --   firstZeroGapSBound_14_half                           — `FirstZeroGapSBound`
 --                                                          inhabitant at (γ₁=14, D=1/2)
 
-/-- ⭐ **PROVED — `|N₀(u)| ≤ 1/2` for `u ∈ [2π, U]`** given the right
-endpoint bound `N₀(U) ≤ 1/2`. Parameterized generalization of
-`abs_smoothZeroCountingN0_le_half_on_first_band` (which fixes `U = 10`).
-
-Lower bound is automatic from `smoothZeroCountingN0_at_two_pi`
-(`N₀(2π) = -1/8 ≥ -1/2`) and monotonicity on `[2π, ∞)`. -/
-theorem abs_smoothZeroCountingN0_le_half_on_first_band_param
-    {U : ℝ} (hU_ge_two_pi : 2 * Real.pi ≤ U)
-    (hN0_U_le_half : smoothZeroCountingN0 U ≤ 1 / 2)
-    {u : ℝ}
-    (hlo : 2 * Real.pi ≤ u) (hhi : u ≤ U) :
-    |smoothZeroCountingN0 u| ≤ (1 / 2 : ℝ) := by
-  have h_mono := smoothZeroCountingN0_monotoneOn_Ici_two_pi
-  have h_2pi_mem : (2 * Real.pi : ℝ) ∈ Set.Ici (2 * Real.pi) := Set.self_mem_Ici
-  have h_u_mem : u ∈ Set.Ici (2 * Real.pi) := Set.mem_Ici.mpr hlo
-  have h_U_mem : U ∈ Set.Ici (2 * Real.pi) := Set.mem_Ici.mpr hU_ge_two_pi
-  have h_low : smoothZeroCountingN0 (2 * Real.pi) ≤ smoothZeroCountingN0 u :=
-    h_mono h_2pi_mem h_u_mem hlo
-  have h_high : smoothZeroCountingN0 u ≤ smoothZeroCountingN0 U :=
-    h_mono h_u_mem h_U_mem hhi
-  rw [smoothZeroCountingN0_at_two_pi] at h_low
-  have h_high' : smoothZeroCountingN0 u ≤ 1 / 2 :=
-    le_trans h_high hN0_U_le_half
-  rw [abs_le]
-  refine ⟨?_, h_high'⟩
-  linarith
-
 /-- 🌟 **PROVED — `|N₀(u)| ≤ 1/2` for `u ∈ [2π, 14]`.**
 Specialization of `abs_smoothZeroCountingN0_le_half_on_first_band_param`
 with the new endpoint `smoothZeroCountingN0_at_14_le_half`. -/
@@ -62181,15 +60462,6 @@ lemma abs_pairedCauchyImKernel_adaptive_8
     nlinarith [h_sq_ge, hy]
   linarith
 
-/-- **Bounded low IBP integrand**: `S(u) · k'(u)` with
-`S := finiteFluctuationPrimitive Dzero T0`. -/
-noncomputable def lowFirstZeroIBPIntegrand
-    (Dzero : OrderedFluctuationMeasureData) (T0 x y : ℝ) :
-    ℝ → ℝ :=
-  fun u =>
-    finiteFluctuationPrimitive Dzero T0 u *
-      pairedCauchyImKernelDeriv x y u
-
 /-- **Bounded low IBP derivative-side integral** over `[T, γ]`. -/
 noncomputable def lowFirstZeroDerivativeSide
     (Dzero : OrderedFluctuationMeasureData) (T0 x y T γ : ℝ) : ℝ :=
@@ -62202,12 +60474,6 @@ lemma lowFirstZeroDerivativeSide_eq_partial
       derivativeSidePartial
         (fun u => finiteFluctuationPrimitive Dzero T0 u) x y T γ :=
   rfl
-
-/-- **Bounded low IBP boundary term**: `k(T) · S(T)`. -/
-noncomputable def lowFirstZeroBoundaryTerm
-    (Dzero : OrderedFluctuationMeasureData) (T0 x y T : ℝ) : ℝ :=
-  pairedCauchyImKernel x y T *
-    finiteFluctuationPrimitive Dzero T0 T
 
 /-- ⭐ **PROVED — boundary absolute bound `≤ 8 y D / T²`** under
 `|S(T)| ≤ D` and the adaptive regime. -/
@@ -63216,17 +61482,6 @@ structure XiLowResidualFiniteIBPDomination
         ≤ |lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11|
           + |lowFirstZeroDerivativeSide Dzero T0 z.re z.im 11 14|
 
-/-- 📦 **`FirstZeroGapForDzero Dzero T0 γ`** — first-zero-gap identity
-for the fluctuation primitive: on `[2π, γ]` the finite fluctuation
-primitive coincides with `−smoothZeroCountingN0` (i.e., the discrete
-counting part vanishes because all zeros lie strictly above `γ`). -/
-structure FirstZeroGapForDzero
-    (Dzero : OrderedFluctuationMeasureData) (T0 γ : ℝ) : Prop where
-  fluct_eq_neg_N0 :
-    ∀ u : ℝ, 2 * Real.pi ≤ u → u ≤ γ →
-      finiteFluctuationPrimitive Dzero T0 u
-        = -smoothZeroCountingN0 u
-
 /-- ⭐ **PROVED — `|S(u)| ≤ 1/2` on `[11, 14]`** from `FirstZeroGapForDzero`
 at `γ = 14` and `abs_smoothZeroCountingN0_le_half_on_first_band_14`. -/
 theorem finiteFluctuation_abs_le_half_on_11_14
@@ -63635,28 +61890,6 @@ theorem lowResidualMargin_zero_branch_guard_test
     hmodelAnti hdecomp hz hzero
 -- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
-/-- ⭐ **PROVED — discrete counting primitive vanishes on `[T0, u]`** when
-all atoms lie strictly above `γ ≥ u`. Each `if T0 ≤ Z_j ∧ Z_j ≤ u`
-term is false because `u < Z_j`. -/
-lemma discreteCountingPrimitive_eq_zero_of_startsAfter
-    {Dzero : OrderedFluctuationMeasureData} {T0 γ u : ℝ}
-    (H : DzeroStartsAfter Dzero γ) (hu : u ≤ γ) :
-    discreteCountingPrimitive
-        Dzero.toFluctuationMeasureData T0 u = 0 := by
-  classical
-  unfold discreteCountingPrimitive
-  apply Finset.sum_eq_zero
-  intro j _
-  have hZj : γ < Dzero.toFluctuationMeasureData.Z j := H.z_gt_gamma j
-  have hu_Zj : u < Dzero.toFluctuationMeasureData.Z j :=
-    lt_of_le_of_lt hu hZj
-  have hnot :
-      ¬ (T0 ≤ Dzero.toFluctuationMeasureData.Z j ∧
-         Dzero.toFluctuationMeasureData.Z j ≤ u) := by
-    intro ⟨_, h⟩
-    exact (not_lt.mpr h) hu_Zj
-  simp [hnot]
-
 /-- ⭐ **PROVED — `smoothCountingPrimitive T0 u = N₀(u) − N₀(T0)`** for
 positive `T0 ≤ u`, via FTC and `hasDerivAt_smoothZeroCountingN0`. -/
 lemma smoothCountingPrimitive_eq_N0_diff
@@ -63919,15 +62152,6 @@ theorem FirstZeroGapForDzeroAdjusted_of_startsAfter
   exact finiteFluctuationPrimitive_eq_N0_diff_of_startsAfter
     Hstarts hT0_pos hT0u hu_γ
 
-/-- 📦 **`FirstZeroAdjustedSBound Dzero T0 γ D`** — direct abs bound:
-`|finiteFluctuationPrimitive Dzero T0 u| ≤ D` on `[11, γ]`. This is
-the shape actually consumed by the IBP closure. -/
-structure FirstZeroAdjustedSBound
-    (Dzero : OrderedFluctuationMeasureData) (T0 γ D : ℝ) : Prop where
-  fluct_abs_le :
-    ∀ u : ℝ, 11 ≤ u → u ≤ γ →
-      |finiteFluctuationPrimitive Dzero T0 u| ≤ D
-
 /-- 🌟 **PROVED — `FirstZeroAdjustedSBound` from the adjusted gap +
 direct `|N₀(T0) − N₀(u)|` bound.** Uses `2π < 11` (from `π < 4`) to
 extend the gap regime from `[2π, γ]` to `[11, γ]`. -/
@@ -64074,14 +62298,6 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_SBoun
 --   FirstZeroAdjustedSBound_10_14_half_of_startsAfter    — inhabit HSbound
 --   XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_T0_10_startsAfterAFZ
 --                                                        — specialized front door at T0=10
-
-/-- 🌟 **PROVED — endpoint difference `N₀(14) − N₀(10) ≤ 1/2`** by
-combining the §CCXC bounds `N₀(14) ≤ 9/20` and `N₀(10) ≥ -1/20`. -/
-theorem smoothZeroCountingN0_14_sub_10_le_half :
-    smoothZeroCountingN0 14 - smoothZeroCountingN0 10 ≤ (1 / 2 : ℝ) := by
-  have h14 := smoothZeroCountingN0_at_14_le_nine_twentieth
-  have h10 := smoothZeroCountingN0_at_10_ge_neg_one_twentieth
-  linarith
 
 /-- The first-182-zero bracket table certifies that the actual weighted
 zero count is zero throughout the whole pre-first-zero band `0 ≤ T ≤ 14`.
@@ -64392,16 +62608,6 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_T0_10
 --   XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_T0_10_Z_ge_15_AFZ
 --                                          — front door taking the atom-level bound
 
-/-- ⭐ **PROVED — `DzeroStartsAfter Dzero 14`** from the atom-level
-bound `∀ i, 15 ≤ Dzero.Z i`. Trivial chain: `15 ≤ Z i` gives `14 < Z i`. -/
-theorem DzeroStartsAfter_of_Z_ge_15
-    (Dzero : OrderedFluctuationMeasureData)
-    (h : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i) :
-    DzeroStartsAfter Dzero 14 := by
-  refine ⟨?_⟩
-  intro i
-  linarith [h i]
-
 /-- Atom-level version of the certified `[10, 14]` discrete-count bridge:
 `∀ i, 15 ≤ Z i` supplies the structural first-zero gap. -/
 theorem discreteCountingPrimitive_eq_zetaWeighted_count_sub_of_Z_ge_15_le_fourteen_grid2First182ZeroBracketTable
@@ -64537,28 +62743,6 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_T0_10
 --   LowExplicitArithmeticBoundNorm_11_14_half      — normalized Prop
 --   LowExplicitArithmeticBound_11_14_half_of_norm  — bridge from normalized
 
-/-- **Path B arithmetic constant**: `closedFormFirstZeroErrorBound y 11 14 (1/2) = y · lowArithConst_11_14_half`.
-Equals `17/242 − 9/392 ≈ 0.0473`. -/
-noncomputable def lowArithConst_11_14_half : ℝ := 17 / 242 - 9 / 392
-
-/-- ⭐ **PROVED — `simpleCloudSum` y-factorization.** -/
-lemma simpleCloudSum_eq_y_mul_norm (zeros : List ℝ) (x y : ℝ) :
-    simpleCloudSum zeros x y = y * simpleCloudSumNorm zeros x y := by
-  unfold simpleCloudSum simpleCloudSumNorm
-  induction zeros with
-  | nil => simp
-  | cons g rest ih =>
-    simp only [List.map_cons, List.sum_cons]
-    rw [ih]
-    ring
-
-/-- ⭐ **PROVED — `smoothTailRationalLowerBoundAbs` y-factorization.** -/
-lemma smoothTailRationalLowerBoundAbs_eq_y_mul_norm (x y T : ℝ) :
-    smoothTailRationalLowerBoundAbs x y T
-      = y * smoothTailRationalLowerBoundAbsNorm x y T := by
-  unfold smoothTailRationalLowerBoundAbs smoothTailRationalLowerBoundAbsNorm
-  ring
-
 /-- ⭐ **PROVED — `closedFormFirstZeroErrorBound y 11 14 (1/2) = y · C₀`**. -/
 lemma closedFormFirstZeroErrorBound_11_14_half_eq_y_mul_const (y : ℝ) :
     closedFormFirstZeroErrorBound y 11 14 (1 / 2)
@@ -64630,10 +62814,6 @@ lemma lowCompactRegion_sq_re_add_sq_im_le_16
   nlinarith [sq_nonneg (|z.re| + z.im), h_abs_nn, h_y_nn, h_xy,
              mul_nonneg h_abs_nn h_y_nn]
 
-/-- **Cloud lower-bound constant**: `Σ_{γ ∈ zeros100ceil} 2/(γ² + 16) ≈ 0.0370`. -/
-noncomputable def cloudLBConst : ℝ :=
-  (zeros100ceil.map (fun γ : ℝ => 2 / (γ ^ 2 + 16))).sum
-
 /-- 🌟 **PROVED — uniform cloud lower bound** on the low compact region:
 `cloudLBConst ≤ simpleCloudSumNorm zeros100ceil z.re z.im`. -/
 theorem simpleCloudSumNorm_zeros100ceil_lower_bound
@@ -64654,64 +62834,6 @@ theorem simpleCloudSumNorm_zeros100ceil_lower_bound
 -- `5/29` is the uniform LB for the kernel factor (equality at `(0, 4)`);
 -- `259/3586` is the rational LB for `ρ(10)` via Padé `log(5/π) ≥ 74/163`
 -- and `1/(2π) ≥ 7/44`.
-
-/-- ⭐ **PROVED — Padé bound** `2(5−π)/(5+π) ≤ log(5/π)`. -/
-lemma pade_log_5_div_pi :
-    2 * (5 - Real.pi) / (5 + Real.pi) ≤ Real.log (5 / Real.pi) := by
-  have h_pi_pos : 0 < Real.pi := Real.pi_pos
-  have h_pi_lt : Real.pi < 3.15 := Real.pi_lt_d2
-  have h_5_lt_pi : Real.pi < 5 := by linarith
-  have hπ_ne : Real.pi ≠ 0 := ne_of_gt h_pi_pos
-  have h_5_plus_pi_pos : (0 : ℝ) < 5 + Real.pi := by linarith
-  have h_x_nn : (0 : ℝ) ≤ (5 - Real.pi) / Real.pi := by
-    apply div_nonneg
-    · linarith
-    · exact le_of_lt h_pi_pos
-  have h_one_add : 1 + (5 - Real.pi) / Real.pi = 5 / Real.pi := by
-    field_simp
-    ring
-  have h_pade := Real.le_log_one_add_of_nonneg h_x_nn
-  rw [h_one_add] at h_pade
-  -- Multiply h_pade by ((5-π)/π + 2) > 0
-  have h_inner_pos : (0 : ℝ) < (5 - Real.pi) / Real.pi + 2 := by positivity
-  have h_inner_ne : ((5 - Real.pi) / Real.pi + 2) ≠ 0 := ne_of_gt h_inner_pos
-  have h_step1 :
-      2 * ((5 - Real.pi) / Real.pi)
-        ≤ ((5 - Real.pi) / Real.pi + 2) * Real.log (5 / Real.pi) := by
-    have h := mul_le_mul_of_nonneg_right h_pade (le_of_lt h_inner_pos)
-    rw [div_mul_cancel₀ _ h_inner_ne] at h
-    linarith
-  -- Multiply by π > 0
-  have h_step2 :
-      2 * (5 - Real.pi) ≤ (5 + Real.pi) * Real.log (5 / Real.pi) := by
-    have h := mul_le_mul_of_nonneg_left h_step1 (le_of_lt h_pi_pos)
-    have hl : Real.pi * (2 * ((5 - Real.pi) / Real.pi)) = 2 * (5 - Real.pi) := by
-      field_simp
-    have h_factor :
-        Real.pi * ((5 - Real.pi) / Real.pi + 2) = 5 + Real.pi := by
-      field_simp; ring
-    have hr :
-        Real.pi * (((5 - Real.pi) / Real.pi + 2) * Real.log (5 / Real.pi))
-          = (5 + Real.pi) * Real.log (5 / Real.pi) := by
-      rw [show Real.pi *
-            (((5 - Real.pi) / Real.pi + 2) * Real.log (5 / Real.pi))
-            = (Real.pi * ((5 - Real.pi) / Real.pi + 2))
-                * Real.log (5 / Real.pi) from by ring,
-          h_factor]
-    linarith [h, hl.le, hl.symm.le, hr.le, hr.symm.le]
-  -- Divide by (5+π) > 0 to recover 2(5-π)/(5+π) ≤ log(5/π)
-  have h5pπ_ne : (5 + Real.pi : ℝ) ≠ 0 := ne_of_gt h_5_plus_pi_pos
-  rw [div_le_iff₀ h_5_plus_pi_pos]
-  linarith [h_step2]
-
-/-- ⭐ **PROVED — rational `74/163 ≤ 2(5−π)/(5+π)`** from `π ≤ 3.15`. -/
-lemma pade_rational_lb_at_5_div_pi :
-    (74 / 163 : ℝ) ≤ 2 * (5 - Real.pi) / (5 + Real.pi) := by
-  have h_pi_lt : Real.pi < 3.15 := Real.pi_lt_d2
-  have h_pi_pos : 0 < Real.pi := Real.pi_pos
-  have h_5_plus_pi_pos : (0 : ℝ) < 5 + Real.pi := by linarith
-  rw [le_div_iff₀ h_5_plus_pi_pos]
-  linarith
 
 /-- ⭐ **PROVED — `log(5/π) ≥ 74/163`.** -/
 lemma log_5_div_pi_ge_74_div_163 :
@@ -64737,44 +62859,6 @@ theorem zeroDensityRho_10_ge_259_div_3586 :
     _ = zeroDensityRho 10 := by
         unfold zeroDensityRho
         rw [h_eq]
-
-/-- 🌟 **PROVED — kernel factor uniform LB `5/29`** on the box. -/
-theorem smoothKernelNormFactor_ge_five_div_twentyNine
-    {x y : ℝ} (hy : 0 < y) (hbox : x ^ 2 + y ^ 2 ≤ 16) :
-    (5 / 29 : ℝ)
-      ≤ (10 - |x|) / ((10 - |x|) ^ 2 + y ^ 2)
-        + (10 + |x|) / ((10 + |x|) ^ 2 + y ^ 2) := by
-  set a := |x| with ha_def
-  have ha_nn : (0 : ℝ) ≤ a := abs_nonneg x
-  have ha_sq : a ^ 2 = x ^ 2 := sq_abs x
-  have ha_box : a ^ 2 + y ^ 2 ≤ 16 := by rw [ha_sq]; exact hbox
-  have ha_sq_le_16 : a ^ 2 ≤ 16 := by
-    have := sq_nonneg y; linarith
-  have ha_le_4 : a ≤ 4 := by
-    nlinarith [sq_nonneg (a - 4), ha_sq_le_16, ha_nn]
-  have h_10_sub_a_pos : (0 : ℝ) < 10 - a := by linarith
-  have h_10_add_a_pos : (0 : ℝ) < 10 + a := by linarith
-  have h_A_pos : (0 : ℝ) < (10 - a) ^ 2 + y ^ 2 := by positivity
-  have h_B_pos : (0 : ℝ) < (10 + a) ^ 2 + y ^ 2 := by positivity
-  have h_D_pos : (0 : ℝ) <
-      ((10 - a) ^ 2 + y ^ 2) * ((10 + a) ^ 2 + y ^ 2) :=
-    mul_pos h_A_pos h_B_pos
-  have h_N_pos : (0 : ℝ) < 100 - a ^ 2 + y ^ 2 := by
-    have := sq_nonneg y; linarith
-  have h_identity :
-      (10 - a) / ((10 - a) ^ 2 + y ^ 2)
-        + (10 + a) / ((10 + a) ^ 2 + y ^ 2)
-        = 20 * (100 - a ^ 2 + y ^ 2)
-          / (((10 - a) ^ 2 + y ^ 2) * ((10 + a) ^ 2 + y ^ 2)) := by
-    field_simp
-    ring
-  rw [h_identity]
-  have h_den_le :
-      ((10 - a) ^ 2 + y ^ 2) * ((10 + a) ^ 2 + y ^ 2)
-        ≤ 116 * (100 - a ^ 2 + y ^ 2) :=
-    kernel_factor_den_le_aux ha_nn ha_box
-  rw [le_div_iff₀ h_D_pos]
-  nlinarith [h_den_le, h_N_pos]
 
 /-- 🌟🌟 **PROVED — uniform smooth lower bound** on the low compact
 region: `smoothLBConst ≤ smoothTailRationalLowerBoundAbsNorm z.re z.im 10`. -/
@@ -65562,22 +63646,6 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_logDerivativeDecomposition_lo
 -- This section defines `XiModelTailExplicitFormula` — the master source
 -- for high + mid — and exhibits the bridges to `decomp_high` and
 -- `decomp_mid` of §CCXCVII's `XiLogDerivativeModelTailDecomposition`.
-
-/-- 📦 **`XiFluctuationTailValue`** — names the tail-limit value `L` of
-the true-kernel partials against the fluctuation primitive starting at
-cutoff `T`. Used to avoid premature `Classical.choose` while still
-referring to a specific limit. -/
-structure XiFluctuationTailValue
-    (Dzero : OrderedFluctuationMeasureData) (T0 T : ℝ)
-    (z L : ℂ) : Prop where
-  tendsto_tail :
-    Tendsto
-      (fun X : ℝ =>
-        complexDensityTailPartial pairedCauchyComplexKernelTrue
-          (fun u => finiteFluctuationPrimitive Dzero T0 u)
-          T X z)
-      Filter.atTop
-      (𝓝 L)
 
 /-- 🌟🌟 **PROVED — tail-limit values are unique.**
 
@@ -66739,18 +64807,6 @@ theorem StieltjesLowContributionData_of_lowImaginarySplit
     (H : LowZeroContributionImaginarySplit Dzero T0 ZC) :
     StieltjesLowContributionData Dzero T0 ZC :=
   StieltjesLowContributionData_iff_lowFiniteContribution.mpr H.im_split
-
-/-- 📦 **`FirstZeroGapIdentityOn`** — first-zero-gap identity for the
-fluctuation primitive over a sub-interval `[T, γ]`:
-`S(T0, u) = N₀(T0) − N₀(u)`. The general shape (no T0-root condition);
-inhabited under `DzeroStartsAfter`. -/
-structure FirstZeroGapIdentityOn
-    (Dzero : OrderedFluctuationMeasureData)
-    (T0 T γ : ℝ) : Prop where
-  fluct_eq_N0_diff :
-    ∀ u : ℝ, T ≤ u → u ≤ γ →
-      finiteFluctuationPrimitive Dzero T0 u
-        = smoothZeroCountingN0 T0 - smoothZeroCountingN0 u
 
 /-- 🌟🌟 **PROVED — `FirstZeroGapIdentityOn` from `DzeroStartsAfter`.**
 For any `T0 ≤ T ≤ γ` with `0 < T0` and no atoms below `γ`. -/
@@ -67975,14 +66031,6 @@ noncomputable def lowFiniteBoundaryTerm
     (z : ℂ) : ℂ :=
   ((lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11 : ℝ) : ℂ) * Complex.I
 
-/-- **Low finite kernel integral (complex)**: the true-kernel complex
-density tail partial on `[11, 14]`. -/
-noncomputable def lowFiniteKernelIntegral
-    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
-    (z : ℂ) : ℂ :=
-  complexDensityTailPartial pairedCauchyComplexKernelTrue
-    (fun u => finiteFluctuationPrimitive Dzero T0 u) 11 14 z
-
 /-- ⭐ **PROVED — `lowFiniteBoundaryTerm.im` = real boundary value.** -/
 lemma lowFiniteBoundaryTerm_im
     (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ) (z : ℂ) :
@@ -68231,16 +66279,6 @@ theorem LowStieltjesResidualEqualityAFZ.of_residualSource
   have h := H.residual_source z hz hne Hgap
   linear_combination h
 -- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
-
-/-- ⭐ **PROVED — `LowFirstZeroGapNoAtoms` from `DzeroStartsAfter`.** -/
-theorem LowFirstZeroGapNoAtoms.of_startsAfter
-    {Dzero : OrderedFluctuationMeasureData}
-    (H : DzeroStartsAfter Dzero 14) :
-    LowFirstZeroGapNoAtoms Dzero := by
-  refine ⟨?_⟩
-  intro i hmem
-  have h_gt := H.z_gt_gamma i
-  exact absurd hmem.2 (not_le.mpr h_gt)
 
 /-- ⭐ **PROVED — `LowFirstZeroGapNoAtoms` directly from the standard
 `Z ≥ 15` hypothesis.** -/
@@ -69209,24 +67247,11 @@ theorem CompletedXiZeroInvSqDistribution.of_invSqSummable_normProper
 -- §CCCLXXV. Concrete Hadamard inputs bundle
 -- =====================================================================
 
-/-- 🌟🌟 **PROVED — `ClassicalPathBAnalyticInputs` from the
-concrete Hadamard bundle.** -/
-noncomputable def ConcreteCompletedXiHadamardInputs.toClassicalPathBAnalyticInputs
-    {ι : Type} (H : ConcreteCompletedXiHadamardInputs ι) :
-    ClassicalPathBAnalyticInputs ι :=
-  ClassicalPathBAnalyticInputs.of_hadamard_packages
-    H.zeroDistribution.toHadamardZeroInvSqSummability
-    H.luc
-    H.region
-    H.nonzeroRegion
-    H.factorization.toFactorizationData
-    H.prefactorData.toPrefactorData
-
 /-- 🌟🌟 **PROVED — direct bridge to `CompletedXiLogDerivativeSourceAFZ`.** -/
 noncomputable def ConcreteCompletedXiHadamardInputs.toCompletedXiSourceAFZ
     {ι : Type} (H : ConcreteCompletedXiHadamardInputs ι) :
     CompletedXiLogDerivativeSourceAFZ :=
-  H.toClassicalPathBAnalyticInputs.toCompletedXiSourceAFZ
+  H.toClassicalAnalyticInputs.toCompletedXiSourceAFZ
 
 -- =====================================================================
 -- §CCCLXXVI. Final Path B front door (concrete Hadamard + cloud/tail low)
@@ -69279,7 +67304,7 @@ theorem XiPullbackAntiHerglotzTarget_of_concreteHadamard_midHigh_cloudTailLow
   exact
     XiPullbackAntiHerglotzTarget_of_classicalPathBHadamard_midHigh_lowSplit
       Dzero h_Z_ge_15 hTuring hHighLog
-      Hhad.toClassicalPathBAnalyticInputs Hmid Hhigh HlowSplit
+      Hhad.toClassicalAnalyticInputs Hmid Hhigh HlowSplit
 
 -- =====================================================================
 -- §CCCLXXVII. Publication-level Hadamard theorem bundle
@@ -69401,34 +67426,6 @@ noncomputable def ClassicalPathBAnalyticInputs.of_finiteDerivativeHadamard_packa
       Hinv Hderiv Hregion HlucProduct Hdiff Hzero Hfact)
     Hfact
     Hpref
-
-/-- 🌟🌟🌟 **PROVED — concrete completed-ξ Hadamard inputs from LUC data
-on the ξ-nonzero region.** This is the publication-friendly constructor:
-the region and no-collision side conditions are no longer separate
-Hadamard obligations. -/
-noncomputable def ConcreteCompletedXiHadamardInputs.of_lucOnXiNonzero
-    {ι : Type}
-    (HZ : ConcreteCompletedXiZeroSystem ι)
-    (prefactor : ℂ → ℂ)
-    (Hdist : CompletedXiZeroInvSqDistribution HZ)
-    (Hluc : HadamardProductLUCOnXiNonzeroData HZ.zeroLoc)
-    (Hfact : ConcreteCompletedXiHadamardFactorization HZ prefactor)
-    (Hpref : ConcreteCompletedXiHadamardPrefactor prefactor) :
-    ConcreteCompletedXiHadamardInputs ι :=
-  { zeroSystem := HZ
-    prefactor := prefactor
-    zeroDistribution := Hdist
-    luc := Hluc.toLUCLogDerivData
-    region := by
-      intro s hs
-      exact hs
-    nonzeroRegion := by
-      intro s hs i hsi
-      apply hs
-      rw [hsi]
-      exact HZ.zeroLoc_is_zero i
-    factorization := Hfact
-    prefactorData := Hpref }
 
 /-- 🌟🌟🌟 **PROVED — concrete completed-ξ Hadamard inputs from
 arbitrary-region LUC data whose region covers `{ξ ≠ 0}`.** The
@@ -70041,12 +68038,6 @@ def ConcreteCompletedXiNonzeroZeroSystem.toZeroSystem
       exact H.all_nonzero_completedXi_zeros s hs hs0 }
 -- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
-/-- 📦 **Canonical entire-ξ zero norm-properness.** This is the
-finite-in-bounded-disks form of the classical zero discreteness input for
-Mathlib's `entireRiemannXi`. -/
-abbrev EntireXiCanonicalZeroNormProper : Prop :=
-  HadamardZeroNormProper concreteEntireXiZeroSystem.zeroLoc
-
 /-- 🌟🌟 **PROVED — canonical Hadamard quotient normalization at the
 origin for the prefactor `(1 / 2) * exp (b * s)`.**
 
@@ -70059,136 +68050,6 @@ theorem entireRiemannXi_hadamard_base_normalization_zero
           * infiniteHadamardProduct zeroLoc 0)
       = 1 := by
   simp [entireRiemannXi_zero, infiniteHadamardProduct_zero]
-
-/-- ⭐ **PROVED — `entireRiemannXi` is not locally identically zero.**
-
-If it vanished on a neighborhood of any point, the identity theorem on
-the connected plane would force it to vanish at `0`, contradicting
-`entireRiemannXi_zero`. -/
-theorem entireRiemannXi_not_eventuallyEq_zero (p : ℂ) :
-    ¬ entireRiemannXi =ᶠ[𝓝 p] 0 := by
-  intro hlocal
-  have h_on : AnalyticOnNhd ℂ entireRiemannXi Set.univ :=
-    fun z _hz => entireRiemannXi_differentiable.analyticAt z
-  have heq : Set.EqOn entireRiemannXi 0 Set.univ :=
-    h_on.eqOn_zero_of_preconnected_of_eventuallyEq_zero
-      isPreconnected_univ
-      (Set.mem_univ p)
-      hlocal
-  have hzero_at_zero : entireRiemannXi 0 = 0 :=
-    heq (Set.mem_univ (0 : ℂ))
-  norm_num [entireRiemannXi_zero] at hzero_at_zero
-
-/-- ⭐ **PROVED — zeros of `entireRiemannXi` are locally finite.**
-
-At nonzeros, continuity gives a zero-free neighborhood. At zeros,
-Mathlib's isolated-zero theorem gives a punctured neighborhood with no
-other zeros, and nontriviality is supplied by
-`entireRiemannXi_not_eventuallyEq_zero`. -/
-theorem entireRiemannXi_zeroSet_locallyFinite (p : ℂ) :
-    ∃ U ∈ 𝓝 p, (U ∩ {s : ℂ | entireRiemannXi s = 0}).Finite := by
-  by_cases hp : entireRiemannXi p = 0
-  · have hAn : AnalyticAt ℂ entireRiemannXi p :=
-      entireRiemannXi_differentiable.analyticAt p
-    rcases hAn.eventually_eq_zero_or_eventually_ne_zero with hlocal | hpunct
-    · exact absurd hlocal (entireRiemannXi_not_eventuallyEq_zero p)
-    · rw [eventually_nhdsWithin_iff] at hpunct
-      refine
-        ⟨{z : ℂ | z ∈ ({p}ᶜ : Set ℂ) → entireRiemannXi z ≠ 0},
-          hpunct, ?_⟩
-      apply Set.Finite.subset (Set.finite_singleton p)
-      rintro z ⟨hzU, hzzero⟩
-      by_cases hzp : z = p
-      · simp [hzp]
-      · have hzmem : z ∈ ({p}ᶜ : Set ℂ) := hzp
-        exact absurd hzzero (hzU hzmem)
-  · have hcont : ContinuousAt entireRiemannXi p :=
-      (entireRiemannXi_differentiable.analyticAt p).continuousAt
-    have hEventually_ne :
-        ∀ᶠ z in 𝓝 p, entireRiemannXi z ≠ 0 :=
-      hcont.eventually_ne hp
-    refine ⟨{z : ℂ | entireRiemannXi z ≠ 0}, hEventually_ne, ?_⟩
-    have hempty :
-        {z : ℂ | entireRiemannXi z ≠ 0}
-            ∩ {s : ℂ | entireRiemannXi s = 0}
-          = ∅ := by
-      ext z
-      constructor
-      · rintro ⟨hz_ne, hz_zero⟩
-        exact (hz_ne hz_zero).elim
-      · intro hz
-        exact absurd hz (Set.notMem_empty z)
-    rw [hempty]
-    exact Set.finite_empty
-
-/-- ⭐ **PROVED — zeros of `entireRiemannXi` are finite in every closed
-norm disk.** -/
-theorem entireRiemannXi_zeroSet_finite_in_closedBall (R : ℝ) :
-    {s : ℂ |
-      s ∈ Metric.closedBall (0 : ℂ) R ∧ entireRiemannXi s = 0}.Finite := by
-  classical
-  let Z : Set ℂ :=
-    {s : ℂ |
-      s ∈ Metric.closedBall (0 : ℂ) R ∧ entireRiemannXi s = 0}
-  let K : Set ℂ := Metric.closedBall (0 : ℂ) R
-  have hK : IsCompact K := ProperSpace.isCompact_closedBall (0 : ℂ) R
-  have hZK : Z ⊆ K := by
-    intro z hz
-    exact hz.1
-  have hlocal :
-      ∀ p ∈ K, ∃ U ∈ 𝓝 p, (U ∩ Z).Finite := by
-    intro p _hp
-    obtain ⟨U, hU, hfin⟩ := entireRiemannXi_zeroSet_locallyFinite p
-    refine ⟨U, hU, ?_⟩
-    exact hfin.subset (by
-      rintro z ⟨hzU, hz⟩
-      exact ⟨hzU, hz.2⟩)
-  choose! V hV_nhds hV_finite using hlocal
-  obtain ⟨t, ht_sub, ht_cover⟩ := hK.elim_nhds_subcover V hV_nhds
-  have hZsubset : Z ⊆ ⋃ p ∈ t, V p ∩ Z := by
-    intro z hz
-    have hzK : z ∈ K := hZK hz
-    obtain ⟨p, hpt, hzVp⟩ := Set.mem_iUnion₂.mp (ht_cover hzK)
-    exact Set.mem_iUnion₂.mpr ⟨p, hpt, hzVp, hz⟩
-  have hZfinite : Z.Finite := by
-    refine Set.Finite.subset ?_ hZsubset
-    refine Set.Finite.biUnion t.finite_toSet ?_
-    intro p hp
-    exact hV_finite p (ht_sub p hp)
-  simpa [Z] using hZfinite
-
-/-- 🌟🌟🌟 **PROVED — canonical entire-ξ zero norm-properness.**
-
-The canonical index type is a subtype of the actual nonzero zero set.
-Local isolated-zero theory proves finite-in-disks for the zero values,
-and subtype injectivity transfers that finiteness to the index set. -/
-theorem entireXiCanonicalZeroNormProper :
-    EntireXiCanonicalZeroNormProper := by
-  refine ⟨?_⟩
-  intro R
-  let S : Set EntireXiNonzeroZeroIndex :=
-    {i : EntireXiNonzeroZeroIndex |
-      ‖concreteEntireXiZeroSystem.zeroLoc i‖ ≤ R}
-  let Z : Set ℂ :=
-    {s : ℂ |
-      s ∈ Metric.closedBall (0 : ℂ) R ∧ entireRiemannXi s = 0}
-  have hZfinite : Z.Finite :=
-    entireRiemannXi_zeroSet_finite_in_closedBall R
-  have himage_sub :
-      (fun i : EntireXiNonzeroZeroIndex =>
-          concreteEntireXiZeroSystem.zeroLoc i) '' S ⊆ Z := by
-    rintro s ⟨i, hi, rfl⟩
-    refine ⟨?_, concreteEntireXiZeroSystem.zeroLoc_is_zero i⟩
-    rw [Metric.mem_closedBall, dist_eq_norm, sub_zero]
-    exact hi
-  have himage_finite :
-      ((fun i : EntireXiNonzeroZeroIndex =>
-          concreteEntireXiZeroSystem.zeroLoc i) '' S).Finite :=
-    hZfinite.subset himage_sub
-  exact
-    Set.Finite.of_finite_image himage_finite (by
-      intro i _hi j _hj hij
-      exact Subtype.ext hij)
 
 /-! ### §CCCLXXXVI-A0 — connectedness of the entire-ξ nonzero locus -/
 
@@ -70275,34 +68136,6 @@ theorem EntireXiZeroInvSqDistribution.of_canonical_invSqSummable
 
 /-! ### §CCCLXXXVI-A — canonical ξ inverse-square summability from finite norm fibers -/
 
-/-- The canonical norm-ceiling fiber of nonzero entire-ξ zeros is finite. -/
-theorem entireXiCanonicalZeroNormCeilFiberFinite (n : ℕ) :
-    {i : EntireXiNonzeroZeroIndex |
-      Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n}.Finite := by
-  exact (entireXiCanonicalZeroNormProper.finite_norm_le (n : ℝ)).subset (by
-    intro i hi
-    have hceil :
-        Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ ≤ n := by
-      rw [hi]
-    exact Nat.le_of_ceil_le hceil)
-
-/-- 🌟🌟 **PROVED — lower radius bound for a canonical zero in a norm-ceiling
-shell.**
-
-If `ρ` lies in shell `ceil ‖ρ‖ = n`, then its norm is strictly larger than
-the previous integer radius.  This is the pointwise estimate used to
-convert shell zero counts into inverse-square mass bounds. -/
-theorem entireXiCanonicalZeroNormCeilFiber_pred_lt_norm
-    {i : EntireXiNonzeroZeroIndex} {n : ℕ}
-    (hn : 1 ≤ n)
-    (hi : Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n) :
-    ((n - 1 : ℕ) : ℝ) < ‖concreteEntireXiZeroSystem.zeroLoc i‖ := by
-  have hpred_lt_ceil :
-      n - 1 < Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ := by
-    rw [hi]
-    omega
-  exact Nat.lt_ceil.mp hpred_lt_ceil
-
 /-- 🌟🌟 **PROVED — inverse-square pointwise shell bound for canonical
 entire-ξ zeros.**
 
@@ -70331,22 +68164,6 @@ theorem entireXiCanonicalZeroNormCeilFiber_invSq_le_pred
     (inv_le_inv₀
       (sq_pos_of_pos hnorm_pos)
       (sq_pos_of_pos hpred_pos)).mpr hsquares
-
-/-- 📦 **Canonical norm-ceiling majorant for inverse-square ξ-zero
-summability.**
-
-This is the RvM-facing A1 input: it is enough to dominate the inverse-square
-mass in each finite norm-ceiling shell by a summable sequence. -/
-structure EntireXiCanonicalZeroCeilFiberInvSqMajorant : Type where
-  majorant : ℕ → ℝ
-  majorant_summable : Summable majorant
-  fiber_tsum_le :
-    ∀ n : ℕ,
-      (∑' i :
-        {i : EntireXiNonzeroZeroIndex //
-          Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n},
-        (‖concreteEntireXiZeroSystem.zeroLoc i‖ ^ 2)⁻¹)
-        ≤ majorant n
 
 /-- 🌟🌟🌟 **PROVED — canonical norm-ceiling zero-counting majorants imply
 the exact inverse-square summability required by Hadamard.** -/
@@ -70384,20 +68201,6 @@ zero in the norm-ceiling shell `Nat.ceil ‖ρ‖ = n` contributes at most
 gives shell mass `≤ canonicalShellCard n / (n-1)^2`.  A Riemann–von Mangoldt
 annular bound `canonicalShellCard n = O(log n)` then makes the total mass
 summable, because `log n / (n-1)^2` is summable. -/
-
-/-- The number of canonical nonzero entire-ξ zeros in the norm-ceiling shell
-`Nat.ceil ‖ρ‖ = n`. -/
-noncomputable def canonicalShellCard (n : ℕ) : ℕ :=
-  Nat.card {i : EntireXiNonzeroZeroIndex //
-    Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n}
-
-/-- The inverse-square mass carried by the norm-ceiling shell
-`Nat.ceil ‖ρ‖ = n`.  This is exactly the per-shell term of the canonical
-inverse-square ξ-zero series. -/
-noncomputable def canonicalShellInvSqMass (n : ℕ) : ℝ :=
-  ∑' i : {i : EntireXiNonzeroZeroIndex //
-      Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n},
-    (‖concreteEntireXiZeroSystem.zeroLoc i‖ ^ 2)⁻¹
 
 /-- The canonical shell inverse-square mass is nonnegative. -/
 theorem canonicalShellInvSqMass_nonneg (n : ℕ) :
@@ -70497,42 +68300,6 @@ noncomputable def EntireXiCanonicalZeroCeilFiberInvSqMajorant.of_shellCard_log_b
   EntireXiCanonicalZeroCeilFiberInvSqMajorant.of_shellMass_summable
     (canonicalShellInvSqMass_summable_of_shellCard_log_bound C C₀ hcount)
 -- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
-
-/-- 🌟🌟🌟 **PROVED — the exponential-affine Hadamard prefactor has
-constant log-derivative `b`.**
-
-This is the concrete Hadamard prefactor calculation used in the
-classical genus-one product: the nonzero scalar `C` contributes no
-log-derivative, and `exp (a + b·s)` contributes exactly `b`. -/
-theorem logDerivativeResponse_exp_affine_prefactor
-    {C a b s : ℂ} (hC : C ≠ 0) :
-    logDerivativeResponse
-        (fun w : ℂ => C * Complex.exp (a + b * w)) s = b := by
-  unfold logDerivativeResponse
-  have h_aff : DifferentiableAt ℂ (fun w : ℂ => a + b * w) s :=
-    (differentiableAt_const _).add
-      ((differentiableAt_const _).mul differentiableAt_fun_id)
-  have h_deriv_aff :
-      deriv (fun w : ℂ => a + b * w) s = b := by
-    rw [deriv_fun_add (differentiableAt_const _)
-          ((differentiableAt_const _).mul differentiableAt_fun_id),
-        deriv_const,
-        deriv_fun_mul (differentiableAt_const _) differentiableAt_fun_id,
-        deriv_const, deriv_id'']
-    ring
-  have h_deriv_exp :
-      deriv (fun w : ℂ => Complex.exp (a + b * w)) s
-        = Complex.exp (a + b * s) * b := by
-    rw [deriv_cexp h_aff, h_deriv_aff]
-  have h_deriv :
-      deriv (fun w : ℂ => C * Complex.exp (a + b * w)) s
-        = C * (Complex.exp (a + b * s) * b) := by
-    rw [deriv_fun_mul (differentiableAt_const _) h_aff.cexp,
-        deriv_const, h_deriv_exp]
-    ring
-  rw [h_deriv]
-  have h_exp : Complex.exp (a + b * s) ≠ 0 := Complex.exp_ne_zero _
-  field_simp [hC, h_exp]
 
 /-- 🌟🌟🌟🌟 **PROVED — Hadamard quotient derivative vanishes from the
 exp-affine/product log-derivative identity.**
@@ -70670,46 +68437,6 @@ theorem entireRiemannXi_eq_expAffineHadamardProduct_on_preconnected_of_quotient_
   rw [div_eq_iff (hden_ne s hs)] at hq
   simpa using hq
 -- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
-
-/-- 🌟🌟🌟 **PROVED — quotient-form Hadamard data gives the global
-entire-ξ product factorization.** This removes the removable-singularity
-bookkeeping from later Path B interfaces: once the quotient has been
-identified off the zeros and the product has the right zero set, the
-ordinary factorization field follows pointwise. -/
-theorem EntireXiHadamardFactorization.of_quotientFactorization
-    {ι : Type} {HZ : ConcreteEntireXiZeroSystem ι}
-    {prefactor : ℂ → ℂ}
-    (H : EntireXiHadamardQuotientFactorization HZ prefactor) :
-    EntireXiHadamardFactorization HZ prefactor := by
-  refine ⟨?_⟩
-  intro s
-  by_cases hhit : ∃ i : ι, HZ.zeroLoc i = s
-  · rcases hhit with ⟨i, hi⟩
-    have hxi : entireRiemannXi s = 0 := by
-      rw [← hi]
-      exact HZ.zeroLoc_is_zero i
-    have hprod :
-        infiniteHadamardProduct HZ.zeroLoc s = 0 := by
-      rw [← hi]
-      exact H.product_vanishes_at_zeroLoc i
-    simp [hxi, hprod]
-  · have hno : ∀ i : ι, s ≠ HZ.zeroLoc i := by
-      intro i hsi
-      exact hhit ⟨i, hsi.symm⟩
-    have hprod_ne :
-        infiniteHadamardProduct HZ.zeroLoc s ≠ 0 :=
-      H.product_nonzero_off_zeroLoc s hno
-    have hq := H.quotient_eq_prefactor s hno
-    rw [div_eq_iff hprod_ne] at hq
-    exact hq
-
-/-- ⭐ **PROVED — a genus-one Hadamard factor vanishes at its own
-zero.** -/
-lemma hadamardGenus1Factor_self_eq_zero
-    {ρ : ℂ} (hρ : ρ ≠ 0) :
-    hadamardGenus1Factor ρ ρ = 0 := by
-  unfold hadamardGenus1Factor
-  simp [hρ]
 
 /-- 🌟🌟 **PROVED — the infinite Hadamard product vanishes at every
 indexed zero.** This discharges the zero-side of the quotient
@@ -70952,25 +68679,6 @@ theorem EntireXiHadamardFactorization.exp_affine_of_offZeroQuotient_invSq
   EntireXiHadamardFactorization.of_offZeroQuotient_invSq Hdist hquot
 -- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
-/-- 🌟🌟 **PROVED — restrict arbitrary-region LUC/log-derivative data to
-the nonzero locus of `entireRiemannXi`.** -/
-noncomputable def HadamardProductLUCOnEntireXiNonzeroData.of_LUCLogDerivData
-    {ι : Type*} {zeroLoc : ι → ℂ}
-    (Hluc : HadamardProductLUCLogDerivData zeroLoc)
-    (h_region :
-      ∀ s : ℂ, entireRiemannXi s ≠ 0 → s ∈ Hluc.region) :
-    HadamardProductLUCOnEntireXiNonzeroData zeroLoc :=
-  { locally_uniform_product :=
-      Hluc.locally_uniform_product.mono (by
-        intro s hs
-        exact h_region s hs)
-    infinite_differentiable_at := by
-      intro s hs
-      exact Hluc.infinite_differentiable_at s (h_region s hs)
-    logDeriv_eq_tsum := by
-      intro s hs
-      exact Hluc.logDeriv_eq_tsum s (h_region s hs) }
-
 /-- 🌟🌟🌟🌟 **PROVED — entire-ξ nonzero-locus LUC/log-derivative data
 from finite derivative convergence and Hadamard factorization.**
 
@@ -71021,54 +68729,6 @@ noncomputable def HadamardProductLUCOnEntireXiNonzeroData.of_finiteDerivativeLim
           Hdist.toHadamardZeroInvSqSummability.zero_ne
           hs_ne
           hprod_ne }
-
-/-- 🌟🌟🌟🌟🌟 **PROVED — entire-ξ nonzero-locus LUC/log-derivative data
-from finite derivative convergence, independent of factorization.**
-
-The previous constructor used the global Hadamard factorization to show
-the product is nonzero on `{s | entireRiemannXi s ≠ 0}`. This sharper
-version proves that nonvanishing directly from inverse-square zero
-distribution plus the concrete zero-system no-collision lemma. Thus the
-LUC/log-derivative interchange can be developed before the quotient
-factorization is identified. -/
-noncomputable def
-    HadamardProductLUCOnEntireXiNonzeroData.of_finiteDerivativeLimitData_invSq
-    {ι : Type}
-    (HZ : ConcreteEntireXiZeroSystem ι)
-    (Hdist : EntireXiZeroInvSqDistribution HZ)
-    {Hex : HadamardFiniteExhaustion HZ.zeroLoc}
-    (Hderiv : HadamardFiniteDerivativeLimitData HZ.zeroLoc Hex)
-    (Hregion :
-      ∀ s : ℂ, entireRiemannXi s ≠ 0 → s ∈ Hderiv.region)
-    (HlucProduct :
-      TendstoLocallyUniformlyOn
-        (fun F : Finset ι => fun s : ℂ =>
-          indexedFiniteHadamardProduct HZ.zeroLoc F s)
-        (infiniteHadamardProduct HZ.zeroLoc)
-        Filter.atTop
-        Hderiv.region)
-    (Hdiff :
-      ∀ s ∈ Hderiv.region,
-        DifferentiableAt ℂ (infiniteHadamardProduct HZ.zeroLoc) s) :
-    HadamardProductLUCOnEntireXiNonzeroData HZ.zeroLoc :=
-  { locally_uniform_product := by
-      exact HlucProduct.mono (by
-        intro s hs
-        exact Hregion s hs)
-    infinite_differentiable_at := by
-      intro s hs
-      exact Hdiff s (Hregion s hs)
-    logDeriv_eq_tsum := by
-      intro s hs
-      have hs_ne : ∀ i : ι, s ≠ HZ.zeroLoc i :=
-        HZ.nonzero_no_collision hs
-      exact
-        HadamardFiniteDerivativeLimitData.logDeriv_eq_tsum_at
-          Hderiv
-          (Hregion s hs)
-          Hdist.toHadamardZeroInvSqSummability.zero_ne
-          hs_ne
-          (Hdist.infiniteProduct_ne_zero hs_ne) }
 
 /-- 🌟🌟🌟🌟🌟 **PROVED — entire-ξ nonzero-locus LUC/log-derivative data
 directly from open-region locally-uniform product convergence.**
@@ -71208,26 +68868,6 @@ noncomputable def HadamardProductLUCOnEntireXiNonzeroData.of_invSq_mono_exhausti
     (HadamardFiniteExhaustion.of_invSq_mono_exhaustive
       Hdist.toHadamardZeroInvSqSummability exhaust hmono hexhaustive)
     hexhaustive
-
-/-- 🌟🌟🌟 **PROVED — entire-ξ nonzero-locus LUC data gives the Hadamard
-log-derivative limit data.**
-
-This is an internal Hadamard reduction, not a new front door: the
-no-collision hypothesis required by `HadamardLogDerivLimitData` is
-discharged from the concrete entire-ξ zero system. If
-`entireRiemannXi s ≠ 0`, then `s` cannot be one of the indexed zeros. -/
-noncomputable def HadamardProductLUCOnEntireXiNonzeroData.toLogDerivLimitData
-    {ι : Type}
-    (HZ : ConcreteEntireXiZeroSystem ι)
-    (Hdist : EntireXiZeroInvSqDistribution HZ)
-    (Hluc : HadamardProductLUCOnEntireXiNonzeroData HZ.zeroLoc) :
-    HadamardLogDerivLimitData HZ.zeroLoc :=
-  HadamardLogDerivLimitData.of_productLUC_and_invSq
-    Hluc.toLUCLogDerivData
-    Hdist.toHadamardZeroInvSqSummability
-    (by
-      intro s hs
-      exact HZ.nonzero_no_collision hs)
 
 /-- 🌟🌟🌟 **PROVED — arbitrary-region LUC data covering the entire-ξ
 nonzero locus gives the Hadamard log-derivative limit data.**
@@ -72917,18 +70557,6 @@ Hadamard zero contribution.** -/
       =
     b + hadamardRegularizedLogDerivSeries H.zeroSystem.zeroLoc s := rfl
 
-/-- **Explicit z-plane Hadamard zero contribution for an exp-affine
-entire-ξ Hadamard product.**
-
-For `s(z) = 1/2 + I z`, this is the chain-rule pullback of the
-classical source `b + Σρ (1/(s-ρ)+1/ρ)`. -/
-noncomputable def expAffineHadamardPullbackZeroContribution
-    {ι : Type} (zeroLoc : ι → ℂ) (b : ℂ) : ℂ → ℂ :=
-  fun z =>
-    Complex.I *
-      (b + hadamardRegularizedLogDerivSeries zeroLoc
-        ((1 / 2 : ℂ) + Complex.I * z))
-
 /-- 🌟🌟🌟 **PROVED — explicit z-plane pullback zero contribution for
 an exp-affine entire-ξ Hadamard theorem.**
 
@@ -73040,34 +70668,6 @@ theorem expAffineHadamardPullbackZeroContribution_eq_prefactor_plus_tsum
   unfold expAffineHadamardPullbackZeroContribution
     hadamardRegularizedLogDerivSeries
   rw [mul_add, tsum_mul_left]
-
-/-- **Expanded z-plane exp-affine Hadamard contribution.**
-
-This is definitionally the expression produced after distributing the
-chain-rule factor `I` across the prefactor term and the regularized
-Hadamard zero series. -/
-noncomputable def expAffineHadamardPullbackZeroContributionExpanded
-    {ι : Type} (zeroLoc : ι → ℂ) (b : ℂ) : ℂ → ℂ :=
-  fun z =>
-    Complex.I * b
-      + ∑' i : ι,
-          Complex.I *
-            (1 / (((1 / 2 : ℂ) + Complex.I * z) - zeroLoc i)
-              + 1 / zeroLoc i)
-
-/-- **Finite expanded z-plane exp-affine Hadamard contribution.**
-
-This is the finite-zero truncation of
-`expAffineHadamardPullbackZeroContributionExpanded`, with the same
-constant chain-rule prefactor term `I*b`. -/
-noncomputable def expAffineHadamardPullbackFiniteContribution
-    {ι : Type} (zeroLoc : ι → ℂ) (b : ℂ) (F : Finset ι) : ℂ → ℂ :=
-  fun z =>
-    Complex.I * b
-      + ∑ i ∈ F,
-          Complex.I *
-            (1 / (((1 / 2 : ℂ) + Complex.I * z) - zeroLoc i)
-              + 1 / zeroLoc i)
 
 /-- **Finite mid/high residual tail for the exp-affine Hadamard
 truncation.**
@@ -80046,18 +77646,13 @@ theorem XiPullbackAntiHerglotzTarget_of_entireXiSource_stieltjesAFZ_turingEnvelo
     (PathBTuringEnvelopeInputs.of_envelopes Dzero hTuring hHighLog)
 -- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
 
-/-- **Canonical pullback zero contribution for the source-level Path B
-route.** -/
-noncomputable def canonicalPathBZeroContribution : ℂ → ℂ :=
-  pullbackZeroContribution canonicalCompletedXiLogDerivativeSourceAFZ
-
 /-- 📦 **`CanonicalPathBStieltjesSource`** — the remaining non-Turing
 identity content after the canonical entire-ξ log-derivative source is
 discharged. -/
 abbrev CanonicalPathBStieltjesSource
     (Dzero : OrderedFluctuationMeasureData) : Prop :=
   XiZeroContributionStieltjesEqualitySourceAFZ
-    Dzero 10 canonicalPathBZeroContribution
+    Dzero 10 canonicalZeroContribution
 
 /-- 🌟🌟 **PROVED — source-level non-Turing bundle from the canonical
 entire-ξ source plus the canonical Stieltjes equality source.** -/
@@ -80075,7 +77670,7 @@ noncomputable def PathBNonTuringSourceInputs.of_canonicalStieltjesSource
 
 The entire-ξ log-derivative source and Γ-cancellation are fully
 discharged. The only non-Turing input left is the canonical AFZ
-Stieltjes equality source for `canonicalPathBZeroContribution`. -/
+Stieltjes equality source for `canonicalZeroContribution`. -/
 theorem XiPullbackAntiHerglotzTarget_of_canonicalStieltjesSource_turingBundle
     (Dzero : OrderedFluctuationMeasureData)
     (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i)
@@ -80149,48 +77744,15 @@ theorem CanonicalPathBStieltjesSource.to_sourceTarget_turingEnvelopes
     Dzero h_Z_ge_15 Hst hTuring hHighLog
 -- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
-/-- 🌟🌟🌟 **PROVED — any completed-ξ source pulls back to the direct
-pullback log derivative away from zeros.**
-
-This is the generic form of the source-to-direct bridge: once a
-`CompletedXiLogDerivativeSourceAFZ` identifies the completed-ξ log
-derivative off zeros, the pullback chain rule identifies its pulled-back
-zero contribution with `logDerivativeResponse XiPullback`. -/
-theorem pullbackZeroContribution_eq_canonicalXiPullbackZeroContribution
-    (Hsrc : CompletedXiLogDerivativeSourceAFZ)
-    {z : ℂ} (hne : XiPullback z ≠ 0) :
-    pullbackZeroContribution Hsrc z = canonicalXiPullbackZeroContribution z := by
-  let s : ℂ := (1 / 2 : ℂ) + Complex.I * z
-  have hs_ne : completedXiFunction s ≠ 0 := by
-    change completedXiFunction ((1 / 2 : ℂ) + Complex.I * z) ≠ 0
-    simpa [XiPullback] using hne
-  have hdiff : DifferentiableAt ℂ completedXiFunction s :=
-    Hsrc.xi_diff_at s hs_ne
-  have hchain :
-      logDerivativeResponse XiPullback z =
-        Complex.I *
-          (deriv completedXiFunction s / completedXiFunction s) := by
-    simpa [s] using XiPullback_logDeriv_chain_rule (z := z) hdiff
-  have hlog :
-      deriv completedXiFunction s / completedXiFunction s =
-        Hsrc.xiZeroContribution s := by
-    simpa [logDerivativeResponse] using Hsrc.xi_logDeriv_eq s hs_ne
-  unfold pullbackZeroContribution
-  change Complex.I * Hsrc.xiZeroContribution s =
-    canonicalXiPullbackZeroContribution z
-  unfold canonicalXiPullbackZeroContribution
-  rw [hchain]
-  rw [hlog]
-
 /-- 🌟🌟🌟 **PROVED — the canonical completed-ξ pullback contribution agrees
 with the direct pullback log derivative away from zeros.**
 
 This is the precise bridge between the source-level Path B route
-`canonicalPathBZeroContribution` and the direct route
+`canonicalZeroContribution` and the direct route
 `canonicalXiPullbackZeroContribution`. -/
 theorem canonicalPathBZeroContribution_eq_canonicalXiPullbackZeroContribution
     {z : ℂ} (hne : XiPullback z ≠ 0) :
-    canonicalPathBZeroContribution z = canonicalXiPullbackZeroContribution z :=
+    canonicalZeroContribution z = canonicalXiPullbackZeroContribution z :=
   pullbackZeroContribution_eq_canonicalXiPullbackZeroContribution
     canonicalCompletedXiLogDerivativeSourceAFZ hne
 
@@ -80514,15 +78076,6 @@ theorem LowFiniteStieltjesIBPSourceAFZ.of_expAffineHadamardFiniteProductCanonica
   LowFiniteStieltjesIBPSourceAFZ.of_zeroSplit
     (LowZeroContributionSplitAFZ.of_expAffineHadamardFiniteProductCanonical
       Hbridge hC hpref HlowProd)
-
-/-- 🌟🌟🌟 **PROVED — canonical pullback-Ξ log-derivative source.**
-
-This removes the Hadamard/log-derivative source as an assumption by
-choosing the zero contribution to be the log derivative itself. -/
-noncomputable def canonicalXiPullbackHadamardLogDerivativeSource :
-    XiHadamardLogDerivativeSource :=
-  { zeroContribution := canonicalXiPullbackZeroContribution
-    logDeriv_eq_zeroContribution := fun _z _hz => rfl }
 
 /-- 📦 **`CanonicalXiPullbackStieltjesSource`** — the remaining direct
 Stieltjes identity after the pullback log-derivative source is discharged.
@@ -81517,7 +79070,7 @@ theorem CanonicalPathBLowIBPSourceAFZ_of_canonicalXiPullback
     {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalXiPullbackLowIBPSourceAFZ Dzero) :
     LowFiniteStieltjesIBPSourceAFZ
-      Dzero 10 canonicalPathBZeroContribution :=
+      Dzero 10 canonicalZeroContribution :=
   LowFiniteStieltjesIBPSourceAFZ.of_canonicalXiPullback
     canonicalCompletedXiLogDerivativeSourceAFZ H
 
@@ -81527,7 +79080,7 @@ theorem CanonicalPathBLowZeroSplitAFZ_of_canonicalXiPullback
     {Dzero : OrderedFluctuationMeasureData}
     (H : CanonicalXiPullbackLowZeroSplitAFZ Dzero) :
     LowZeroContributionSplitAFZ
-      Dzero 10 canonicalPathBZeroContribution :=
+      Dzero 10 canonicalZeroContribution :=
   LowZeroContributionSplitAFZ.of_canonicalXiPullback
     canonicalCompletedXiLogDerivativeSourceAFZ H
 
@@ -81539,7 +79092,7 @@ theorem CanonicalPathBLowCloudTailSplitAFZ_of_canonicalXiPullback
     (H : CanonicalXiPullbackLowCloudTailSplitAFZ
       Dzero finiteCloud tail) :
     LowCloudTailSplitAFZ
-      Dzero 10 canonicalPathBZeroContribution finiteCloud tail :=
+      Dzero 10 canonicalZeroContribution finiteCloud tail :=
   LowCloudTailSplitAFZ.of_canonicalXiPullback
     canonicalCompletedXiLogDerivativeSourceAFZ H
 
@@ -81548,7 +79101,7 @@ canonical Path B low IBP source.** -/
 theorem CanonicalXiPullbackLowIBPSourceAFZ.of_canonicalPathB
     {Dzero : OrderedFluctuationMeasureData}
     (H : LowFiniteStieltjesIBPSourceAFZ
-      Dzero 10 canonicalPathBZeroContribution) :
+      Dzero 10 canonicalZeroContribution) :
     CanonicalXiPullbackLowIBPSourceAFZ Dzero :=
   CanonicalXiPullbackLowIBPSourceAFZ.of_completedXiSource
     canonicalCompletedXiLogDerivativeSourceAFZ H
@@ -81558,7 +79111,7 @@ canonical Path B low zero split.** -/
 theorem CanonicalXiPullbackLowZeroSplitAFZ.of_canonicalPathB
     {Dzero : OrderedFluctuationMeasureData}
     (H : LowZeroContributionSplitAFZ
-      Dzero 10 canonicalPathBZeroContribution) :
+      Dzero 10 canonicalZeroContribution) :
     CanonicalXiPullbackLowZeroSplitAFZ Dzero :=
   CanonicalXiPullbackLowZeroSplitAFZ.of_completedXiSource
     canonicalCompletedXiLogDerivativeSourceAFZ H
@@ -81569,7 +79122,7 @@ theorem CanonicalXiPullbackLowCloudTailSplitAFZ.of_canonicalPathB
     {Dzero : OrderedFluctuationMeasureData}
     {finiteCloud tail : ℂ → ℂ}
     (H : LowCloudTailSplitAFZ
-      Dzero 10 canonicalPathBZeroContribution finiteCloud tail) :
+      Dzero 10 canonicalZeroContribution finiteCloud tail) :
     CanonicalXiPullbackLowCloudTailSplitAFZ Dzero finiteCloud tail :=
   CanonicalXiPullbackLowCloudTailSplitAFZ.of_completedXiSource
     canonicalCompletedXiLogDerivativeSourceAFZ H
@@ -81579,7 +79132,7 @@ equivalent.** -/
 theorem canonicalPathBLowIBPSourceAFZ_iff_canonicalXiPullbackLowIBPSourceAFZ
     {Dzero : OrderedFluctuationMeasureData} :
     LowFiniteStieltjesIBPSourceAFZ
-      Dzero 10 canonicalPathBZeroContribution
+      Dzero 10 canonicalZeroContribution
       ↔ CanonicalXiPullbackLowIBPSourceAFZ Dzero :=
   ⟨CanonicalXiPullbackLowIBPSourceAFZ.of_canonicalPathB,
     CanonicalPathBLowIBPSourceAFZ_of_canonicalXiPullback⟩
@@ -81589,7 +79142,7 @@ equivalent.** -/
 theorem canonicalPathBLowZeroSplitAFZ_iff_canonicalXiPullbackLowZeroSplitAFZ
     {Dzero : OrderedFluctuationMeasureData} :
     LowZeroContributionSplitAFZ
-      Dzero 10 canonicalPathBZeroContribution
+      Dzero 10 canonicalZeroContribution
       ↔ CanonicalXiPullbackLowZeroSplitAFZ Dzero :=
   ⟨CanonicalXiPullbackLowZeroSplitAFZ.of_canonicalPathB,
     CanonicalPathBLowZeroSplitAFZ_of_canonicalXiPullback⟩
@@ -81600,7 +79153,7 @@ theorem canonicalPathBLowCloudTailSplitAFZ_iff_canonicalXiPullbackLowCloudTailSp
     {Dzero : OrderedFluctuationMeasureData}
     {finiteCloud tail : ℂ → ℂ} :
     LowCloudTailSplitAFZ
-      Dzero 10 canonicalPathBZeroContribution finiteCloud tail
+      Dzero 10 canonicalZeroContribution finiteCloud tail
       ↔ CanonicalXiPullbackLowCloudTailSplitAFZ Dzero finiteCloud tail :=
   ⟨CanonicalXiPullbackLowCloudTailSplitAFZ.of_canonicalPathB,
     CanonicalPathBLowCloudTailSplitAFZ_of_canonicalXiPullback⟩
@@ -81610,7 +79163,7 @@ Stieltjes equalities are equivalent.** -/
 theorem canonicalPathBMidHighStieltjesEqualityAFZ_iff_canonicalXiPullbackMidHighStieltjesEqualityAFZ
     {Dzero : OrderedFluctuationMeasureData} :
     StieltjesMidHighTailEqualityAFZ
-      Dzero 10 canonicalPathBZeroContribution
+      Dzero 10 canonicalZeroContribution
       ↔ CanonicalXiPullbackMidHighStieltjesEqualityAFZ Dzero :=
   ⟨CanonicalXiPullbackMidHighStieltjesEqualityAFZ.of_completedXiSource
       canonicalCompletedXiLogDerivativeSourceAFZ,
@@ -81622,7 +79175,7 @@ formulas are equivalent.** -/
 theorem canonicalPathBLowFirstZeroFormulaAFZ_iff_canonicalXiPullbackLowFirstZeroFormulaAFZ
     {Dzero : OrderedFluctuationMeasureData} :
     LowFiniteStieltjesFormulaOnFirstZeroGapAFZ
-      Dzero 10 canonicalPathBZeroContribution
+      Dzero 10 canonicalZeroContribution
       ↔ CanonicalXiPullbackLowFirstZeroFormulaAFZ Dzero :=
   ⟨CanonicalXiPullbackLowFirstZeroFormulaAFZ.of_completedXiSource
       canonicalCompletedXiLogDerivativeSourceAFZ,
@@ -83522,7 +81075,7 @@ theorem CanonicalXiPullbackMidHighStieltjesEqualityAFZ.of_canonicalPathB
     {Dzero : OrderedFluctuationMeasureData}
     (H :
       StieltjesMidHighTailEqualityAFZ
-        Dzero 10 canonicalPathBZeroContribution) :
+        Dzero 10 canonicalZeroContribution) :
     CanonicalXiPullbackMidHighStieltjesEqualityAFZ Dzero :=
   CanonicalXiPullbackMidHighStieltjesEqualityAFZ.of_completedXiSource
     canonicalCompletedXiLogDerivativeSourceAFZ H
@@ -83533,7 +81086,7 @@ theorem CanonicalXiPullbackLowFirstZeroFormulaAFZ.of_canonicalPathB
     {Dzero : OrderedFluctuationMeasureData}
     (H :
       LowFiniteStieltjesFormulaOnFirstZeroGapAFZ
-        Dzero 10 canonicalPathBZeroContribution) :
+        Dzero 10 canonicalZeroContribution) :
     CanonicalXiPullbackLowFirstZeroFormulaAFZ Dzero :=
   CanonicalXiPullbackLowFirstZeroFormulaAFZ.of_completedXiSource
     canonicalCompletedXiLogDerivativeSourceAFZ H
