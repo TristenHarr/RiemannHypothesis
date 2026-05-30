@@ -1,0 +1,3 @@
+-- Migration stub. Content to be ported from the monolith (namespace `OverflowResidueRH`).
+-- See this directory's README.md for the intended scope. Imports and declarations are
+-- intentionally omitted until Deprecated/Monolith.lean lands and can be verified.

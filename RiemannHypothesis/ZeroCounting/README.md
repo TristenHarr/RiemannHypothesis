@@ -1,0 +1,56 @@
+# `ZeroCounting`
+
+*The Riemann–von Mangoldt smooth main term and density for the zero-counting function.*
+
+Defines the leading-order smooth approximation to the zero count
+`N(u) = #{γ : ζ-zero, 0 < Im γ ≤ u}` and its density, proving the two facts the
+density-tail model downstream consumes, plus the abstract model skeletons those analytic
+objects inhabit. Fully proved: no `sorry`/`admit`/`axiom`. Namespace: `OverflowResidueRH`.
+
+## Argument
+
+With `N₀(u) = (u/2π)·log(u/2π) − u/2π + 7/8` and density `ρ(u) = N₀'(u) = (1/2π)·log(u/2π)`:
+
+1. **Density is nonnegative past `2π`.** `u/2π ≥ 1 ⟹ log(u/2π) ≥ 0`, so `ρ(u) ≥ 0` on
+   `[2π, ∞)` (`zeroDensityRho_nonneg_of_ge_two_pi`).
+2. **`N₀` integrates `ρ`.** The product/chain-rule chase gives `deriv N₀ u = ρ(u)` for
+   `u > 0` (`deriv_smoothZeroCountingN0`), the cancellation
+   `(u/2π)·(1/u) − 1/2π = 0` leaving exactly `ρ`.
+3. **Model skeletons.** `ZeroCountingDensityTailModel` and `SmoothDensityPairedTail` name
+   the analytic data (threshold, density, anti-Herglotz tail) that `CauchyKernel`'s paired
+   tails fill in — `tailAnti` becomes a theorem once the density integral is wired up.
+
+## Contents
+
+**`SmoothMainTerm.lean`** — the smooth main term, density, and model skeletons (imports `ComplexAnalysis.AntiHerglotz`, Mathlib log/deriv).
+- `zeroDensityRho`, `smoothZeroCountingN0` — density `ρ` and smooth count `N₀`.
+- `zeroDensityRho_nonneg_of_ge_two_pi` — `ρ ≥ 0` on `[2π, ∞)`.
+- `deriv_smoothZeroCountingN0` — `deriv N₀ u = ρ(u)` for `u > 0`.
+- `ZeroCountingDensityTailModel`, `SmoothDensityPairedTail` — abstract density-tail model skeletons.
+
+**`Backlund.lean`, `Fluctuation.lean`, `Turing.lean`, `ZetaZeros.lean`, `FiniteVerification.lean`** — migration stubs (not yet ported): the `S = N − N₀` fluctuation API, Backlund/Turing estimates, zero-height predicates, and finite-band certificate interfaces.
+
+## Architecture & imports
+
+```text
+ComplexAnalysis ─→ ZeroCounting.SmoothMainTerm
+```
+
+- **May import:** `ComplexAnalysis`; `CauchyKernel.Basic` for estimates; relevant Mathlib
+  number-theory files.
+- **Must not import:** `ExplicitFormula`, `XiDecomposition`, `HadamardProduct`,
+  `GammaCancellation`, `Reduction`.
+
+## Public names
+
+Prefer `Backlund`, `Turing`, `turingBounds`; avoid `turingBundle`, `turingEnvelopes`,
+`grid2`, `row114`, `CWxx` (see `docs/naming.md`).
+
+## Build
+
+```bash
+lake env lean RiemannHypothesis/ZeroCounting/<File>.lean
+```
+
+Aggressively split; finite-verification files should be leaf modules so editing
+foundations does not rebuild thousands of certificate declarations.
