@@ -52,6 +52,10 @@ import RiemannHypothesis.HadamardProduct.GenusOne
 import RiemannHypothesis.HadamardProduct.InfiniteProducts
 import RiemannHypothesis.HadamardProduct.CompletedXi
 import RiemannHypothesis.HadamardProduct.LogDerivative
+import RiemannHypothesis.HadamardProduct.EntireXi
+import RiemannHypothesis.XiDecomposition.Residual
+import RiemannHypothesis.ExplicitFormula.Stieltjes
+import RiemannHypothesis.ZeroCounting.FiniteVerification
 import RiemannHypothesis.Deprecated.LegacyNames
 
 -- Style linter suppressions for this deprecated monolith.
@@ -346,256 +350,7 @@ target `Ξ` it is fully proved in §8 modulo three honest hypotheses.
 namespace OverflowResidueRH
 
 open Complex Filter Topology
-
--- =====================================================================
--- MIGRATED — clean-room migration batch 1 (2026-05-29)
--- =====================================================================
--- The abstract sign-law engine (former §§1–10-bis) has moved to the
--- structured tree and is imported at the top of this file. Original
--- declarations removed here; most names preserved verbatim. Five were given
--- clean professional names, with the old names kept as aliases in
--- `Deprecated/LegacyNames.lean` (imported above) — the regions below still use
--- the old names. Clean renames (old → new):
---   antiHerglotz_plus_symmetry_forces_real_zeros_complex → realZeros_of_antiHerglotz_logDerivative
---   localLogDerivPoleDecomposition_forces_escape         → positiveEscape_of_localLogDerivPole
---   upper_pole_probe_imag                                → im_principalPart_at_lowerProbe
---   upper_pole_probe_imag_positive                       → im_principalPart_at_lowerProbe_pos
---   engine_probe_is_not_the_zero                         → lowerProbe_ne_pole
---
---   §1–§2  → ComplexAnalysis/AntiHerglotz.lean
---      AntiHerglotzUHP, PositiveUpperImaginaryEscape,
---      antiHerglotz_iff_no_positiveUpperEscape, positive_escape_kills_antiHerglotz,
---      complex_real_root_residue_imag_nonpos, real_residue_cloud_antiHerglotz_list,
---      real_weighted_residue_cloud_antiHerglotz_list
---
---   §3 (def) + §6-bis  → ComplexAnalysis/LogDerivative.lean
---      logDerivativeResponse, logDerivativeResponse_eq_zero_at_zero,
---      antiHerglotz_at_zero_is_vacuous, engine_probe_is_not_the_zero,
---      antiHerglotz_iff_antiHerglotz_away_from_zeros
---
---   §6 (complex_star_im)  → ComplexAnalysis/RealSymmetry.lean
---      complex_star_im
---
---   §4–§5 + generic probe helpers from §8–§9  → ComplexAnalysis/PoleProbe.lean
---      escape_exceeds_bounded_background, residual_escape_positive,
---      complex_probe_subtraction, upper_pole_probe_imag,
---      upper_pole_probe_imag_positive, upper_pole_escape_with_background_complex,
---      polynomial_upper_root_forces_escape_complex,
---      LocalLogDerivPoleDecomposition, localLogDerivPoleDecomposition_forces_escape,
---      complex_local_pole_decomposition_{simple,double,triple,general},
---      continuousAt_implies_probe_bounded, probe_ne_pole,
---      continuousAt_implies_probe_nonzero
---      (probe_ne_pole duplicates engine_probe_is_not_the_zero, by design)
---
---   §3 (structure) + §6 engine theorems  → RealZeros/Engine.lean
---      LogDerivPoleWitnessLaw, antiHerglotz_forbids_upper_zeros,
---      antiHerglotz_plus_symmetry_forces_real_zeros_complex
---
---   §7–§9-bis  → RealZeros/Polynomial.lean
---      polynomialLogDerivResponse, polynomial_local_pole_forces_escape,
---      PolynomialPoleWitnessHypothesis, polynomial_logDeriv_poleWitness,
---      polynomial_roots_real_of_logDeriv_antiHerglotz_and_conjSymm(+'),
---      polynomial_logDeriv_background_continuousAt,
---      polynomial_logDeriv_background_bounded_on_probe,
---      polynomial_factor_at_root_with_nonzero_remainder,
---      polynomial_logDeriv_local_decomposition_of_factor,
---      localLogDerivPoleDecomposition_of_polynomial_factor,
---      polynomialPoleWitnessHypothesis_of_nonzero_polynomial,
---      PolynomialRealLinearFactorization,
---      polynomialLogDeriv_of_linearProd_eq_cloud,
---      polynomialLogDeriv_eq_real_residue_cloud_of_factorization,
---      polynomial_antiHerglotz_of_realLinearFactorization,
---      polynomial_realLinearFactorized_antiHerglotz_iff
---      (+ 4 `private` algebra helpers)
---
---   §10–§10-bis  → RealZeros/EntireFunctions.lean
---      eventually_nhds_implies_probe_eventually(_nhds),
---      EntireLocalPoleDecompositionHypothesis,
---      entireLocalPoleDecomposition_gives_poleWitness,
---      entire_function_roots_real_of_logDeriv_antiHerglotz_and_conjSymm,
---      LocalAnalyticZeroFactorization, logDeriv_of_eventual_factorization,
---      localAnalyticZeroFactorization_gives_LocalLogDerivPoleDecomposition,
---      EntireZeroFactorizationHypothesis,
---      entireZeroFactorization_gives_EntireLocalPoleDecompositionHypothesis,
---      entire_function_roots_real_of_analytic_factor_antiHerglotz_and_conjSymm
--- =====================================================================
-
--- =====================================================================
--- §11 MIGRATED → RealZeros/Engine.lean
--- =====================================================================
--- `AbstractXiOverflowPackage` (generic; "Xi"/"overflow" were exploratory)
--- renamed `AntiHerglotzReflectionData`, with `.zeros_real`. Old name aliased
--- in Deprecated/LegacyNames.lean (imported above).
-
--- =====================================================================
--- §12. Equivalent analytic targets for the xi anti-Herglotz sign law
---      (CXXXV)
--- =====================================================================
--- The single open analytic mountain is the sign law for `Λ[Ξ]` on the
--- upper half-plane. This section defines the concrete `XiPullback`,
--- the named target `XiPullbackAntiHerglotzTarget`, and three equivalent
--- (or near-equivalent) reformulations:
---
---   • `XiHerglotzTarget` — the Pick/Herglotz dual via negation.
---   • `XiLeftHalfLogDerivSignTarget` — the s-plane reformulation, where
---     `s = ½ + i·z` puts the xi formula in its natural shape.
---   • `XiPullbackEnergyMonotoneAwayFromZeros` — the energy/modulus
---     monotonicity form, suitable for direct calculus or PDE attacks.
---
--- Plus a named placeholder for the integrated-kernel form
--- `XiKernelEnergyInequality` (the numerical evidence rules out pointwise
--- positivity of the kernel; an integrated/total-positivity statement is
--- the actual target).
---
--- This section adds ONLY targets and the easy general dualization. The
--- chain-rule iff between the z-plane and s-plane forms, the calculus
--- bridge from energy monotonicity to anti-Herglotz, and the kernel-form
--- bridge are all genuine analytic content — they belong in later phases.
-
--- =====================================================================
--- §12 + CXXXV-A/D/D-bis/E + CXXXVI-B MIGRATED → Xi/  (Batch 2)
--- =====================================================================
--- The textbook completed-ξ, its critical-line pullback, the sign conditions,
--- the pullback chain rule, completed-ξ regularity + Schwarz reflection, the
--- energy-monotonicity route, and the RH-facing pullback capstones moved to:
---   Xi/Definitions.lean      completedXiFunction, XiPullback, CompletedXiRegularity,
---                            critical_shift_re, critical_shift_star
---   Xi/Pullback.lean         hasDerivAt_critical_shift, XiPullback_logDeriv_chain_rule,
---                            CompletedXiDifferentiableOnLeftHalfPlane,
---                            completedXiRegularity_gives_leftHalfDiff,
---                            XiPullback_differentiableAt_of_completedXiRegularity
---   Xi/FunctionalEquation.lean   XiPullback_schwarz
---   Xi/SignTargets.lean      HerglotzUHP, negHerglotzUHP_iff_antiHerglotzUHP,
---                            XiPullback.AntiHerglotzSign (was XiPullbackAntiHerglotzTarget),
---                            XiPullback.HerglotzSign (was XiHerglotzTarget),
---                            CompletedXi.leftHalfPlaneLogDerivSign (was XiLeftHalfLogDerivSignTarget),
---                            XiPullback.AntiHerglotzSign_of_leftHalfPlaneLogDerivSign,
---                            XiPullback.zeros_real_of_regularity_factorization_sign
---   Xi/Energy.lean           XiPullbackEnergyMonotoneAwayFromZeros, the XiDoubleKernel
---                            scaffold, XiKernelEnergyInequality, the vertical-energy
---                            bridge, and the energy-route RH capstone
--- Old `…Target` names are aliased in Deprecated/LegacyNames.lean (imported above).
-
-
--- =====================================================================
--- §12 (cloud-tail) + CXXXV-B/C MIGRATED → CauchyKernel/Basic.lean  (Batch 3a)
--- =====================================================================
--- paired_cauchy_kernel_im_eq/_nonpos/_nonpos_at, positive_paired_cloud_antiHerglotz,
--- CloudTailDecomposition (+.antiHerglotz), XiRealCloudTailPackage (+bridge),
--- pairedCauchyKernel (+closed form, im identities), finitePositivePairedTail
--- (+antiHerglotz), PositivePairedCauchyTail, XiPositiveCloudTailPackage.
--- The two `…implies_XiPullbackAntiHerglotzTarget` bridges → clean
--- `…implies_xiAntiHerglotzSign` (internal-only; no aliases needed).
-
--- =====================================================================
--- §13. Margin theorem and error-control package  (CXXXVI)
--- =====================================================================
--- Phase CXXXV gave the cloud + tail bridge: if `Λ[Ξ] = cloud + tail`
--- with both pieces anti-Herglotz, we are done. Phase CXXXVI weakens the
--- tail-anti-Herglotz requirement: it suffices for the tail to be a
--- *small* perturbation of an anti-Herglotz model, where "small" means
--- the imaginary error doesn't exceed the model's negative imaginary
--- margin. The Python evidence (density-model residual margin plots,
--- max-ratio `|Im E| / -Im M < 1`) is exactly the empirical support
--- for this hypothesis.
-
--- MIGRATED → RiemannHypothesis/XiDecomposition/Model.lean  (error-margin engine)
-
--- =====================================================================
--- CXXXVI-B..CXXXVII (zero-counting density model + smooth main term)
---   MIGRATED -> ZeroCounting/SmoothMainTerm.lean  (Batch 4a)
---   ZeroCountingDensityTailModel, zeroDensityRho, smoothZeroCountingN0,
---   zeroDensityRho_nonneg_of_ge_two_pi, deriv_smoothZeroCountingN0,
---   SmoothDensityPairedTail
--- =====================================================================
-
--- ---------------------------------------------------------------------
--- CXXXVIII: Integral positivity preservation via limit-transfer
--- ---------------------------------------------------------------------
--- The smooth-density tail integral is morally
---   `tail z = ∫_{2π}^∞ pairedCauchyKernel u z · zeroDensityRho u du`.
--- Anti-Herglotzness reads `Im(∫ ρ · K) = ∫ ρ · Im K ≤ 0` since `ρ ≥ 0`
--- and `Im K ≤ 0`. Rather than formalize improper integration directly,
--- use the limit-transfer principle: anti-Herglotz is preserved under
--- pointwise limits. The smooth-density tail is then exhibited as the
--- pointwise limit of positive Riemann sums, each of which is a
--- `finitePositivePairedTail` and so anti-Herglotz by CXXXV-C.
-
--- MIGRATED → RiemannHypothesis/XiDecomposition/Model.lean  (§13 limit-transfer + cloud-density model)
-
--- ---------------------------------------------------------------------
--- CXL: Local / adaptive margin package and covering family
--- ---------------------------------------------------------------------
--- Python stress tests found that the fixed-window margin model fails
--- when `|x|` is large relative to the modeled zero cutoff `γ_M`. The
--- right global structure is to allow `M` (and the model itself) to
--- depend on `z`: each `z` is covered by some local package whose
--- region contains `z`. The global anti-Herglotz target follows from
--- the union.
-
--- MIGRATED → RiemannHypothesis/XiDecomposition/Model.lean  (adaptive-margin covering family)
-
--- ---------------------------------------------------------------------
--- CXLIII: Zero-counting fluctuation bound abstraction
--- ---------------------------------------------------------------------
--- The remaining mathematical content of the chain is the per-window
--- inequality
---
---   |Im (∫ K_u(z) dS(u))| ≤ −Im (model z)
---
--- on the canonical region `2(1+|Re z|+Im z) ≤ γ_{M(n)}`, where
--- `S(u) = N(u) − N_0(u)` is the zero-counting fluctuation. This
--- section gives that inequality a named home (without yet formalizing
--- the integral relationship `error z = ∫ K_u(z) dS(u)`).
-
-/-- **Stieltjes tail identity (abstract refinement of `True`).**
-The lightest-weight named relationship between the per-window `error`
-contribution and "some tail object" on the relevant `region`. Concretely,
-the field carries
-
-  * a `tail : ℂ → ℂ` whose intended denotation is the Stieltjes-style
-    integral `∫_{γ_M}^∞ K_u(z) dS(u)` against the zero-counting
-    fluctuation `S = N − N₀`, and
-  * an equality `eq_error : ∀ z ∈ region, error z = tail z`.
-
-This stays *exactly* as expressive as the eventual integral form expects
-to be — downstream lemmas can speak about `tail` by name and never need
-to commit to a specific Mathlib measure/integral API. The final-form
-refinement will replace `tail` with a concrete integral expression and
-add a `is_stieltjes_tail` field proving the integral identity.
-
-This refinement is the minimal change that turns `error_eq_S_tail : True`
-into a load-bearing field, without committing to any particular formalism
-for Stieltjes integrals. -/
-structure StieltjesTailIdentity
-    (error : ℂ → ℂ) (region : ℂ → Prop) where
-  tail : ℂ → ℂ
-  eq_error : ∀ z : ℂ, region z → error z = tail z
-
-/-- **Zero-counting fluctuation bound.** Atomic per-window data:
-
-* `S` — the zero-counting fluctuation `N(u) − N₀(u)` (carried for
-  documentation; not used in the proof);
-* `model`, `error` — the per-window decomposition `Λ[Ξ] = model + error`
-  contributions;
-* `region` — the (typically adaptive) UHP subregion;
-* `modelAnti` — the model is globally anti-Herglotz;
-* `error_eq_S_tail` — an abstract `StieltjesTailIdentity`: the `error`
-  contribution equals some named `tail` on the region. Eventually
-  refined to the concrete integral `error z = ∫_{γ_M}^∞ K_u(z) dS(u)`.
-* `margin` — the empirical-ratio inequality `|Im error z| ≤ −Im model z`
-  on the region.
--/
-structure ZeroCountingFluctuationBound where
-  S : ℝ → ℝ
-  model : ℂ → ℂ
-  error : ℂ → ℂ
-  region : ℂ → Prop
-  modelAnti : AntiHerglotzUHP model
-  error_eq_S_tail : StieltjesTailIdentity error region
-  margin :
-    ∀ z : ℂ, region z → 0 < z.im →
-      |(error z).im| ≤ -(model z).im
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- Project a `ZeroCountingFluctuationBound` to a
 `LocalXiCloudDensityErrorPackage`, given a separate decomposition
@@ -612,28 +367,7 @@ def ZeroCountingFluctuationBound.toLocalPackage
   decomp := decomp
   modelAnti := B.modelAnti
   errorMargin := B.margin
-
-/-- **Xi zero-counting fluctuation family.** A sequence of
-`ZeroCountingFluctuationBound`s indexed by an adaptive window, with the
-regions matching `gammaCutoffRegion (γ_{M(n)}) 2` and per-window
-decompositions of `Λ[Ξ]`.
-
-This is the structure a future explicit `S(u)` bound discharge would
-inhabit; the headline theorem then chains all the way to the xi
-anti-Herglotz target. -/
-structure XiZeroCountingFluctuationFamily where
-  bound : ℕ → ZeroCountingFluctuationBound
-  gamma : ℕ → ℝ
-  N : ℕ → ℕ
-  M : ℕ → ℕ
-  gamma_tendsto : Tendsto (fun n => gamma (M n)) atTop atTop
-  bound_region :
-    ∀ n : ℕ, (bound n).region = gammaCutoffRegion (gamma (M n)) 2
-  bound_decomp :
-    ∀ n : ℕ, ∀ z : ℂ,
-      gammaCutoffRegion (gamma (M n)) 2 z →
-        logDerivativeResponse XiPullback z =
-          (bound n).model z + (bound n).error z
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- Project a `XiZeroCountingFluctuationFamily` to the canonical
 `XiAdaptiveErrorMarginHypothesis` (CXLII). The `margin` field is
@@ -42604,35 +42338,7 @@ structure FirstZeroGapSBound where
   D : ℝ
   bound :
     ∀ u : ℝ, 2 * Real.pi ≤ u → u ≤ gamma1 → |N₀ u| ≤ D
-
-/-- **First-zero-band model-margin certificate.** Mirrors
-`FiniteSlabModelMarginCertificate` but ties the slab to the first-zero
-gap `[Tmin, Tmax] ⊆ [2π, γ₁]` and uses a placeholder
-`closedFormFirstZeroErrorBound` that is sharper than the generic
-`closedFormSErrorBoundCD` because it exploits the known `S = -N₀`.
-
-For the rh.lean discharge this is the *only* irreducible piece below
-the piecewise SDP coverage, since the generic envelope (even with
-small `D`) is inflated by the `8 + 18` IBP constants in the closed
-form. -/
-structure FirstZeroBandCertificate where
-  Tmin : ℝ
-  Tmax : ℝ
-  gamma1 : ℝ
-  Tmin_ge_two_pi : 2 * Real.pi ≤ Tmin
-  Tmin_le_Tmax : Tmin ≤ Tmax
-  Tmax_le_gamma1 : Tmax ≤ gamma1
-  model : ℂ → ℂ
-  /-- The sharper error bound exploiting `S = -N₀` on this slab.
-  Left as a function field rather than a hard-coded formula since the
-  exact polynomial form depends on the integral evaluation
-  technique used. -/
-  errorBound : ℝ → ℝ → ℝ
-  cert :
-    ∀ z : ℂ, ∀ T : ℝ,
-      Tmin ≤ T → T ≤ Tmax →
-      0 < z.im → 2 * (1 + |z.re| + z.im) ≤ T →
-        errorBound z.im T ≤ -(model z).im
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 -- ---------------------------------------------------------------------
 -- CLIX-C: Closed-form first-zero error bound
@@ -43200,21 +42906,7 @@ theorem hclosed_on_10_140
       cert_10_12 cert_12_13 cert_13_14 cert_14_19 cert_19_32
       cert_32_36 cert_36_48 cert_48_80 cert_80_140).atProbe
     z T hT10 hT140 hy hreg
-
--- ---------------------------------------------------------------------
--- CLX-wiring-bundle: NineSlabCertInputs + cloud-model decomposition
--- ---------------------------------------------------------------------
--- The 9 slab cert hypotheses required by `piecewiseCertOf10To140` are
--- bundled here as a single structure `NineSlabCertInputs` so the SDP /
--- Schmüdgen output can populate them with one named inhabitant. The
--- companion `cloudModel` / `cloudImNegSum` give the concrete
--- factorisation `model = cloud + densityTail` that the per-slab
--- polynomial inequalities reduce to.
-
-/-- **Cloud model** evaluated at `z`: sum of paired single poles over a
-finite list `zeros = [γ₁, γ₂, ...]` of zero ordinates. -/
-noncomputable def cloudModel (zeros : List ℝ) (z : ℂ) : ℂ :=
-  (zeros.map fun (g : ℝ) => 1 / (z - (g : ℂ)) + 1 / (z + (g : ℂ))).sum
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- **Cloud `-Im` sum** at probe `(x, y)`: the explicit polynomial-rational
 expression for `-(cloudModel zeros (x + i·y)).im`. -/
@@ -44293,36 +43985,7 @@ noncomputable def demoModelDecompositionT (zeros : List ℝ) :
   zeros := zeros
   densityTail := demoDensityTailT
   densityTailRationalLB := demoDensityTailT_rationalLB
-
--- ---------------------------------------------------------------------
--- CLXIII-B: FirstZeroBandCertInputs — split [2π, 10] into 4 sub-bands
--- ---------------------------------------------------------------------
--- The full first-zero band `[2π, 10]` is too tight for any uniform
--- bound; each sub-band gets its own cert. Subdivision: `[2π, 7]`,
--- `[7, 8]`, `[8, 9]`, `[9, 10]`. The dispatcher does 4-way case
--- analysis on `T` and routes to the right sub-cert.
-
-/-- **First-zero band cert inputs bundle.** Four sub-certs covering
-`[2π, 10]` via `[2π, 7] ∪ [7, 8] ∪ [8, 9] ∪ [9, 10]`. The model and
-error bound are caller-supplied; the four `cert_*` fields are the
-sub-band-specific polynomial inequalities. -/
-structure FirstZeroBandCertInputs (model : ℂ → ℂ) (errorBound : ℝ → ℝ → ℝ) where
-  cert_2pi_7 : ∀ z : ℂ, ∀ T : ℝ,
-      2 * Real.pi ≤ T → T ≤ 7 → 0 < z.im →
-      2 * (1 + |z.re| + z.im) ≤ T →
-        errorBound z.im T ≤ -(model z).im
-  cert_7_8 : ∀ z : ℂ, ∀ T : ℝ,
-      7 ≤ T → T ≤ 8 → 0 < z.im →
-      2 * (1 + |z.re| + z.im) ≤ T →
-        errorBound z.im T ≤ -(model z).im
-  cert_8_9 : ∀ z : ℂ, ∀ T : ℝ,
-      8 ≤ T → T ≤ 9 → 0 < z.im →
-      2 * (1 + |z.re| + z.im) ≤ T →
-        errorBound z.im T ≤ -(model z).im
-  cert_9_10 : ∀ z : ℂ, ∀ T : ℝ,
-      9 ≤ T → T ≤ 10 → 0 < z.im →
-      2 * (1 + |z.re| + z.im) ≤ T →
-        errorBound z.im T ≤ -(model z).im
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- ⭐ **PROVED — bundle ⟹ `FirstZeroBandCertificate`** at `gamma1`
 (any `γ₁ ≥ 10`). Dispatches by 4-way case analysis on `T`. -/
@@ -45190,316 +44853,7 @@ theorem critical_equilibrium_two_roots (a b : ℝ) (hab : a ≠ b) :
   rw [div_eq_zero_iff]
   left
   ring
-
--- =====================================================================
--- §15. What's deferred
--- =====================================================================
-
-/-!
-**State of the file.**
-
-* **Polynomial RH is closed (§9).**
-  `polynomial_roots_real_of_logDeriv_antiHerglotz_and_conjSymm'` is an
-  unconditional theorem: every nonzero polynomial `p` whose
-  log-derivative is anti-Herglotz on the upper half-plane and which is
-  Schwarz-symmetric has only real roots.
-
-      p ≠ 0  +  AntiHerglotzUHP (Λ[p])  +  Schwarz symmetry on p
-      ⟹  every root of p is real.
-
-* **Entire-function template (§10).**
-  `entire_function_roots_real_of_logDeriv_antiHerglotz_and_conjSymm`
-  delivers the same template at the entire-function level, modulo
-  `EntireLocalPoleDecompositionHypothesis F`.
-
-* **Xi targets isolated (§12).** The four equivalent forms of the open
-  analytic mountain are stated as named Props:
-  `XiPullbackAntiHerglotzTarget`, `XiHerglotzTarget`,
-  `XiLeftHalfLogDerivSignTarget`,
-  `XiPullbackEnergyMonotoneAwayFromZeros`, plus the placeholder
-  `XiKernelEnergyInequality`. The general dualization
-  `negHerglotzUHP_iff_antiHerglotzUHP` is proved, giving the
-  Herglotz/anti-Herglotz iff for free.
-
-The remaining work splits into three clean targets.
-
-**CXXXV-bridge — Analytic equivalences between §12 targets.**
-
-* `XiPullbackAntiHerglotzTarget ↔ XiLeftHalfLogDerivSignTarget` — chain
-  rule on `Ξ(z) = ξ(½ + i·z)`. Requires `Filter.EventuallyEq.deriv_eq`
-  + the identity `Im(i·w) = Re(w)`.
-* `XiPullbackEnergyMonotoneAwayFromZeros → XiPullbackAntiHerglotzTarget`
-  — the identity `∂_y ‖Ξ(z)‖² = -2 · ‖Ξ(z)‖² · Im(Ξ'/Ξ(z))` away from
-  zeros, then the pole-witness engine closes the zero locus. Calculus
-  chase on `‖·‖²`.
-* `XiKernelEnergyInequality → XiPullbackEnergyMonotoneAwayFromZeros` —
-  currently `id` (placeholder alias). The substantial form requires the
-  integrated double-kernel quantity, formalized from
-  `Ξ(z) = ∫₀^∞ Φ(u)·cos(z·u) du`.
-
-**CXXXVI — Entire-function analytic discharge.** Constructively inhabit
-`EntireLocalPoleDecompositionHypothesis F` from the standard analytic
-factorization data
-
-    ∀ ρ, F ρ = 0 → ∃ m > 0, ∃ g, g ρ ≠ 0 ∧
-      (∀ᶠ z in 𝓝 ρ, DifferentiableAt ℂ g z) ∧
-      ContinuousAt (fun z => deriv g z / g z) ρ ∧
-      ∀ᶠ z in 𝓝 ρ, F z = (z − ρ)^m · g z
-
-via the Mathlib `deriv` chase: `Filter.EventuallyEq.deriv_eq` transfers
-`deriv F` to `deriv ((·−ρ)^m · g)` near each zero; the product/power
-rules compute the latter; §5's `complex_local_pole_decomposition_general`
-converts to the log-derivative form. The bounded-background field is
-handled by §8's `continuousAt_implies_probe_bounded`, and the
-probe-locality lemmas (§10 `eventually_nhds_implies_probe_eventually`,
-§9 `continuousAt_implies_probe_nonzero`, §9 `probe_ne_pole`) supply the
-per-probe data. Direct analogue of §9's polynomial discharge.
-
-**CXXXVII — Xi-pullback `AbstractXiOverflowPackage` and RH translation.**
-Combine §12's `XiPullback` with the CXXXVI discharge to inhabit
-`AbstractXiOverflowPackage` for `F := XiPullback`:
-
-* `conjugationSymmetry` — classical (ξ real on the real axis, pullback
-  inherits).
-* `poleWitness` — directly from CXXXVI plus `XiPullback` analyticity.
-* `antiHerglotz` — `XiPullbackAntiHerglotzTarget` from §12; the
-  genuinely open analytic mountain. Attack via:
-  - the s-plane sign law `XiLeftHalfLogDerivSignTarget` via the digamma
-    decomposition `ξ'/ξ (s) = 1/s + 1/(s − 1) − ½ log π + ½ ψ(s/2) + ζ'/ζ (s)`;
-  - or the energy form `XiPullbackEnergyMonotoneAwayFromZeros` via
-    direct calculus on `‖Ξ‖²`;
-  - or the integrated kernel form
-    `XiKernelEnergyInequality` once the integral-transform machinery
-    lands.
-
-Inhabiting that package collapses RH for `ζ` to §11
-`AbstractXiOverflowPackage.zeros_real`. Once the coordinate-translation
-layer is added (`s = ½ + i·z` ↔ critical line), the final RH-facing
-statement is one rewrite away.
-
-Nothing in this file claims that work is done. The file's structural job
-is to (i) prove the engine end-to-end for polynomials and entire
-functions (done), and (ii) name and isolate every equivalent form of
-the single remaining analytic obligation (done in §12). The active proof
-is the anti-Herglotz sign law for `Ξ'/Ξ`; the file isolates exactly
-that mountain.
--/
-
-/-!
-## §15.A. Lean 4 implementation roadmap — Mathlib mapping
-
-A more concrete companion to the CXXXV-bridge / CXXXVI / CXXXVII targets
-above. This sketches *which Mathlib namespaces and lemmas* discharge each
-remaining gap, so the work can be picked up from a cold start without
-re-deriving the strategy. Organized as two phases.
-
-----------------------------------------------------------------------
-
-### Phase 1 — Measure theory and Stieltjes integration
-
-Goal: replace the abstract `StieltjesTailIdentity` with a concrete
-improper integral and discharge `hmargin_from_ibp` (CLI). Lean 4 /
-Mathlib measure theory is Lebesgue-flavored (`∫ x, f x ∂μ`), so
-Riemann–Stieltjes is encoded by mapping `dS` to a signed measure and
-reading the IBP identity as a measure-theoretic computation.
-
-**1.1 Constructing the fluctuation measure.**
-
-* Target object: `dS(u) = dN(u) − dN₀(u)`, where `N` is the discrete
-  zero counting function and `N₀` is the smooth model
-  (`smoothZeroCountingN0`, with derivative `zeroDensityRho`, §13).
-* Lean implementation:
-  - Build `dN : Measure ℝ` as `MeasureTheory.Measure.sum` of
-    `Measure.dirac γ_k` over the zero ordinates (or
-    `MeasureTheory.Measure.count` restricted to the zero set, then
-    rescaled by multiplicity).
-  - Build `dN₀ : Measure ℝ` as
-    `(Measure.volume : Measure ℝ).withDensity (fun u => ENNReal.ofReal (zeroDensityRho u))`
-    on `[2π, ∞)`.
-  - Combine as a signed measure
-    `μ_S : MeasureTheory.SignedMeasure ℝ`
-    via `SignedMeasure.toSignedMeasure dN − SignedMeasure.toSignedMeasure dN₀`,
-    or directly as `SignedMeasure.mk` from `dN` and `dN₀`.
-* Sanity checks already partially in place: `zeroDensityRho_nonneg_of_ge_two_pi`,
-  `deriv smoothZeroCountingN0 = zeroDensityRho`.
-
-**1.2 Formalizing the improper integral.**
-
-* Target object: `∫_T^∞ K_u(z) dS(u)`.
-* Lean implementation: encode the improper Stieltjes integral as a
-  limit of interval integrals against the signed measure,
-
-      Filter.Tendsto
-        (fun X : ℝ => ∫ u in T..X, K_u z ∂μ_S)
-        Filter.atTop
-        (𝓝 errorTerm)
-
-  using `MeasureTheory.integral_finset_sum`, `intervalIntegral`, and
-  `MeasureTheory.integral_withDensity_eq_integral_smul` to peel `dN₀`
-  off `volume`.
-* Integrability: prove `IntegrableOn (fun u => K_u z) (Set.Ici T) μ_S`
-  using the kernel decay `|K_u(z)| = O(1/u²)` (already encoded via
-  the `pairedCauchyImKernel` envelopes
-  `abs_pairedCauchyImKernelDeriv_le_sep` / `_le_split` /
-  `_le_adaptive_18` in §13).
-
-**1.3 Integration by parts and `hmargin_from_ibp`.**
-
-* Target inequality: bound the imaginary integral by the envelope `B(u)`
-  so that `|Im error z| ≤ −Im model z`.
-* Lean implementation:
-  - Lift `intervalIntegral.integral_mul_deriv_eq_deriv_mul` to the
-    signed-measure / `atTop`-limit setting (Stieltjes IBP).
-  - Implement the bound
-
-        |∫_T^∞ Im(K_u z) dS(u)|
-          ≤ |Im(K_T z)| · B(T)
-            + ∫_T^∞ |d/du Im(K_u z)| · B(u) du
-
-    matching the form already exposed by `ImaginaryStieltjesTailIBPBound`.
-  - Chain with the closed-form bounding lemmas (`closedFormSErrorBound`,
-    `closedFormSErrorBoundCD`, the `(C=1/2, D=18)` instance via
-    `ImaginaryStieltjesTailIBPBound.of_halfLogPlusHalf`) to discharge
-    `PerWindowClosedFormIBPData.hmargin_from_ibp` (§13, CLI).
-
-----------------------------------------------------------------------
-
-### Phase 2 — Complex analysis and final wiring (CXXXVI–CXXXVII)
-
-**2.1 CXXXVI — entire-function discharge.**
-
-* Target: inhabit `EntireLocalPoleDecompositionHypothesis Ξ`, i.e.
-  the local factorization `F z = (z − ρ)^m · g z` with `g ρ ≠ 0` and
-  continuous logarithmic background at every zero.
-* Lean implementation:
-  - Use `Mathlib.Analysis.Analytic.Basic` and
-    `Mathlib.Analysis.Complex.Basic`: an analytic function has
-    isolated zeros and a local power-series expansion
-    (`AnalyticAt.eventuallyEq_zero_or_eventuallyNe_zero`,
-    `HasFPowerSeriesAt`).
-  - Define multiplicity `m` as the order of the first non-zero Taylor
-    coefficient (or first non-vanishing derivative via
-    `iteratedDeriv`).
-  - Continuity of `g'/g` near `ρ` follows from analyticity of `g` and
-    `g ρ ≠ 0` together with `ContinuousAt.div` and `HasDerivAt`.
-  - Plug straight into the existing
-    `entireZeroFactorization_gives_EntireLocalPoleDecompositionHypothesis`.
-
-**2.2 CXXXV — analytic bridges and coordinate translation.**
-
-* Target: turn the affine map `s = ½ + i·z` into a Lean object and
-  carry sign laws across.
-* Lean implementation:
-  - Define `sOfZ : ℂ → ℂ := fun z => (1/2 : ℂ) + Complex.I * z` (the
-    existing `XiPullback z = ξ (sOfZ z)` is already the action object).
-  - Derivative link via `HasDerivAt.comp`:
-    `HasDerivAt (XiPullback) (Complex.I * deriv ξ (sOfZ z)) z`,
-    giving `deriv (XiPullback) z = Complex.I * deriv ξ (sOfZ z)` and
-    therefore `(Λ[Ξ] z) = Complex.I * (Λ[ξ] (sOfZ z))`.
-  - Algebraic implication via `Complex.I_mul_im` / `Complex.mul_I_re`:
-    `Re (ξ'/ξ s) ≤ 0` for `Re s < 1/2` translates to `Im (Ξ'/Ξ z) ≤ 0`
-    for `Im z > 0`. This is exactly the content of the existing
-    `XiPullbackAntiHerglotzTarget_of_XiLeftHalfLogDerivSignTarget` —
-    so the work here is the *forward* discharge, not the bridge.
-
-**2.3 CXXXVII — RH translation and the capstone.**
-
-* Target: inhabit `AbstractXiOverflowPackage` for `XiPullback`, then
-  apply `AbstractXiOverflowPackage.zeros_real`.
-* Lean implementation:
-  - `poleWitness`: from 2.1 (CXXXVI) via the existing
-    `AbstractXiOverflowPackage_of_entireZeroFactorization_and_anti`.
-  - `conjugationSymmetry`: Schwarz reflection on `Ξ`, downstream of
-    the functional equation of `ζ` (Mathlib:
-    `riemannZeta_one_sub_eq_completedRiemannZeta` and
-    `Complex.conj_riemannZeta_conj`).
-  - `antiHerglotz`: `XiPullbackAntiHerglotzTarget`, the genuine
-    analytic mountain. Routes available:
-      • energy form (`XiPullbackEnergyMonotoneAwayFromZeros`) via
-        direct calculus on `‖Ξ‖²`;
-      • s-plane sign law (`XiLeftHalfLogDerivSignTarget`) via the
-        digamma decomposition
-        `ξ'/ξ s = 1/s + 1/(s−1) − ½·log π + ½·ψ(s/2) + ζ'/ζ s`;
-      • integrated paired-Cauchy form via the §13 IBP package once
-        Phase 1 is in place.
-  - Final statement, post-translation back through `s = ½ + i·z` and
-    accounting for the trivial-zero `Γ`-factor in `ξ`:
-
-        theorem RiemannHypothesis :
-          ∀ s : ℂ,
-            riemannZeta s = 0 → 0 < s.re → s.re < 1 → s.re = 1/2
-
-----------------------------------------------------------------------
-
-The technical hill is Phase 1: signed-measure setup, Stieltjes IBP,
-and improper integrals against fluctuations are not yet packaged in a
-single Mathlib namespace, so this phase will need custom glue between
-`MeasureTheory.SignedMeasure`, `MeasureTheory.integral_withDensity_*`,
-`intervalIntegral`, and the existing kernel envelopes in §13.
--/
-
--- =====================================================================
--- §16. Phase 1 + Phase 2 scaffolding (codifying §15.A)
--- =====================================================================
--- The four sub-targets of the §15.A roadmap, laid down as named Prop
--- structures with bridge theorems into the existing §13/§10 pipeline.
--- Style mirrors §13: define the data, expose Prop-field obligations,
--- and compose into the upstream chain
--- (`PerWindowClosedFormIBPData` / `ZeroCountingFluctuationBound` /
--- `LocalAnalyticZeroFactorization` /
--- `EntireLocalPoleDecompositionHypothesis`).
-
--- ---------------------------------------------------------------------
--- §16.1. Fluctuation measure data (Phase 1.1)
--- ---------------------------------------------------------------------
--- The pair `(N, N₀)` of the discrete zero-counting function and the
--- smooth model. The signed-measure `dS = dN − dN₀` is encoded by the
--- difference `S(u) = N(u) − N₀(u)` at the function level (the existing
--- §13 `ZeroCountingFluctuationBound` already carries `S` in this
--- form). The structure below pins down the concrete construction of
--- `S` from a zero list `Z : ℕ → ℝ` with multiplicities
--- `mult : ℕ → ℕ` and a smooth `N₀ : ℝ → ℝ` (e.g.
--- `smoothZeroCountingN0`). Once Mathlib's
--- `MeasureTheory.SignedMeasure ℝ` packaging of
--- `dS = Σ_{j<n} (mult j) • dirac (Z j) − volume.withDensity ρ` lands,
--- this structure is the function-level bridge.
-
-/-- **Discrete zero-counting function** for a list of zero ordinates
-`Z : ℕ → ℝ` with multiplicities `mult : ℕ → ℕ`, truncated to the
-first `n` entries:
-`N_{Z, mult, n}(u) = Σ_{j < n, Z j ≤ u} mult j`. -/
-noncomputable def discreteZeroCounting
-    (Z : ℕ → ℝ) (mult : ℕ → ℕ) (n : ℕ) (u : ℝ) : ℝ :=
-  (Finset.range n).sum
-    (fun j => if Z j ≤ u then (mult j : ℝ) else 0)
-
-/-- **Concrete fluctuation function** `S = N − N₀` from a zero list
-and the smooth model. -/
-noncomputable def concreteFluctuation
-    (Z : ℕ → ℝ) (mult : ℕ → ℕ) (n : ℕ) (N₀ : ℝ → ℝ) (u : ℝ) : ℝ :=
-  discreteZeroCounting Z mult n u - N₀ u
-
-/-- **Fluctuation measure data.** Packages the inputs to the
-signed-measure construction `dS = dN − dN₀` together with the
-function-level fluctuation `S : ℝ → ℝ`. Fields:
-
-* `Z` — zero ordinates (e.g. positive imaginary parts of the
-  nontrivial zeros of `XiPullback`);
-* `mult` — algebraic multiplicities;
-* `n` — number of zeros included in the window;
-* `N₀` — smooth model (concretely `smoothZeroCountingN0`);
-* `S` — the named fluctuation function;
-* `S_eq` — `S` agrees with the concrete `N − N₀` construction.
-
-This is the input the §13 `ZeroCountingFluctuationBound.S` field
-expects, once the measure-theoretic side of Phase 1.1 lands. -/
-structure FluctuationMeasureData where
-  Z : ℕ → ℝ
-  mult : ℕ → ℕ
-  n : ℕ
-  N₀ : ℝ → ℝ
-  S : ℝ → ℝ
-  S_eq : ∀ u : ℝ, S u = concreteFluctuation Z mult n N₀ u
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- ⭐ **PROVED — fluctuation measure data unfolds to `N − N₀`.** -/
 theorem FluctuationMeasureData.S_def
@@ -45840,38 +45194,13 @@ theorem XiPullback_zeros_real_of_regularity_and_energyMonotone'
     ∀ ρ : ℂ, XiPullback ρ = 0 → ρ.im = 0 :=
   XiPullback_zeros_real_of_regularity_factorization_and_energyMonotone
     H (EntireZeroFactorizationHypothesis_XiPullback H h_nontrivial) Hmono
-
--- ---------------------------------------------------------------------
--- §16.1-A. Concrete first-10 Riemann zero instance
--- ---------------------------------------------------------------------
--- Demonstrates §16.1's `FluctuationMeasureData` against actual data:
--- the first 10 nontrivial Riemann-zeta zero ordinates (all of
--- multiplicity 1), with the §13 smooth model `smoothZeroCountingN0`.
--- This is the concrete `S : ℝ → ℝ` the §13 IBP / §16.3
--- `StieltjesIBPDataFor` chain can chew on.
-
-/-- First 10 Riemann zero ordinates `γ_1 … γ_10`, 30-digit decimal
-expansions. Matches the data in `slab_certificates.lean`. -/
-noncomputable def firstTenRiemannZeroOrdinates : Fin 10 → ℝ
-  | ⟨0, _⟩ => 14.1347251417346937904572519836
-  | ⟨1, _⟩ => 21.0220396387715549926284795939
-  | ⟨2, _⟩ => 25.0108575801456887632137909926
-  | ⟨3, _⟩ => 30.4248761258595132103118975306
-  | ⟨4, _⟩ => 32.9350615877391896906623689641
-  | ⟨5, _⟩ => 37.5861781588256712572177634807
-  | ⟨6, _⟩ => 40.9187190121474951873981269146
-  | ⟨7, _⟩ => 43.3270732809149995194961221654
-  | ⟨8, _⟩ => 48.0051508811671597279424727494
-  | ⟨9, _⟩ => 49.7738324776723021819167846786
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- Extension to `ℕ → ℝ` (zero for index ≥ 10), as expected by
 `FluctuationMeasureData.Z`. -/
 noncomputable def riemannZeroOrdinatesExt : ℕ → ℝ :=
   fun n => if h : n < 10 then firstTenRiemannZeroOrdinates ⟨n, h⟩ else 0
-
-/-- All-ones multiplicity: simple zeros, as verified for the first
-10⁶⁺ Riemann zeros. -/
-def unitMultiplicity : ℕ → ℕ := fun _ => 1
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- ⭐ **PROVED — concrete xi-facing `FluctuationMeasureData`** for the
 first 10 Riemann zeros (multiplicity 1) against the §13 smooth model
@@ -51114,11 +50443,7 @@ end Phase1IBP
 namespace Phase1IBP
 
 open MeasureTheory Filter Topology
-
-/-- **Smooth counting primitive** for the zero-counting density:
-  `S(X) = ∫_T^X ρ(u) du`. -/
-noncomputable def smoothCountingPrimitive (T X : ℝ) : ℝ :=
-  ∫ u in T..X, zeroDensityRho u
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- ⭐ **PROVED — `S(T) = 0`**. Trivial via `integral_same`. -/
 lemma smoothCountingPrimitive_self (T : ℝ) :
@@ -51391,12 +50716,7 @@ lemma discreteCountingPrimitive_mono
   · have hX_nopair : ¬ (T ≤ D.Z j ∧ D.Z j ≤ X) := fun ⟨h, _⟩ => hTX h
     have hY_nopair : ¬ (T ≤ D.Z j ∧ D.Z j ≤ Y) := fun ⟨h, _⟩ => hTX h
     rw [if_neg hX_nopair, if_neg hY_nopair]
-
-/-- **Ordered-zero-list fluctuation data.** Extends `FluctuationMeasureData`
-with monotonicity of the ordinate sequence — the discrete Abel summation
-needs the ordinates in order. -/
-structure OrderedFluctuationMeasureData extends FluctuationMeasureData where
-  mono_Z : Monotone Z
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- **Clipped weight**: `a_j = mult_j` if `T ≤ Z_j ≤ X`, else `0`. -/
 noncomputable def clippedWeight
@@ -54320,36 +53640,7 @@ noncomputable def actualDensityTailData_zeros100ceil
   error       := error
   hdecomp     := hdecomp
   hbound      := hbound
-
--- =====================================================================
--- §CCXIV. Complex tail decomposition scaffold
--- =====================================================================
--- Mirrors the real `derivativeSidePartial` strategy from §CCII: define
--- finite-X partial integrals for a complex-valued density-tail kernel,
--- a convergence package, and the real/imag bridge. Does NOT prove the
--- actual paired-Cauchy convergence — that's the next step. The point
--- here is to lay down the abstract interface so the eventual real-tail
--- construction has a clear target:
---
---   complexDensityTailPartial               — finite [T,X] complex integral
---   ComplexDensityTailImproperConverges     — convergence package
---   complexTail_im_tendsto_of_partial_im    — generic ℂ → ℝ bridge
---   complexDensityTailPartial_im_tendsto    — specialization
---   ActualDensityTailData.ofComplexConvergence — bundling adapter
---
--- The convergence package does NOT automatically discharge `hdecomp`
--- or `hbound` (those depend on what the kernel / S actually are);
--- the constructor just provides a structured entry point ready for
--- the eventual paired-Cauchy kernel instantiation.
-
-/-- **Complex-tail finite partial integral.** Complex analogue of the
-real `Phase1IBP.derivativeSidePartial` from §CCII: a finite-window
-`[T, X]` integral of a complex-valued kernel multiplied by a
-real-valued density primitive `S`, evaluated at the complex point
-`z`. Returns `ℂ`. -/
-noncomputable def complexDensityTailPartial
-    (kernel : ℝ → ℂ → ℂ) (S : ℝ → ℝ) (T X : ℝ) (z : ℂ) : ℂ :=
-  ∫ u in T..X, kernel u z * (S u : ℂ)
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- **Convergence package for the complex tail integral.** Bundles a
 candidate complex-valued `tail` together with pointwise convergence
@@ -55182,14 +54473,7 @@ theorem complexTailImaginaryPartMatchesRealIBP_of_kernelImCompatible
   rw [complexDensityTailPartial_im_eq_of_kernelImCompatible
         H S x y T X (h_int₁ X) (h_int₂ X)]
   exact hwrap
-
-/-- **True complex paired-Cauchy kernel derivative.** The u-derivative
-of `pairedCauchyKernel u z = 1/(z - u) + 1/(z + u)`, i.e.
-  `K'_u(z) = 1/(z - u)² - 1/(z + u)²`.
-This is the genuine rational complex kernel; the §CCXVI wrapper was
-a synthetic stand-in. -/
-noncomputable def pairedCauchyComplexKernelTrue (u : ℝ) (z : ℂ) : ℂ :=
-  1 / (z - (u : ℂ))^2 - 1 / (z + (u : ℂ))^2
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- ⭐ **PROVED — Im of `1/(a + I·b)²`** when `a² + b² ≠ 0`:
   `Im(1/(a + I·b)²) = -2·a·b / (a² + b²)²`.
@@ -57495,14 +56779,7 @@ noncomputable def pairedFiniteCloudFromZeros
 theorem pairedFiniteCloudFromZeros_antiHerglotz (us : List ℝ) :
     AntiHerglotzUHP (pairedFiniteCloudFromZeros us) :=
   positive_paired_cloud_antiHerglotz us
-
-/-- 📦 **`SmoothDensityTailModelData`** — abstracts the smooth/density
-tail part of the model as a function with the anti-Herglotz property.
-Lets the model-data constructor expose tail anti-Herglotz as a single
-explicit field, decoupled from the cloud. -/
-structure SmoothDensityTailModelData where
-  tailModel : ℂ → ℂ
-  tailAnti  : AntiHerglotzUHP tailModel
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- 🌟🌟🌟🌟 **PROVED — `ActualCloudDensityModelData` from finite cloud
 + smooth tail + model equation.** End-to-end constructor:
@@ -57729,16 +57006,7 @@ theorem AntiHerglotzUHP.of_eventual_pointwise_tendsto
     filter_upwards [hF] with X hFX
     exact hFX z hz
   exact le_of_tendsto him_tendsto hF_im_le
-
-/-- **Smooth density tail partial.** Finite `[T, X]` integral of
-`ρ(u) · (1/(z-u) + 1/(z+u))`. -/
-noncomputable def smoothDensityTailModelPartial
-    (ρ : ℝ → ℝ) (T X : ℝ) : ℂ → ℂ :=
-  fun z : ℂ =>
-    ∫ u in T..X,
-      ((ρ u : ℂ) *
-        ((1 : ℂ) / (z - (u : ℂ)) +
-         (1 : ℂ) / (z + (u : ℂ))))
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- **Smooth density tail convergence package.** Bundles a candidate
 `tailModel : ℂ → ℂ` with pointwise convergence of the finite partials
@@ -57750,17 +57018,7 @@ structure SmoothDensityTailModelConverges
     Tendsto
       (fun X : ℝ => smoothDensityTailModelPartial ρ T X z)
       Filter.atTop (𝓝 (tailModel z))
-
-/-- **Smooth density tail finite-window anti-Herglotz data.** Asserts
-that each finite partial `smoothDensityTailModelPartial ρ T X` is
-anti-Herglotz (for `X ≥ T`). This is the analytic obligation a Lean
-proof of the integral identity must discharge — for a nonnegative
-density `ρ` and a paired Cauchy kernel, this follows by linearity of
-the integral and pointwise anti-Herglotz of each `(1/(z-u) + 1/(z+u))`. -/
-structure SmoothDensityTailFiniteAntiData
-    (ρ : ℝ → ℝ) (T : ℝ) : Prop where
-  finiteAnti :
-    ∀ X, T ≤ X → AntiHerglotzUHP (smoothDensityTailModelPartial ρ T X)
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- 🌟🌟🌟 **PROVED — `SmoothDensityTailModelData` from finite-partial
 data + convergence.** Composes the §CCXXXV closure theorem with the
@@ -58206,43 +57464,7 @@ theorem AntiHerglotzUHP.of_eventual_pointwise_tendsto_UHP
     filter_upwards [hF] with X hFX
     exact hFX z hz
   exact le_of_tendsto him_tendsto hF_im_le
-
-/-- **UHP-restricted convergence package.** Like
-`SmoothDensityTailModelConverges` but with convergence required only
-for `z` with `0 < z.im`. Outside UHP, `tailModel` is free (typically 0). -/
-structure SmoothDensityTailModelConvergesUHP
-    (ρ : ℝ → ℝ) (T : ℝ) where
-  tailModel : ℂ → ℂ
-  tendsto   : ∀ z : ℂ, 0 < z.im →
-    Tendsto
-      (fun X : ℝ => smoothDensityTailModelPartial ρ T X z)
-      Filter.atTop (𝓝 (tailModel z))
-
-/-- 📦 **`SmoothDensityTailMajorantDataUHP ρ T`** — UHP-restricted
-sibling of `SmoothDensityTailMajorantData`. All four fields are
-quantified over `0 < z.im` to avoid the real-`z` pole non-integrability. -/
-structure SmoothDensityTailMajorantDataUHP
-    (ρ : ℝ → ℝ) (T : ℝ) where
-  majorant : ℂ → ℝ → ℝ
-  majorant_intervalIntegrable :
-    ∀ z X, 0 < z.im → T ≤ X →
-      IntervalIntegrable (majorant z) MeasureTheory.volume T X
-  majorant_converges :
-    ∀ z, 0 < z.im → ∃ L : ℝ,
-      Tendsto (fun X : ℝ => ∫ u in T..X, majorant z u)
-        Filter.atTop (𝓝 L)
-  integrand_intervalIntegrable :
-    ∀ z X, 0 < z.im → T ≤ X →
-      IntervalIntegrable
-        (fun u =>
-          (ρ u : ℂ) *
-            ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ))))
-        MeasureTheory.volume T X
-  norm_bound_eventually :
-    ∀ z, 0 < z.im → ∀ᶠ u in Filter.atTop,
-      ‖(ρ u : ℂ) *
-          ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ)))‖
-        ≤ majorant z u
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- 🌟🌟 **PROVED — UHP pointwise smooth tail convergence from
 majorant.** Sibling of §CCXXXVII's `smoothDensityTailModel_converges_at`
@@ -72789,20 +72011,7 @@ def ConcreteCompletedXiNonzeroZeroSystem.toZeroSystem
         rw [h] at hs
         exact hs
       exact H.all_nonzero_completedXi_zeros s hs hs0 }
-
--- =====================================================================
--- §CCCLXXXIII. Entire-ξ log-derivative source (AFZ)
--- =====================================================================
-
-/-- 📦 **`EntireXiLogDerivativeSourceAFZ`** — AFZ log-derivative
-source for the genuine entire ξ. -/
-structure EntireXiLogDerivativeSourceAFZ : Type where
-  xiZeroContribution : ℂ → ℂ
-  differentiable_at :
-    ∀ s : ℂ, entireRiemannXi s ≠ 0 → DifferentiableAt ℂ entireRiemannXi s
-  xi_logDeriv_eq :
-    ∀ s : ℂ, entireRiemannXi s ≠ 0 →
-      logDerivativeResponse entireRiemannXi s = xiZeroContribution s
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 -- MIGRATED → RiemannHypothesis/GammaCancellation/ (Γ-cancellation spine)
 /-- 🌟🌟 **PROVED — `CompletedXiLogDerivativeSourceAFZ` from
 entire-ξ source + bridge.** -/
@@ -72824,20 +72033,7 @@ noncomputable def CompletedXiLogDerivativeSourceAFZ.of_entireXi
           Hbridge.logDeriv_completed_eq_entire s hs
       _ = Hsrc.xiZeroContribution s :=
           Hsrc.xi_logDeriv_eq s hs_entire
-
--- =====================================================================
--- §CCCLXXXV. Entire-ξ zero system
--- =====================================================================
-
-/-- 📦 **`ConcreteEntireXiZeroSystem`** — nonzero zero system for
-the genuine entire ξ. -/
-structure ConcreteEntireXiZeroSystem (ι : Type) : Type where
-  zeroLoc : ι → ℂ
-  zeroLoc_ne_zero : ∀ i : ι, zeroLoc i ≠ 0
-  zeroLoc_is_zero : ∀ i : ι, entireRiemannXi (zeroLoc i) = 0
-  all_nonzero_entireXi_zeros :
-    ∀ s : ℂ, entireRiemannXi s = 0 → s ≠ 0 →
-      ∃ i : ι, zeroLoc i = s
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- ⭐ **PROVED — `s ≠ zeroLoc i` when `entireRiemannXi s ≠ 0`.** -/
 theorem ConcreteEntireXiZeroSystem.nonzero_no_collision
@@ -72848,11 +72044,7 @@ theorem ConcreteEntireXiZeroSystem.nonzero_no_collision
   apply hs
   rw [hsi]
   exact H.zeroLoc_is_zero i
-
-/-- **Subtype of nonzero zeros of `entireRiemannXi`.** This is the
-canonical zero-index type for the genuine entire ξ Hadamard theorem. -/
-def EntireXiNonzeroZeroIndex : Type :=
-  { s : ℂ // entireRiemannXi s = 0 ∧ s ≠ 0 }
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- The canonical entire-ξ nonzero-zero location map. -/
 def entireXiNonzeroZeroLoc (i : EntireXiNonzeroZeroIndex) : ℂ := i.1
@@ -73467,17 +72659,7 @@ noncomputable def EntireXiCanonicalZeroCeilFiberInvSqMajorant.of_shellCard_log_b
     EntireXiCanonicalZeroCeilFiberInvSqMajorant :=
   EntireXiCanonicalZeroCeilFiberInvSqMajorant.of_shellMass_summable
     (canonicalShellInvSqMass_summable_of_shellCard_log_bound C C₀ hcount)
-
--- =====================================================================
--- §CCCLXXXVII. Entire-ξ Hadamard prefactor + factorization
--- =====================================================================
-
-/-- 📦 **`EntireXiHadamardPrefactor`** — prefactor AFZ properties. -/
-structure EntireXiHadamardPrefactor (prefactor : ℂ → ℂ) : Prop where
-  differentiable_at_nonzero :
-    ∀ s : ℂ, entireRiemannXi s ≠ 0 → DifferentiableAt ℂ prefactor s
-  nonzero_at_nonzero :
-    ∀ s : ℂ, entireRiemannXi s ≠ 0 → prefactor s ≠ 0
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- ⭐ **PROVED — `C·exp(a + b·s)` is a valid entire-ξ prefactor.** -/
 theorem EntireXiHadamardPrefactor.exp_affine
@@ -73980,33 +73162,7 @@ theorem EntireXiHadamardFactorization.exp_affine_of_offZeroQuotient_invSq
       HZ
       (fun s : ℂ => C * Complex.exp (a + b * s)) :=
   EntireXiHadamardFactorization.of_offZeroQuotient_invSq Hdist hquot
-
-/-- 📦 **`HadamardProductLUCOnEntireXiNonzeroData`** — Hadamard product
-LUC/log-derivative data stated directly on the natural AFZ region
-`{s | entireRiemannXi s ≠ 0}`.
-
-This is the entire-ξ analogue of `HadamardProductLUCOnXiNonzeroData`.
-It removes the separate `region` cover obligation from the publication
-Hadamard theorem: the region is definitionally the nonzero locus of the
-entire function. -/
-structure HadamardProductLUCOnEntireXiNonzeroData
-    {ι : Type*} (zeroLoc : ι → ℂ) where
-  locally_uniform_product :
-    TendstoLocallyUniformlyOn
-      (fun F : Finset ι => fun s : ℂ =>
-        indexedFiniteHadamardProduct zeroLoc F s)
-      (infiniteHadamardProduct zeroLoc)
-      Filter.atTop
-      {s : ℂ | entireRiemannXi s ≠ 0}
-  infinite_differentiable_at :
-    ∀ s : ℂ,
-      entireRiemannXi s ≠ 0 →
-      DifferentiableAt ℂ (infiniteHadamardProduct zeroLoc) s
-  logDeriv_eq_tsum :
-    ∀ s : ℂ,
-      entireRiemannXi s ≠ 0 →
-      logDerivativeResponse (infiniteHadamardProduct zeroLoc) s
-        = hadamardRegularizedLogDerivSeries zeroLoc s
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- 🌟🌟 **PROVED — convert entire-ξ-nonzero-region LUC data to the
 general `HadamardProductLUCLogDerivData` interface.** -/
@@ -83277,14 +82433,7 @@ theorem CanonicalPathBStieltjesSource.to_sourceTarget_turingEnvelopes
     XiPullbackAntiHerglotzTarget :=
   XiPullbackAntiHerglotzTarget_of_canonicalStieltjesSource_turingEnvelopes
     Dzero h_Z_ge_15 Hst hTuring hHighLog
-
--- =====================================================================
--- §CDXLVIII. Canonical log-derivative source for the pullback Ξ
--- =====================================================================
-
-/-- **Canonical zero contribution on the pullback plane.** -/
-noncomputable def canonicalXiPullbackZeroContribution : ℂ → ℂ :=
-  logDerivativeResponse XiPullback
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
 
 /-- 🌟🌟🌟 **PROVED — any completed-ξ source pulls back to the direct
 pullback log derivative away from zeros.**

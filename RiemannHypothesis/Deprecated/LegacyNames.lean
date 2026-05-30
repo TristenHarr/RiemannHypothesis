@@ -9,6 +9,8 @@ import RiemannHypothesis.RealZeros.Engine
 import RiemannHypothesis.Xi.SignTargets
 import RiemannHypothesis.XiDecomposition.Model
 import RiemannHypothesis.HadamardProduct.CompletedXi
+import RiemannHypothesis.HadamardProduct.EntireXi
+import RiemannHypothesis.ExplicitFormula.Stieltjes
 
 /-!
 # Legacy name compatibility aliases
@@ -145,5 +147,18 @@ abbrev CompletedXiHadamardProductData := CompletedXi.HadamardProductData
 /-- DEPRECATED: use `CompletedXi.LogDerivSourceAwayFromZeros.of_hadamardProductData`. -/
 alias CompletedXiLogDerivativeSourceAFZ_of_hadamardProductData :=
   CompletedXi.LogDerivSourceAwayFromZeros.of_hadamardProductData
+
+-- Wave 0. `AFZ` jargon expanded; the banned `Phase1IBP` namespace de-namespaced.
+
+/-- DEPRECATED: use `EntireXiLogDerivativeSourceAwayFromZeros`. -/
+abbrev EntireXiLogDerivativeSourceAFZ := EntireXiLogDerivativeSourceAwayFromZeros
+
+/-- DEPRECATED: use `OrderedFluctuationMeasureData` (the `Phase1IBP` namespace is a banned name). -/
+abbrev Phase1IBP.OrderedFluctuationMeasureData :=
+  _root_.OverflowResidueRH.OrderedFluctuationMeasureData
+
+/-- DEPRECATED: use `smoothCountingPrimitive` (the `Phase1IBP` namespace is a banned name). -/
+noncomputable alias Phase1IBP.smoothCountingPrimitive :=
+  _root_.OverflowResidueRH.smoothCountingPrimitive
 
 end OverflowResidueRH

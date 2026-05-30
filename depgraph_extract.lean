@@ -49,9 +49,20 @@ run_cmd do
         | none => "current"
       let tdeps := ci.type.getUsedConstants
       let vdeps := match ci.value? with | some v => v.getUsedConstants | none => #[]
-      let deps := ((tdeps ++ vdeps).filter (fun d => isO d && d != n)).toList.eraseDups
-      let (hyps, conclE) := stripHyps isO ci.type #[]
-      let hypsU := (hyps.filter (fun h => h != n)).toList.eraseDups
+      -- For a structure/inductive, the field types live in its constructor, not its `: Type`
+      -- type. Fold the constructor's deps + argument-type heads (the fields) into this decl so
+      -- that `structure Foo where f : Bar` records the dependency on `Bar`.
+      let (ctorDeps, ctorHyps) := match ci with
+        | .inductInfo iv =>
+            iv.ctors.foldl (fun (ds, hs) c =>
+              match env.find? c with
+              | some cci => let (h2, _) := stripHyps isO cci.type #[]
+                            (ds ++ cci.type.getUsedConstants, hs ++ h2)
+              | none => (ds, hs)) ((#[] : Array Name), (#[] : Array Name))
+        | _ => (#[], #[])
+      let deps := ((tdeps ++ vdeps ++ ctorDeps).filter (fun d => isO d && d != n)).toList.eraseDups
+      let (hyps0, conclE) := stripHyps isO ci.type #[]
+      let hypsU := ((hyps0 ++ ctorHyps).filter (fun h => h != n)).toList.eraseDups
       let concl := match conclE.getAppFn.constName? with
         | some c => if isO c then "\"" ++ toString c ++ "\"" else "null"
         | none   => "null"
