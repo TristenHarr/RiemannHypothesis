@@ -8,39 +8,16 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # ZeroCounting.Turing
 
-The Turing-style fluctuation bound envelope `B(u) = C·log u + D` packaged with the
-`TuringStyleSBound` data it dominates. This is the analytic envelope used to bound the
-zero-counting fluctuation `|S(u)|` in the Backlund–Turing argument.
+The Turing-style `S`-bound function `S₀(T) = log T / (2π)`.
 
-## Main declarations
-
-* `TuringStyleSBound` — bundles `S`, log coefficient `C`, constant `D`, threshold
-  `lower`, and the bound `|S u| ≤ C·log u + D` for `u ≥ lower`.
-* `turingStyleBoundFunction` — the envelope `B(u) = C·log u + D`.
+The `TuringStyleSBound` window structure and the `BacklundTuring`-certificate bridge into
+it remain in the monolith until the Backlund–Turing certificate hierarchy is migrated.
 -/
 
 namespace OverflowResidueRH
 
-/-- **Turing-style fluctuation-bound data.** Bundles a fluctuation
-function `S(u)` with a logarithmic envelope `C·log u + D` valid past a
-threshold `lower`. -/
-structure TuringStyleSBound where
-  /-- The fluctuation function `S(u)` to be bounded. -/
-  S : ℝ → ℝ
-  /-- Log coefficient. -/
-  C : ℝ
-  /-- Constant term. -/
-  D : ℝ
-  /-- Threshold `u ≥ lower`. -/
-  lower : ℝ
-  /-- The bound `|S u| ≤ C·log u + D` for `u ≥ lower`. -/
-  bound : ∀ u : ℝ, lower ≤ u → |S u| ≤ C * Real.log u + D
-
-/-- **Turing-style bound function** `B(u) = C · log u + D` (with the
-`C`, `D`, `S`, `lower` packaged in a `TuringStyleSBound`). The
-envelope used to dominate `|S(u)|` in the Backlund–Turing argument. -/
-noncomputable def turingStyleBoundFunction
-    (H : TuringStyleSBound) (u : ℝ) : ℝ :=
-  H.C * Real.log u + H.D
+/-- **Turing-style `S`-bound function** `S₀(T) = log T / (2π)`. -/
+noncomputable def turingStyleBoundFunction (T : ℝ) (_h : 0 ≤ T) : ℝ :=
+  Real.log T / (2 * Real.pi)
 
 end OverflowResidueRH

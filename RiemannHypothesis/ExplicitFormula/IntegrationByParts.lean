@@ -8,6 +8,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import RiemannHypothesis.CauchyKernel.Basic
+import RiemannHypothesis.CauchyKernel.FiniteCloud
+import RiemannHypothesis.CauchyKernel.SmoothTail
 
 /-!
 # ExplicitFormula.IntegrationByParts
@@ -608,8 +610,11 @@ lemma hasDerivAt_derivativeSideMajorantPrimitive
     have h2 := h1.add_const D
     exact h2.add_const (C / 2)
   have h_sq : HasDerivAt (fun t : ℝ => t^2) (2 * u) u := by
-    have := (hasDerivAt_id u).pow 2
-    simp [pow_one] at this; convert this using 2
+    have h : HasDerivAt (fun t : ℝ => t ^ 2)
+        ((2 : ℕ) * u ^ (2 - 1)) u := hasDerivAt_pow 2 u
+    convert h using 1
+    push_cast
+    ring
   have h_div : HasDerivAt
       (fun t : ℝ => (C * Real.log t + D + C / 2) / t^2)
       ((C * u⁻¹ * u^2 - (C * Real.log u + D + C / 2) * (2 * u)) / (u^2)^2) u :=
@@ -707,5 +712,14 @@ lemma neg_derivativeSideMajorantPrimitive_le_closedFormSErrorBoundCD
     have h3 : 0 ≤ 8 * y := by linarith
     exact mul_nonneg h3 h2
   linarith
+
+/-- **Per-slab `simpleCloudSum`-form input shape.** Same as
+`SlabPolyIneq` but with `simpleCloudSum` in place of `cloudImNegSum`. -/
+abbrev SlabSimplePolyIneq (zeros : List ℝ) (Tmin Tmax C D : ℝ) : Prop :=
+  ∀ x y T : ℝ,
+    Tmin ≤ T → T ≤ Tmax → 0 < y →
+    2 * (1 + |x| + y) ≤ T →
+      closedFormSErrorBoundCD C D y T
+        ≤ simpleCloudSum zeros x y + smoothTailRationalLowerBoundAbs x y T
 
 end OverflowResidueRH

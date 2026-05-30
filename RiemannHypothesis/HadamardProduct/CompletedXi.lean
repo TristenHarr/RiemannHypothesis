@@ -443,6 +443,34 @@ structure ConcreteCompletedXiHadamardInputs (ι : Type) : Type where
   prefactorData :
     ConcreteCompletedXiHadamardPrefactor prefactor
 
+/-- 🌟🌟🌟 **PROVED — concrete completed-ξ Hadamard inputs from LUC data
+on the ξ-nonzero region.** This is the publication-friendly constructor:
+the region and no-collision side conditions are no longer separate
+Hadamard obligations. -/
+noncomputable def ConcreteCompletedXiHadamardInputs.of_lucOnXiNonzero
+    {ι : Type}
+    (HZ : ConcreteCompletedXiZeroSystem ι)
+    (prefactor : ℂ → ℂ)
+    (Hdist : CompletedXiZeroInvSqDistribution HZ)
+    (Hluc : HadamardProductLUCOnXiNonzeroData HZ.zeroLoc)
+    (Hfact : ConcreteCompletedXiHadamardFactorization HZ prefactor)
+    (Hpref : ConcreteCompletedXiHadamardPrefactor prefactor) :
+    ConcreteCompletedXiHadamardInputs ι :=
+  { zeroSystem := HZ
+    prefactor := prefactor
+    zeroDistribution := Hdist
+    luc := Hluc.toLUCLogDerivData
+    region := by
+      intro s hs
+      exact hs
+    nonzeroRegion := by
+      intro s hs i hsi
+      apply hs
+      rw [hsi]
+      exact HZ.zeroLoc_is_zero i
+    factorization := Hfact
+    prefactorData := Hpref }
+
 /-- 🌟🌟🌟 **PROVED — extract the classical analytic inputs from the
 concrete completed-ξ Hadamard input package.** -/
 noncomputable def ConcreteCompletedXiHadamardInputs.toClassicalAnalyticInputs

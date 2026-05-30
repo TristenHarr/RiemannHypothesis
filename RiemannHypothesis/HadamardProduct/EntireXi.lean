@@ -401,33 +401,31 @@ Local isolated-zero theory proves finite-in-disks for the zero values,
 and subtype injectivity transfers that finiteness to the index set. -/
 theorem entireXiCanonicalZeroNormProper :
     EntireXiCanonicalZeroNormProper := by
-  refine ⟨?_, ?_⟩
-  · intro i
-    exact concreteEntireXiZeroSystem.zeroLoc_ne_zero i
-  · intro R
-    let S : Set EntireXiNonzeroZeroIndex :=
-      {i : EntireXiNonzeroZeroIndex |
-        ‖concreteEntireXiZeroSystem.zeroLoc i‖ ≤ R}
-    let Z : Set ℂ :=
-      {s : ℂ |
-        s ∈ Metric.closedBall (0 : ℂ) R ∧ entireRiemannXi s = 0}
-    have hZfinite : Z.Finite :=
-      entireRiemannXi_zeroSet_finite_in_closedBall R
-    have himage_sub :
-        (fun i : EntireXiNonzeroZeroIndex =>
-            concreteEntireXiZeroSystem.zeroLoc i) '' S ⊆ Z := by
-      rintro s ⟨i, hi, rfl⟩
-      refine ⟨?_, concreteEntireXiZeroSystem.zeroLoc_is_zero i⟩
-      rw [Metric.mem_closedBall, dist_eq_norm, sub_zero]
-      exact hi
-    have himage_finite :
-        ((fun i : EntireXiNonzeroZeroIndex =>
-            concreteEntireXiZeroSystem.zeroLoc i) '' S).Finite :=
-      hZfinite.subset himage_sub
-    exact
-      Set.Finite.of_finite_image himage_finite (by
-        intro i _hi j _hj hij
-        exact Subtype.ext hij)
+  refine ⟨?_⟩
+  intro R
+  let S : Set EntireXiNonzeroZeroIndex :=
+    {i : EntireXiNonzeroZeroIndex |
+      ‖concreteEntireXiZeroSystem.zeroLoc i‖ ≤ R}
+  let Z : Set ℂ :=
+    {s : ℂ |
+      s ∈ Metric.closedBall (0 : ℂ) R ∧ entireRiemannXi s = 0}
+  have hZfinite : Z.Finite :=
+    entireRiemannXi_zeroSet_finite_in_closedBall R
+  have himage_sub :
+      (fun i : EntireXiNonzeroZeroIndex =>
+          concreteEntireXiZeroSystem.zeroLoc i) '' S ⊆ Z := by
+    rintro s ⟨i, hi, rfl⟩
+    refine ⟨?_, concreteEntireXiZeroSystem.zeroLoc_is_zero i⟩
+    rw [Metric.mem_closedBall, dist_eq_norm, sub_zero]
+    exact hi
+  have himage_finite :
+      ((fun i : EntireXiNonzeroZeroIndex =>
+          concreteEntireXiZeroSystem.zeroLoc i) '' S).Finite :=
+    hZfinite.subset himage_sub
+  exact
+    Set.Finite.of_finite_image himage_finite (by
+      intro i _hi j _hj hij
+      exact Subtype.ext hij)
 
 /-- The canonical norm-ceiling fiber of nonzero entire-ξ zeros is finite. -/
 theorem entireXiCanonicalZeroNormCeilFiberFinite (n : ℕ) :
