@@ -24,7 +24,7 @@ integral itself. Namespace: `OverflowResidueRH`.
 **`IntegrationByParts.lean`** — algebraic/analytic scaffolding for the integration-by-parts S-error estimate (imports Mathlib interval integration, special functions).
 - `tailGap_pos_of_abs_lt`, `tailGap_sq_le_sub_sq`, `tailGap_sq_le_add_sq`, `reciprocal_quadratic_sum_nonneg` — the tail gap `X − |x| > 0` and its squared comparisons, plus nonnegativity of the paired reciprocal Cauchy sum.
 - `eventually_log_le_self`, `const_div_tendsto_zero_atTop` — `log X ≤ X` eventually and `A/X → 0`.
-- `derivativeSideMajorant`, `derivativeSideMajorantPrimitive`, `intervalIntegral_abs_le_intervalIntegral_majorant`, `integral_eighteen_y_D_over_u3` — the named majorant `(C·log u + D)·18y/u³`, its explicit primitive, the `|∫ f| ≤ ∫ g` comparison, and the closed form of `∫_T^X 18·y·D/u³`.
+- `derivativeSidePartial`, `derivativeSideMajorant`, `derivativeSideMajorantPrimitive`, `intervalIntegral_abs_le_intervalIntegral_majorant`, `integral_eighteen_y_D_over_u3` — the IBP derivative-side partial integral `∫_T^X S·k'`, the named majorant `(C·log u + D)·18y/u³`, its explicit primitive, the `|∫ f| ≤ ∫ g` comparison, and the closed form of `∫_T^X 18·y·D/u³`.
 - `closedFormSErrorBoundCD` (+ `closedFormFirstZeroErrorBound`, `closedFormSErrorBoundHalf4920`, `closedFormSErrorBoundHalfOne`, `closedFormSErrorBoundHalfPlusHalf`) — the S-error bound in general `(C, D)` form and at the standard parameter specializations.
 
 **`StieltjesIntegral.lean`** — the Stieltjes limit-identity step (imports Mathlib `Topology.Order`).

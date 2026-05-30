@@ -35,9 +35,18 @@ For `z = x + i·y`, `y > 0`, real node `u`:
 - `CloudTailDecomposition` + `.antiHerglotz`; `XiRealCloudTailPackage`, `XiPositiveCloudTailPackage` + `.implies_xiAntiHerglotzSign` — the split and its Ξ discharge.
 - `pairedCauchyImKernel` + `…_nonpos`, `pairedCauchyImKernelDeriv` + `deriv_pairedCauchyImKernel`, `ImaginaryStieltjesTailIBPBound`, `abs_pairedCauchyImKernelDeriv_le_{triangle,sep,split}` — the imaginary kernel and its derivative envelopes.
 
-**`SmoothTail.lean`** — the elementary tail bump `smoothTail T = log(1+T)/(1+T)` (for `T > 0`, else `0`) used in the integration-by-parts estimate, with its defining identity `smoothTail_eq`, nonnegativity `smoothTail_nonneg`, and the bound `smoothTail_le : smoothTail T ≤ log(1+T)` for `T ≥ 1` (imports `ZeroCounting.SmoothMainTerm`, Mathlib log).
+**`SmoothTail.lean`** — the smooth-tail lower bound feeding the Stieltjes-tail estimate (imports `ZeroCounting.SmoothMainTerm`, Mathlib log).
+- `positiveSmoothKernel`, `smoothTailRationalLowerBoundAbsNorm` — the manifestly-nonneg `Im K_u` form and the `y`-normalized rational tail bound; `smoothTailRationalLowerBoundAbs_neg_x` records its evenness in `x`.
+- `smoothTail_kernel_le_five_y_div_T` — crude per-window envelope `≤ 5y/T` on the admissible region.
+- `smoothTailRationalLowerBoundAbs_ge_22_15` — the sharp lower bound `(22/15)·ρ(T)·y/T ≤ smoothTailRationalLowerBoundAbs x y T` on the `A = 2` region with `T ≥ 2π`.
+- `tailK_*`/`tailK*_const`/`smoothLBConst` — the per-slab tail coefficients and their rational floors for the `[10,140]` slab certificates.
 
-**`FiniteCloud.lean`, `LowerBounds.lean`** — migration stubs (not yet ported).
+**`FiniteCloud.lean`** — finite paired-Cauchy clouds over explicit zero ordinates (imports `Basic`).
+- `simpleCloudSum`, `simpleCloudSumNorm`, `cloudImNegSum`, `cloudK_T` — the diagonal-only cloud lower bound `Σ 2y/(x²+γ²+y²)`, its `y`-normalized form, the exact `−Im cloud` sum, and the per-window cloud constant.
+- `cloudTerm_lb`, `simpleCloudSumNorm_term_lower` — the per-zero bounds `2y/(x²+γ²+y²) ≤ y/((x−γ)²+y²)+y/((x+γ)²+y²)` and `2/(γ²+16) ≤ 2/(x²+γ²+y²)`.
+- `zeros25ceil`, `zeros100ceil`, `zeros75ceil_tail` — integer-ceiling ordinate lists, with the per-slab `cloudK*_const` rational floors.
+
+**`LowerBounds.lean`** — migration stub (not yet ported).
 
 ## Architecture & imports
 

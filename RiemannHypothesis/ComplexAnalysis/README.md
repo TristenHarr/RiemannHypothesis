@@ -35,11 +35,13 @@ Write `Λ[f] := f'/f`.
 - `complex_real_root_residue_imag_nonpos` — the atom `Im(1/(z−r)) ≤ 0`.
 - `real_residue_cloud_antiHerglotz_list`, `real_weighted_residue_cloud_antiHerglotz_list`.
 
-**`LogDerivative.lean`** — the response field `Λ[f]` and totalization soundness (imports `AntiHerglotz`).
+**`LogDerivative.lean`** — the response field `Λ[f]`, totalization soundness, and the analytic-helper library (imports `AntiHerglotz`, Mathlib arctan/log/`PSeries`/interval-integration).
 - `logDerivativeResponse f` ≝ `z ↦ deriv f z / f z`.
 - `logDerivativeResponse_eq_zero_at_zero`, `antiHerglotz_at_zero_is_vacuous` — degeneracy at zeros.
 - `lowerProbe_ne_pole` — `ε > 0 ⟹ ρ − ε·I ≠ ρ`.
 - `antiHerglotz_iff_antiHerglotz_away_from_zeros` — law ≡ its restriction to `{f ≠ 0}`.
+- *Real/complex analysis atoms* feeding the Cauchy-kernel and zero-counting layers: `Real.secant_le_log` (log concavity secant bound), `im_inv_sq_complex` (`Im(1/(a+ib)²)`), `arctan_shift_deriv_algebra`, `tendsto_arctan_shift_atTop`, `hasDerivAt_arctan_minus_div_one_add_sq`, `pi_div_two_sub_arctan_eq_arctan_inv`, `complex_{sub,add}_real_ne_zero_of_im_pos`, `norm_inv_sq_le_four_div_sq_of_norm_ge_half`, `log_div_id_atTop_tendsto_zero`, `kernel_factor_den_le_aux`, `list_sum_le_sum_of_pointwise`.
+- *Convergence engines:* `intervalIntegrable_ofReal`, `cauchy_one_side_intervalIntegrable`, `improperComplexIntegralConverges_of_normMajorant` (complex improper convergence from a real norm-majorant), `summable_of_nonneg_fiber_tsum_le` (finite-fiber regrouping for nonnegative series), `summable_log_natCast_mul_pred_sq_inv` (the `log n/(n−1)²` summability behind the Riemann–von Mangoldt inverse-square mass).
 
 **`PoleProbe.lean`** — the probe engine (imports `AntiHerglotz`).
 - `escape_exceeds_bounded_background`, `residual_escape_positive` — `ε < m/K ⟹ m/ε > K`.
@@ -63,9 +65,10 @@ AntiHerglotz ─┬─→ LogDerivative
 `RealSymmetry` is isolated so `RealZeros.Engine` can take the conjugation lemma without
 the analytic engine.
 
-- **May import:** narrow Mathlib (`Data.Complex.Basic`, `Analysis.Complex.Basic`,
-  `Analysis.Calculus.Deriv.Basic`, tactics `Linarith`/`Push`/`FieldSimp`/`Positivity`);
-  in-module `AntiHerglotz`.
+- **May import:** Mathlib complex/real analysis (`Analysis.Complex.Basic`,
+  `Analysis.Calculus.Deriv.*`, arctan / log / `Pow.Asymptotics` special functions,
+  `Analysis.PSeries`, interval integration, infinite sums) and tactics; in-module
+  `AntiHerglotz`. No ζ/`Ξ`/zero-counting content.
 - **Must not import:** `RealZeros`, `Xi`, or anything above them in the DAG.
 
 ## Build
