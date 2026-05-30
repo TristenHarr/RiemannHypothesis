@@ -21,8 +21,14 @@ This directory exists so that the refactor can remain traceable without pollutin
 
 ## Files
 
-- `LegacyNames.lean` — old-name wrapper theorems pointing at the new API.
-- `Monolith.lean` — reference copy of the old `rh.lean`, NOT imported by root.
+- `LegacyNames.lean` — thin `alias`/`abbrev` wrappers mapping old exploratory names to the
+  clean professional declarations in the structured tree. Each is annotated
+  `DEPRECATED: use <clean name>`. Its sole consumer is `StrippingMonolith.lean`; aliases are
+  deleted as later batches migrate the regions that still reference them.
+- `StrippingMonolith.lean` — the not-yet-migrated remainder of the old `rh.lean`, shrinking
+  batch by batch as the spine is extracted (`scripts/depgraph.py` reads it as the migration
+  source module). NOT imported by root.
+- `Monolith.lean` — frozen verbatim reference copy of the original `rh.lean`, NOT imported.
 - `rh.md` — the original companion document (proof sketch / notes) shipped with the
   monolith, kept beside it for reference.
 - `MigrationMap.md` — declaration-level migration ledger.
@@ -38,18 +44,14 @@ Old exploratory names such as:
 
 should be replaced by professionally named structures and theorems in `Reduction/`, with wrappers here only if needed.
 
-## Dropping in the monolith
+## The monolith
 
-Place the old `rh.lean` here as `Monolith.lean` and its companion `rh.md` here as
-`rh.md`. The monolith is ~99,559 lines with ~4,142 top-level declarations, opens with 26
-Mathlib imports, and uses namespace `OverflowResidueRH`. Because nothing imports it,
-`lake build` will not compile it casually (the default target builds only the root module
-and its transitive imports). To check it deliberately (slow):
+The old `rh.lean` (~99,559 lines, ~4,142 declarations, namespace `OverflowResidueRH`) is
+preserved verbatim as `Monolith.lean`; `StrippingMonolith.lean` is the working copy that
+shrinks as each batch lifts spine declarations into the clean tree. Because nothing imports
+either, `lake build` does not compile them casually (the default target builds only the root
+module and its transitive imports). To check the working copy deliberately (slow):
 
 ```bash
-lake env lean RiemannHypothesis/Deprecated/Monolith.lean
+lake build RiemannHypothesis.Deprecated.StrippingMonolith
 ```
-
-The filename `Monolith.lean` is cosmetic — the file is never imported, so the module name
-does not matter. If you prefer to keep it literally `rh.lean`, that works too; just update
-the one reference above.
