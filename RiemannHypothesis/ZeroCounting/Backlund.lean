@@ -377,4 +377,39 @@ theorem scalarGap22_15_monotoneOn_Ici_140 :
     mul_nonneg (by linarith) h_log_ba_nn
   linarith
 
+/-- ⭐ **PROVED — numerics ⟹ scalar (22/15) condition holds for all
+`T ≥ 140`.** -/
+theorem largeTScalarMarginConditionTwentyTwoFifteenths_of_ge_140_from_numerics
+    (N : LargeTScalarMarginNumerics22_15_at_140)
+    {T : ℝ} (hT : 140 ≤ T) :
+    largeTScalarMarginConditionTwentyTwoFifteenths T := by
+  rw [largeTScalarMarginConditionTwentyTwoFifteenths_iff_gap22_15_nonneg]
+  have h140_mem : (140 : ℝ) ∈ Set.Ici (140 : ℝ) := Set.self_mem_Ici
+  have hTmem : T ∈ Set.Ici (140 : ℝ) := Set.mem_Ici.mpr hT
+  have h_mono := N.gap_monotone_from_140 h140_mem hTmem hT
+  linarith [N.gap_at_140_nonneg, h_mono]
+
+/-- ⭐ **PROVED — full numerics package inhabited unconditionally.**
+
+Both required inputs to `LargeTScalarMarginNumerics22_15_at_140` are now
+discharged in Lean using only standard Mathlib lemmas (`Real.exp_one_lt_d9`,
+`Real.exp_one_gt_d9`, `Real.pi_lt_d2`, `Real.pi_lt_four`, `Real.log_pos`,
+`Real.log_nonneg`, `Real.log_div`, `Real.log_exp`, `Real.log_lt_log`,
+plus elementary algebra). -/
+def proved_numerics_22_15_at_140 : LargeTScalarMarginNumerics22_15_at_140 where
+  gap_at_140_nonneg := scalarGap22_15_at_140_nonneg
+  gap_monotone_from_140 := scalarGap22_15_monotoneOn_Ici_140
+
+/-- ⭐ **PROVED — Full scalar cert for `[32, 36]` via 2-piece split.** -/
+lemma scalar_32_36_rat_cert
+    {T : ℝ} (hT32 : 32 ≤ T) (hT36 : T ≤ 36) :
+    (827 / 20 : ℝ) / T^2 ≤ 2 * cloudK_T zeros100ceil T + tailK32_rat T := by
+  by_cases h1 : T ≤ (33 : ℝ)
+  · exact scalar_32_36_piece_lift (by norm_num) (by norm_num) (by norm_num)
+      hT32 h1 scalar_32_36_piece1_num
+  · push Not at h1
+    have h_T_33 : (33 : ℝ) ≤ T := le_of_lt h1
+    exact scalar_32_36_piece_lift (by norm_num) (by norm_num) (by norm_num)
+      h_T_33 hT36 scalar_32_36_piece2_num
+
 end OverflowResidueRH

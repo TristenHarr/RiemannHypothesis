@@ -102,4 +102,33 @@ theorem canonicalShellInvSqMass_nonneg (n : ℕ) :
     0 ≤ canonicalShellInvSqMass n :=
   tsum_nonneg fun _ => by positivity
 
+/-- 🌟🌟 **PROVED — shell inverse-square mass is dominated by the shell zero
+count times the inner-radius inverse square.**
+
+For `n ≥ 2`, summing the pointwise bound `(‖ρ‖^2)⁻¹ ≤ (n-1)^{-2}` over the
+finite shell gives `canonicalShellInvSqMass n ≤ canonicalShellCard n · (n-1)^{-2}`. -/
+theorem canonicalShellInvSqMass_le_card_mul (n : ℕ) (hn : 2 ≤ n) :
+    canonicalShellInvSqMass n
+      ≤ (canonicalShellCard n : ℝ) * (((n - 1 : ℕ) : ℝ) ^ 2)⁻¹ := by
+  classical
+  unfold canonicalShellInvSqMass canonicalShellCard
+  haveI : Fintype {i : EntireXiNonzeroZeroIndex //
+      Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n} :=
+    (entireXiCanonicalZeroNormCeilFiberFinite n).fintype
+  rw [tsum_fintype, Nat.card_eq_fintype_card]
+  calc
+    ∑ i : {i : EntireXiNonzeroZeroIndex //
+        Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n},
+        (‖concreteEntireXiZeroSystem.zeroLoc i‖ ^ 2)⁻¹
+      ≤ ∑ _i : {i : EntireXiNonzeroZeroIndex //
+          Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n},
+          (((n - 1 : ℕ) : ℝ) ^ 2)⁻¹ := by
+        apply Finset.sum_le_sum
+        intro i _
+        exact entireXiCanonicalZeroNormCeilFiber_invSq_le_pred hn i.2
+    _ = (Fintype.card {i : EntireXiNonzeroZeroIndex //
+          Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n} : ℝ)
+            * (((n - 1 : ℕ) : ℝ) ^ 2)⁻¹ := by
+        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+
 end OverflowResidueRH

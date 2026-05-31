@@ -3,12 +3,16 @@ Copyright (c) 2026 Tristen Harr. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tristen Harr
 -/
-import Mathlib.Data.Complex.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import RiemannHypothesis.ExplicitFormula.IntegrationByParts
 import RiemannHypothesis.ExplicitFormula.Stieltjes
 import RiemannHypothesis.CauchyKernel.FiniteCloud
 import RiemannHypothesis.CauchyKernel.SmoothTail
+import RiemannHypothesis.ComplexAnalysis.AntiHerglotz
+import RiemannHypothesis.ComplexAnalysis.LogDerivative
+import RiemannHypothesis.Xi.Definitions
+import RiemannHypothesis.XiDecomposition.Model
+import RiemannHypothesis.XiDecomposition.ErrorBounds
 
 /-!
 # Low-height region of the explicit-formula error band
@@ -172,5 +176,72 @@ theorem lowT_errorMargin_of_firstZeroDirect
     F.cert z T hA hB hy hreg
   rw [hF_model] at hcert
   exact le_trans herr_bound hcert
+
+/-- 🌟🌟 **PROVED — low-band `LocalXiCloudDensityErrorPackage`** from a
+`FirstZeroDirectBandCertificate` matched to `M.model` on `[2π, 10]`
+and a user-supplied `error` with global decomposition + IBP-side
+`lowTErrorControlled`. Does not inhabit the underlying first-zero
+certificate — that's the genuine analytic obligation. -/
+noncomputable def lowLocalPackage_of_firstZeroDirect
+    (M : CloudDensityTailModelDecomposition)
+    (hmodelAnti : AntiHerglotzUHP M.model)
+    (error : ℂ → ℂ)
+    (hdecomp : ∀ z : ℂ,
+        logDerivativeResponse XiPullback z = M.model z + error z)
+    (F : FirstZeroDirectBandCertificate)
+    (hF_A : F.A = 2 * Real.pi) (hF_B : F.B = 10)
+    (hF_model : F.model = M.model)
+    (hlow : lowTErrorControlled error F.errorBound) :
+    LocalXiCloudDensityErrorPackage where
+  model := M.model
+  error := error
+  region := lowRegion
+  decomp := fun z _ => hdecomp z
+  modelAnti := hmodelAnti
+  errorMargin := by
+    intro z hreg hz
+    obtain ⟨T, hT2pi, hT10, hregime⟩ := hreg
+    exact lowT_errorMargin_of_firstZeroDirect
+      (M := M) (error := error)
+      F hF_A hF_B hF_model hlow hT2pi hT10 hz hregime
+
+/-- 📦 **Guarded parameterized low explicit data.** Same as
+`XiLowResidualExplicitDataAt` but only at `XiPullback z ≠ 0`. -/
+structure XiLowResidualExplicitDataAtAwayFromZeros
+    (T gamma1 D : ℝ)
+    (M : CloudDensityTailModelDecomposition) : Prop where
+  residual_bound :
+    ∀ z : ℂ,
+      lowCompactRegion z →
+      XiPullback z ≠ 0 →
+      |(xiResidualError M z).im| ≤ lowResidualExplicitBoundAt T gamma1 D z
+
+/-- 📦 **`LowExplicitArithmeticBound_11_14_half`** — Path B model arithmetic
+Prop. Pure rational/log inequality on the compact low region. Worst-case
+margin `≈ 9.7×10⁻³` at `(x, y) = (0, 4)`. -/
+abbrev LowExplicitArithmeticBound_11_14_half : Prop :=
+  LowExplicitArithmeticBoundAt 11 14 (1 / 2)
+
+/-- 📦 **Guarded `XiResidualLowIBPRepresentationAt`.** -/
+structure XiResidualLowIBPRepresentationAtAwayFromZeros
+    (T gamma1 D : ℝ) (M : CloudDensityTailModelDecomposition) : Prop where
+  residual_low_ibp :
+    ∀ z : ℂ,
+      lowCompactRegion z →
+      XiPullback z ≠ 0 →
+      |(xiResidualError M z).im|
+        ≤ closedFormFirstZeroErrorBound z.im T gamma1 D
+
+/-- 📦 **Guarded `XiLowResidualFiniteIBPDomination`.** -/
+structure XiLowResidualFiniteIBPDominationAwayFromZeros
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
+    (M : CloudDensityTailModelDecomposition) : Prop where
+  residual_le_finite_ibp :
+    ∀ z : ℂ,
+      lowCompactRegion z →
+      XiPullback z ≠ 0 →
+      |(xiResidualError M z).im|
+        ≤ |lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11|
+          + |lowFirstZeroDerivativeSide Dzero T0 z.re z.im 11 14|
 
 end OverflowResidueRH

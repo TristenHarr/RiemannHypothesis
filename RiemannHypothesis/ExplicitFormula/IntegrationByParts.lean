@@ -10,6 +10,8 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import RiemannHypothesis.CauchyKernel.Basic
 import RiemannHypothesis.CauchyKernel.FiniteCloud
 import RiemannHypothesis.CauchyKernel.SmoothTail
+import RiemannHypothesis.ZeroCounting.SmoothMainTerm
+import RiemannHypothesis.XiDecomposition.Residual
 
 /-!
 # ExplicitFormula.IntegrationByParts
@@ -1198,5 +1200,84 @@ lemma closedFormFirstZeroErrorBound_11_14_half_eq_y_mul_const (y : ℝ) :
       = y * lowArithConst_11_14_half := by
   unfold closedFormFirstZeroErrorBound lowArithConst_11_14_half
   ring
+
+/-- ⭐ **PROVED — bound on the `-` Cauchy term** (kernel uses `(x-X)`,
+which squares to `(X-x)`, hence equivalent). -/
+lemma cauchy_sub_term_le_tail
+    (x y X : ℝ) (hy : 0 ≤ y) (hX : |x| < X) :
+    y / ((x - X)^2 + y^2) ≤ y / (X - |x|)^2 := by
+  have hsq_eq : (x - X)^2 = (X - x)^2 := by ring
+  rw [hsq_eq]
+  exact div_le_div_of_nonneg_left hy
+    (tailGap_sq_pos_of_abs_lt x X hX) (tailGap_sq_le_sub_den x y X hX)
+
+/-- ⭐ **PROVED — bound on the `+` Cauchy term**. -/
+lemma cauchy_add_term_le_tail
+    (x y X : ℝ) (hy : 0 ≤ y) (hX : |x| < X) :
+    y / ((x + X)^2 + y^2) ≤ y / (X - |x|)^2 := by
+  have hsq_eq : (x + X)^2 = (X + x)^2 := by ring
+  rw [hsq_eq]
+  exact div_le_div_of_nonneg_left hy
+    (tailGap_sq_pos_of_abs_lt x X hX) (tailGap_sq_le_add_den x y X hX)
+
+/-- ⭐ **PROVED — `pairedCauchyImKernelDeriv` is `IntervalIntegrable`** on
+any window. Direct from continuity. -/
+lemma pairedCauchyImKernelDeriv_intervalIntegrable
+    {y : ℝ} (hy : 0 < y) (x T X : ℝ) :
+    IntervalIntegrable (fun u : ℝ => pairedCauchyImKernelDeriv x y u)
+      MeasureTheory.volume T X :=
+  (pairedCauchyImKernelDeriv_continuous hy x).intervalIntegrable T X
+
+/-- ⭐ **PROVED — majorant is `IntervalIntegrable`** on `[T, X]`. -/
+lemma derivativeSideMajorant_intervalIntegrable
+    (y C D T X : ℝ) (hT : 0 < T) (hTX : T ≤ X) :
+    IntervalIntegrable (fun u => derivativeSideMajorant y C D u)
+      MeasureTheory.volume T X :=
+  ContinuousOn.intervalIntegrable_of_Icc hTX
+    (derivativeSideMajorant_continuousOn_Icc y C D T X hT hTX)
+
+/-- 🌟 **PROVED — `P(X) → 0`** as `X → ∞`. The primitive splits as
+two terms, each a constant times a vanishing piece (`log X / X²` and
+`1/X²`). -/
+lemma derivativeSideMajorantPrimitive_tendsto_zero
+    (y C D : ℝ) :
+    Tendsto (fun X : ℝ => derivativeSideMajorantPrimitive y C D X)
+      Filter.atTop (𝓝 0) := by
+  unfold derivativeSideMajorantPrimitive
+  -- -9y · (C log X + D + C/2) / X² = (-9yC) · log X/X² + (-9y(D+C/2)) · 1/X²
+  have h_logterm : Tendsto (fun X : ℝ => (-9 * y * C) * (Real.log X / X^2))
+      Filter.atTop (𝓝 ((-9 * y * C) * 0)) :=
+    log_div_sq_tendsto_zero.const_mul (-9 * y * C)
+  have h_constterm : Tendsto (fun X : ℝ => (-9 * y * (D + C/2)) * (1 / X^2))
+      Filter.atTop (𝓝 ((-9 * y * (D + C/2)) * 0)) :=
+    one_div_sq_tendsto_zero.const_mul (-9 * y * (D + C/2))
+  have h_sum : Tendsto (fun X : ℝ =>
+      (-9 * y * C) * (Real.log X / X^2) + (-9 * y * (D + C/2)) * (1 / X^2))
+      Filter.atTop (𝓝 ((-9 * y * C) * 0 + (-9 * y * (D + C/2)) * 0)) :=
+    h_logterm.add h_constterm
+  have h_zero_eq : (-9 * y * C) * 0 + (-9 * y * (D + C/2)) * 0 = 0 := by ring
+  rw [h_zero_eq] at h_sum
+  -- Rewrite our primitive to match the sum's form
+  refine Filter.Tendsto.congr' ?_ h_sum
+  filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with X hX
+  have hX_sq_ne : X^2 ≠ 0 := pow_ne_zero 2 (ne_of_gt hX)
+  field_simp
+  ring
+
+/-- ⭐ **PROVED — `zeroDensityRho` is continuous on `Set.Ioi 0`.** -/
+lemma zeroDensityRho_continuousOn_Ioi :
+    ContinuousOn zeroDensityRho (Set.Ioi 0) :=
+  fun _ hu => (zeroDensityRho_continuousAt hu).continuousWithinAt
+
+/-- ⭐ **PROVED — `zeroDensityRho` is `IntervalIntegrable` on `[T, X]`
+when `0 < T ≤ X`.** Continuity on the compact `[T, X] ⊂ (0, ∞)` gives
+integrability. -/
+lemma zeroDensityRho_intervalIntegrable
+    {T X : ℝ} (hT : 0 < T) (hTX : T ≤ X) :
+    IntervalIntegrable zeroDensityRho MeasureTheory.volume T X := by
+  refine ContinuousOn.intervalIntegrable_of_Icc hTX ?_
+  intro u hu
+  have hu_pos : 0 < u := lt_of_lt_of_le hT hu.1
+  exact (zeroDensityRho_continuousAt hu_pos).continuousWithinAt
 
 end OverflowResidueRH

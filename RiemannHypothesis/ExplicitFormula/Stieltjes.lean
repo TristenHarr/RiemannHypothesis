@@ -8,6 +8,9 @@ import RiemannHypothesis.XiDecomposition.Model
 import RiemannHypothesis.XiDecomposition.Residual
 import RiemannHypothesis.ZeroCounting.SmoothMainTerm
 import RiemannHypothesis.CauchyKernel.Basic
+import RiemannHypothesis.CauchyKernel.FiniteCloud
+import RiemannHypothesis.ExplicitFormula.IntegrationByParts
+import RiemannHypothesis.ExplicitFormula.MidHeightRegion
 
 /-!
 # ExplicitFormula.Stieltjes
@@ -461,5 +464,137 @@ noncomputable def lowFiniteBoundaryTerm
     (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
     (z : ℂ) : ℂ :=
   ((lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11 : ℝ) : ℂ) * Complex.I
+
+/-- ⭐ **PROVED — variant at general `z : ℂ`** via `Complex.re_add_im z`. -/
+theorem cloudModel_neg_im_at (zeros : List ℝ) (z : ℂ) :
+    -(cloudModel zeros z).im = cloudImNegSum zeros z.re z.im := by
+  have h := cloudModel_neg_im zeros z.re z.im
+  rwa [Complex.re_add_im z] at h
+
+/-- **Closed-form error bound discharged on the finite band.**
+The IBP/Stieltjes-side hypothesis: there's an `error : ℂ → ℂ` whose
+imaginary part is bounded by the slab-specific closed form on all of
+`[10, 140]`. -/
+def closedFormErrorControlledOnFiniteBand (error : ℂ → ℂ) : Prop :=
+  ∀ {z : ℂ} {T : ℝ},
+    10 ≤ T → T ≤ 140 →
+    0 < z.im →
+    2 * (1 + |z.re| + z.im) ≤ T →
+      |(error z).im|
+        ≤ closedFormSErrorBoundCD (slabCD T).1 (slabCD T).2 z.im T
+
+/-- ⭐ **PROVED — `lowFiniteBoundaryTerm.im` = real boundary value.** -/
+lemma lowFiniteBoundaryTerm_im
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ) (z : ℂ) :
+    (lowFiniteBoundaryTerm Dzero T0 z).im
+      = lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11 := by
+  unfold lowFiniteBoundaryTerm
+  simp
+
+/-- **Low Stieltjes residual model**: the sum of boundary and kernel
+integral on `[11, 14]`. -/
+noncomputable def lowFiniteStieltjesResidualModel
+    (Dzero : OrderedFluctuationMeasureData)
+    (T0 : ℝ) (z : ℂ) : ℂ :=
+  lowFiniteBoundaryTerm Dzero T0 z + lowFiniteKernelIntegral Dzero T0 z
+
+/-- ⭐ **PROVED — `rfl` bridge to `derivativeSidePartial`.** -/
+lemma lowFirstZeroDerivativeSide_eq_partial
+    (Dzero : OrderedFluctuationMeasureData) (T0 x y T γ : ℝ) :
+    lowFirstZeroDerivativeSide Dzero T0 x y T γ =
+      derivativeSidePartial
+        (fun u => finiteFluctuationPrimitive Dzero T0 u) x y T γ :=
+  rfl
+
+/-- 🌟 **PROVED — derivative-side absolute bound** `≤ 9 y D / T² − 9 y D / γ²`
+under pointwise `|S| ≤ D`, the adaptive regime, and integrability of
+`|S · k'|`. -/
+theorem lowFirstZeroDerivativeSide_abs_le_majorant
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
+    {x y T γ D : ℝ}
+    (hy : 0 < y)
+    (h_reg : 2 * (1 + |x| + y) ≤ T)
+    (hTγ : T ≤ γ)
+    (hD : 0 ≤ D)
+    (hS : ∀ u, T ≤ u → u ≤ γ →
+      |finiteFluctuationPrimitive Dzero T0 u| ≤ D)
+    (hSint : IntervalIntegrable
+              (fun u => |lowFirstZeroIBPIntegrand Dzero T0 x y u|)
+              MeasureTheory.volume T γ) :
+    |lowFirstZeroDerivativeSide Dzero T0 x y T γ|
+      ≤ 9 * y * D / T ^ 2 - 9 * y * D / γ ^ 2 := by
+  unfold lowFirstZeroDerivativeSide
+  have hx_nn : 0 ≤ |x| := abs_nonneg x
+  have hT_pos : 0 < T := by linarith
+  have h_abs_int :
+      |∫ u in T..γ, lowFirstZeroIBPIntegrand Dzero T0 x y u|
+        ≤ ∫ u in T..γ, |lowFirstZeroIBPIntegrand Dzero T0 x y u| :=
+    intervalIntegral.abs_integral_le_integral_abs hTγ
+  have h_pointwise : ∀ u ∈ Set.Icc T γ,
+      |lowFirstZeroIBPIntegrand Dzero T0 x y u| ≤ 18 * y * D / u ^ 3 := by
+    intro u hu
+    obtain ⟨huT, huγ⟩ := hu
+    unfold lowFirstZeroIBPIntegrand
+    rw [abs_mul]
+    have hS_u : |finiteFluctuationPrimitive Dzero T0 u| ≤ D :=
+      hS u huT huγ
+    have h_k_bnd : |pairedCauchyImKernelDeriv x y u| ≤ 18 * y / u ^ 3 :=
+      abs_pairedCauchyImKernelDeriv_le_adaptive_18 hy.le h_reg huT
+    have hu_pos : 0 < u := lt_of_lt_of_le hT_pos huT
+    have h_k_nn : 0 ≤ 18 * y / u ^ 3 := by positivity
+    calc |finiteFluctuationPrimitive Dzero T0 u|
+          * |pairedCauchyImKernelDeriv x y u|
+        ≤ D * (18 * y / u ^ 3) :=
+          mul_le_mul hS_u h_k_bnd (abs_nonneg _) hD
+      _ = 18 * y * D / u ^ 3 := by ring
+  have h_maj_cont : ContinuousOn (fun u : ℝ => 18 * y * D / u ^ 3)
+                      (Set.uIcc T γ) := by
+    rw [Set.uIcc_of_le hTγ]
+    apply ContinuousOn.div continuousOn_const
+      ((continuous_id.pow 3).continuousOn)
+    intro u hu
+    have hu_pos : 0 < u := lt_of_lt_of_le hT_pos hu.1
+    exact pow_ne_zero 3 (ne_of_gt hu_pos)
+  have h_maj_int : IntervalIntegrable (fun u : ℝ => 18 * y * D / u ^ 3)
+                    MeasureTheory.volume T γ :=
+    h_maj_cont.intervalIntegrable
+  have h_int_mono :
+      ∫ u in T..γ, |lowFirstZeroIBPIntegrand Dzero T0 x y u|
+        ≤ ∫ u in T..γ, 18 * y * D / u ^ 3 :=
+    intervalIntegral.integral_mono_on hTγ hSint h_maj_int h_pointwise
+  have h_maj_eval :
+      ∫ u in T..γ, 18 * y * D / u ^ 3
+        = 9 * y * D / T ^ 2 - 9 * y * D / γ ^ 2 :=
+    integral_eighteen_y_D_over_u3 hT_pos hTγ
+  linarith [h_abs_int, h_int_mono, h_maj_eval]
+
+/-- 🌟🌟 **PROVED — closed-form combination** of boundary + derivative
+absolute bounds. Direct composition with
+`slabIBP_sum_le_closedFormFirstZeroErrorBound`. -/
+theorem lowFirstZeroIBP_sum_le_closedForm
+    {Dzero : OrderedFluctuationMeasureData} {T0 x y T γ D : ℝ}
+    (hbdy :
+      |lowFirstZeroBoundaryTerm Dzero T0 x y T| ≤ 8 * y * D / T ^ 2)
+    (hderiv :
+      |lowFirstZeroDerivativeSide Dzero T0 x y T γ|
+        ≤ 9 * y * D / T ^ 2 - 9 * y * D / γ ^ 2) :
+    |lowFirstZeroBoundaryTerm Dzero T0 x y T|
+      + |lowFirstZeroDerivativeSide Dzero T0 x y T γ|
+        ≤ closedFormFirstZeroErrorBound y T γ D :=
+  slabIBP_sum_le_closedFormFirstZeroErrorBound hbdy hderiv
+
+/-- ⭐ **PROVED — `|S(u)| ≤ 1/2` on `[11, 14]`** from `FirstZeroGapForDzero`
+at `γ = 14` and `abs_smoothZeroCountingN0_le_half_on_first_band_14`. -/
+theorem finiteFluctuation_abs_le_half_on_11_14
+    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
+    (Hgap : FirstZeroGapForDzero Dzero T0 14)
+    {u : ℝ} (hu11 : 11 ≤ u) (hu14 : u ≤ 14) :
+    |finiteFluctuationPrimitive Dzero T0 u| ≤ (1 / 2 : ℝ) := by
+  have h_2pi_lt_11 : 2 * Real.pi ≤ 11 := by
+    have : Real.pi < 4 := Real.pi_lt_four
+    linarith
+  have hu_2pi : 2 * Real.pi ≤ u := le_trans h_2pi_lt_11 hu11
+  rw [Hgap.fluct_eq_neg_N0 u hu_2pi hu14, abs_neg]
+  exact abs_smoothZeroCountingN0_le_half_on_first_band_14 hu_2pi hu14
 
 end OverflowResidueRH

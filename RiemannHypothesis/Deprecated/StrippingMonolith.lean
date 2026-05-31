@@ -67,6 +67,7 @@ import RiemannHypothesis.Reduction.HadamardIdentities
 import RiemannHypothesis.Reduction.StieltjesIdentities
 import RiemannHypothesis.XiDecomposition.ErrorBounds
 import RiemannHypothesis.ZeroCounting.Backlund
+import RiemannHypothesis.CauchyKernel.LowerBounds
 import RiemannHypothesis.Deprecated.LegacyNames
 
 -- Style linter suppressions for this deprecated monolith.
@@ -41537,18 +41538,6 @@ noncomputable def LargeTClosedFormDomination.of_scalarHypothesisTwentyTwoFifteen
 --   1. one numeric log check at T = 140 (gap_at_140_nonneg);
 --   2. monotonicity of the gap on [140, ∞) (gap_monotone_from_140).
 
-/-- ⭐ **PROVED — numerics ⟹ scalar (22/15) condition holds for all
-`T ≥ 140`.** -/
-theorem largeTScalarMarginConditionTwentyTwoFifteenths_of_ge_140_from_numerics
-    (N : LargeTScalarMarginNumerics22_15_at_140)
-    {T : ℝ} (hT : 140 ≤ T) :
-    largeTScalarMarginConditionTwentyTwoFifteenths T := by
-  rw [largeTScalarMarginConditionTwentyTwoFifteenths_iff_gap22_15_nonneg]
-  have h140_mem : (140 : ℝ) ∈ Set.Ici (140 : ℝ) := Set.self_mem_Ici
-  have hTmem : T ∈ Set.Ici (140 : ℝ) := Set.mem_Ici.mpr hT
-  have h_mono := N.gap_monotone_from_140 h140_mem hTmem hT
-  linarith [N.gap_at_140_nonneg, h_mono]
-
 /-- ⭐ **PROVED — `LargeTScalarMarginNumerics22_15_at_140` ⟹
 `LargeTScalarMarginHypothesisTwentyTwoFifteenths` at `T0 = 140`.** -/
 noncomputable def LargeTScalarMarginHypothesisTwentyTwoFifteenths.ofNumerics140
@@ -41567,29 +41556,6 @@ noncomputable def LargeTScalarMarginHypothesisTwentyTwoFifteenths.ofNumerics140
 --   * `Real.exp_one_gt_d9 : 2.7182818283 < exp 1` ⇒ 2.71 ≤ exp 1
 --   * `Real.pi_lt_d2     : π < 3.15`              ⇒ 2π < 6.3
 --   * `Real.pi_lt_four   : π < 4`                 ⇒ 22·a > 255π for a ≥ 140
-
-/-- ⭐ **PROVED — full numerics package inhabited unconditionally.**
-
-Both required inputs to `LargeTScalarMarginNumerics22_15_at_140` are now
-discharged in Lean using only standard Mathlib lemmas (`Real.exp_one_lt_d9`,
-`Real.exp_one_gt_d9`, `Real.pi_lt_d2`, `Real.pi_lt_four`, `Real.log_pos`,
-`Real.log_nonneg`, `Real.log_div`, `Real.log_exp`, `Real.log_lt_log`,
-plus elementary algebra). -/
-def proved_numerics_22_15_at_140 : LargeTScalarMarginNumerics22_15_at_140 where
-  gap_at_140_nonneg := scalarGap22_15_at_140_nonneg
-  gap_monotone_from_140 := scalarGap22_15_monotoneOn_Ici_140
-
--- ---------------------------------------------------------------------
--- CLVI: Finite-band model-margin certificate
--- ---------------------------------------------------------------------
--- The smooth density tail bound has a structural floor: ρ(T) → 0 as
--- T → 2π. No constant `c` (even the sharp 8/5) can close the finite
--- band [2π, T₀] using density-tail alone. The full model margin
--- `−Im(cloud + densityTail)` carries cloud margin that *is* finite at
--- `T = 2π`, so the residual band must be discharged at the model level,
--- typically via an interval-arithmetic / SOS certificate.
---
--- This is the named target where that certificate lands.
 
 /-- **Finite-band model-margin certificate.** Captures the small-`T`
 discharge: on the closed interval `[Tmin, Tmax]` (typically `[2π, 140]`
@@ -42350,12 +42316,6 @@ theorem cloudPlusRationalLB_le_negIm_model
 -- ---------------------------------------------------------------------
 -- CLX-assembly: cloudModel im identity + universal slab cert converter
 -- ---------------------------------------------------------------------
-
-/-- ⭐ **PROVED — variant at general `z : ℂ`** via `Complex.re_add_im z`. -/
-theorem cloudModel_neg_im_at (zeros : List ℝ) (z : ℂ) :
-    -(cloudModel zeros z).im = cloudImNegSum zeros z.re z.im := by
-  have h := cloudModel_neg_im zeros z.re z.im
-  rwa [Complex.re_add_im z] at h
 
 /-- ⭐ **PROVED — universal slab cert converter.**
 Given a model decomposition `M` and a real-variable polynomial inequality
@@ -45795,18 +45755,6 @@ lemma smoothTail_ge_const_32_36
   rw [h_y_form]
   exact le_trans h_chain h_base
 
-/-- ⭐ **PROVED — Full scalar cert for `[32, 36]` via 2-piece split.** -/
-lemma scalar_32_36_rat_cert
-    {T : ℝ} (hT32 : 32 ≤ T) (hT36 : T ≤ 36) :
-    (827 / 20 : ℝ) / T^2 ≤ 2 * cloudK_T zeros100ceil T + tailK32_rat T := by
-  by_cases h1 : T ≤ (33 : ℝ)
-  · exact scalar_32_36_piece_lift (by norm_num) (by norm_num) (by norm_num)
-      hT32 h1 scalar_32_36_piece1_num
-  · push Not at h1
-    have h_T_33 : (33 : ℝ) ≤ T := le_of_lt h1
-    exact scalar_32_36_piece_lift (by norm_num) (by norm_num) (by norm_num)
-      h_T_33 hT36 scalar_32_36_piece2_num
-
 /-- ⭐ **PROVED — T-dependent scalar cert (uses real tail).** -/
 lemma scalar_32_36_cert
     {T : ℝ} (hT32 : 32 ≤ T) (hT36 : T ≤ 36) :
@@ -46433,18 +46381,6 @@ theorem hclosed_on_10_140_zeros100ceil_slabCD
   exact closedFormSErrorBoundCD_le_neg_model_im_of_slabSimple
     M hM_zeros nineSlabSimpleCerts_zeros100ceil.poly_80_140
     h80_le hT140 hT_2pi hy hreg
-
-/-- **Closed-form error bound discharged on the finite band.**
-The IBP/Stieltjes-side hypothesis: there's an `error : ℂ → ℂ` whose
-imaginary part is bounded by the slab-specific closed form on all of
-`[10, 140]`. -/
-def closedFormErrorControlledOnFiniteBand (error : ℂ → ℂ) : Prop :=
-  ∀ {z : ℂ} {T : ℝ},
-    10 ≤ T → T ≤ 140 →
-    0 < z.im →
-    2 * (1 + |z.re| + z.im) ≤ T →
-      |(error z).im|
-        ≤ closedFormSErrorBoundCD (slabCD T).1 (slabCD T).2 z.im T
 
 /-- 🌟 **PROVED — Finite-band error margin** via `slabCD`. Direct `le_trans`
 chaining the IBP-side error bound with the slab-side model-margin
@@ -47458,22 +47394,6 @@ lemma smoothCountingPrimitive_self (T : ℝ) :
   unfold smoothCountingPrimitive
   exact intervalIntegral.integral_same
 
-/-- ⭐ **PROVED — `zeroDensityRho` is continuous on `Set.Ioi 0`.** -/
-lemma zeroDensityRho_continuousOn_Ioi :
-    ContinuousOn zeroDensityRho (Set.Ioi 0) :=
-  fun _ hu => (zeroDensityRho_continuousAt hu).continuousWithinAt
-
-/-- ⭐ **PROVED — `zeroDensityRho` is `IntervalIntegrable` on `[T, X]`
-when `0 < T ≤ X`.** Continuity on the compact `[T, X] ⊂ (0, ∞)` gives
-integrability. -/
-lemma zeroDensityRho_intervalIntegrable
-    {T X : ℝ} (hT : 0 < T) (hTX : T ≤ X) :
-    IntervalIntegrable zeroDensityRho MeasureTheory.volume T X := by
-  refine ContinuousOn.intervalIntegrable_of_Icc hTX ?_
-  intro u hu
-  have hu_pos : 0 < u := lt_of_lt_of_le hT hu.1
-  exact (zeroDensityRho_continuousAt hu_pos).continuousWithinAt
-
 /-- ⭐ **PROVED — FTC: `smoothCountingPrimitive T` is differentiable on
 `(0, ∞)` and its derivative is `zeroDensityRho`.** -/
 lemma smoothCountingPrimitive_hasDerivAt
@@ -47519,14 +47439,6 @@ lemma pairedCauchyImKernel_hasDerivAt
     deriv_pairedCauchyImKernel x y u hy
   rw [← h_value]
   exact h_diff.hasDerivAt
-
-/-- ⭐ **PROVED — `pairedCauchyImKernelDeriv` is `IntervalIntegrable`** on
-any window. Direct from continuity. -/
-lemma pairedCauchyImKernelDeriv_intervalIntegrable
-    {y : ℝ} (hy : 0 < y) (x T X : ℝ) :
-    IntervalIntegrable (fun u : ℝ => pairedCauchyImKernelDeriv x y u)
-      MeasureTheory.volume T X :=
-  (pairedCauchyImKernelDeriv_continuous hy x).intervalIntegrable T X
 
 /-- 🌟 **PROVED — SMOOTH FINITE-WINDOW IBP IDENTITY** for the imaginary
 paired-Cauchy kernel against the zero-counting density:
@@ -49077,25 +48989,6 @@ lemma orderedWindow_eventually_atTop
 -- per-term Cauchy bounds) so each step has a small local goal. No
 -- filter, no kernel-body unfolding in a single step.
 
-/-- ⭐ **PROVED — bound on the `-` Cauchy term** (kernel uses `(x-X)`,
-which squares to `(X-x)`, hence equivalent). -/
-lemma cauchy_sub_term_le_tail
-    (x y X : ℝ) (hy : 0 ≤ y) (hX : |x| < X) :
-    y / ((x - X)^2 + y^2) ≤ y / (X - |x|)^2 := by
-  have hsq_eq : (x - X)^2 = (X - x)^2 := by ring
-  rw [hsq_eq]
-  exact div_le_div_of_nonneg_left hy
-    (tailGap_sq_pos_of_abs_lt x X hX) (tailGap_sq_le_sub_den x y X hX)
-
-/-- ⭐ **PROVED — bound on the `+` Cauchy term**. -/
-lemma cauchy_add_term_le_tail
-    (x y X : ℝ) (hy : 0 ≤ y) (hX : |x| < X) :
-    y / ((x + X)^2 + y^2) ≤ y / (X - |x|)^2 := by
-  have hsq_eq : (x + X)^2 = (X + x)^2 := by ring
-  rw [hsq_eq]
-  exact div_le_div_of_nonneg_left hy
-    (tailGap_sq_pos_of_abs_lt x X hX) (tailGap_sq_le_add_den x y X hX)
-
 /-- ⭐ **PROVED — pointwise reciprocal Cauchy term is non-negative.** -/
 lemma reciprocal_quadratic_nonneg (x X y : ℝ) :
     0 ≤ 1 / ((x - X)^2 + y^2) := by positivity
@@ -49366,14 +49259,6 @@ def DerivativeSideConvergesUnderLogEnvelope
 --   `P(u)  := −9y · (C · log u + D + C/2) / u²`   (a primitive)
 -- with `P'(u) = M(u)` for `u > 0`, and `P(X) → 0` as `X → ∞`.
 
-/-- ⭐ **PROVED — majorant is `IntervalIntegrable`** on `[T, X]`. -/
-lemma derivativeSideMajorant_intervalIntegrable
-    (y C D T X : ℝ) (hT : 0 < T) (hTX : T ≤ X) :
-    IntervalIntegrable (fun u => derivativeSideMajorant y C D u)
-      MeasureTheory.volume T X :=
-  ContinuousOn.intervalIntegrable_of_Icc hTX
-    (derivativeSideMajorant_continuousOn_Icc y C D T X hT hTX)
-
 /-- 🌟 **PROVED — FTC for the majorant**:
   `∫_T^X M(u) du = P(X) − P(T)`. -/
 lemma derivativeSideMajorant_integral_eq_sub
@@ -49387,34 +49272,6 @@ lemma derivativeSideMajorant_integral_eq_sub
     have hu_pos : 0 < u := lt_of_lt_of_le hT hu.1
     exact hasDerivAt_derivativeSideMajorantPrimitive y C D u hu_pos
   · exact derivativeSideMajorant_intervalIntegrable y C D T X hT hTX
-
-/-- 🌟 **PROVED — `P(X) → 0`** as `X → ∞`. The primitive splits as
-two terms, each a constant times a vanishing piece (`log X / X²` and
-`1/X²`). -/
-lemma derivativeSideMajorantPrimitive_tendsto_zero
-    (y C D : ℝ) :
-    Tendsto (fun X : ℝ => derivativeSideMajorantPrimitive y C D X)
-      Filter.atTop (𝓝 0) := by
-  unfold derivativeSideMajorantPrimitive
-  -- -9y · (C log X + D + C/2) / X² = (-9yC) · log X/X² + (-9y(D+C/2)) · 1/X²
-  have h_logterm : Tendsto (fun X : ℝ => (-9 * y * C) * (Real.log X / X^2))
-      Filter.atTop (𝓝 ((-9 * y * C) * 0)) :=
-    log_div_sq_tendsto_zero.const_mul (-9 * y * C)
-  have h_constterm : Tendsto (fun X : ℝ => (-9 * y * (D + C/2)) * (1 / X^2))
-      Filter.atTop (𝓝 ((-9 * y * (D + C/2)) * 0)) :=
-    one_div_sq_tendsto_zero.const_mul (-9 * y * (D + C/2))
-  have h_sum : Tendsto (fun X : ℝ =>
-      (-9 * y * C) * (Real.log X / X^2) + (-9 * y * (D + C/2)) * (1 / X^2))
-      Filter.atTop (𝓝 ((-9 * y * C) * 0 + (-9 * y * (D + C/2)) * 0)) :=
-    h_logterm.add h_constterm
-  have h_zero_eq : (-9 * y * C) * 0 + (-9 * y * (D + C/2)) * 0 = 0 := by ring
-  rw [h_zero_eq] at h_sum
-  -- Rewrite our primitive to match the sum's form
-  refine Filter.Tendsto.congr' ?_ h_sum
-  filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with X hX
-  have hX_sq_ne : X^2 ≠ 0 := pow_ne_zero 2 (ne_of_gt hX)
-  field_simp
-  ring
 
 /-- 🌟🌟🌟 **PROVED — `DerivativeSideMajorantConverges`** for any `x`,
   `y`, `T > 0`, `C, D`. The limit is `−P(T)`. Combines FTC + primitive
@@ -53614,7 +53471,7 @@ theorem zeroDensityRho_pairedCauchyKernel_intervalIntegrable_UHP
       MeasureTheory.volume T X := by
   -- ρ continuous on Icc T X (subset of Ioi 0)
   have hρ_real : ContinuousOn zeroDensityRho (Set.Icc T X) := by
-    apply Phase1IBP.zeroDensityRho_continuousOn_Ioi.mono
+    apply zeroDensityRho_continuousOn_Ioi.mono
     intro u hu
     exact lt_of_lt_of_le hTpos hu.1
   have hρ : ContinuousOn (fun u : ℝ => (zeroDensityRho u : ℂ))
@@ -55049,34 +54906,6 @@ noncomputable def highLocalPackage_of_highTErrorControlledAwayFromZeros
 -- Adds:
 --   lowRegion                                           — low-band Prop on z
 --   lowLocalPackage_of_firstZeroDirect                  — Route B low wrapper
-
-/-- 🌟🌟 **PROVED — low-band `LocalXiCloudDensityErrorPackage`** from a
-`FirstZeroDirectBandCertificate` matched to `M.model` on `[2π, 10]`
-and a user-supplied `error` with global decomposition + IBP-side
-`lowTErrorControlled`. Does not inhabit the underlying first-zero
-certificate — that's the genuine analytic obligation. -/
-noncomputable def lowLocalPackage_of_firstZeroDirect
-    (M : CloudDensityTailModelDecomposition)
-    (hmodelAnti : AntiHerglotzUHP M.model)
-    (error : ℂ → ℂ)
-    (hdecomp : ∀ z : ℂ,
-        logDerivativeResponse XiPullback z = M.model z + error z)
-    (F : FirstZeroDirectBandCertificate)
-    (hF_A : F.A = 2 * Real.pi) (hF_B : F.B = 10)
-    (hF_model : F.model = M.model)
-    (hlow : lowTErrorControlled error F.errorBound) :
-    LocalXiCloudDensityErrorPackage where
-  model := M.model
-  error := error
-  region := lowRegion
-  decomp := fun z _ => hdecomp z
-  modelAnti := hmodelAnti
-  errorMargin := by
-    intro z hreg hz
-    obtain ⟨T, hT2pi, hT10, hregime⟩ := hreg
-    exact lowT_errorMargin_of_firstZeroDirect
-      (M := M) (error := error)
-      F hF_A hF_B hF_model hlow hT2pi hT10 hz hregime
 
 /-- 🌟🌟 **PROVED — guarded low-band `LocalXiCloudDensityErrorPackage`.**
 Same shape as `lowLocalPackage_of_firstZeroDirect`, but takes the
@@ -57439,46 +57268,6 @@ theorem zeroDensity_realIntegral_ge_constDensity_finite
 --   tendsto_arctan_shift_atTop                              — atTop limit of shift
 --   cauchy_one_side_tail_integral_tendsto                   — tail Tendsto
 
-/-- 🌟🌟🌟 **PROVED — one-sided Cauchy tail integral converges to
-`π/2 − arctan((T - a)/y)` as `X → ∞`.** Composes the FTC formula
-with the arctan-shift limit. -/
-lemma cauchy_one_side_tail_integral_tendsto
-    (a T : ℝ) {y : ℝ} (hy : 0 < y) :
-    Tendsto
-      (fun X : ℝ => ∫ u in T..X, y / ((u - a) ^ 2 + y ^ 2))
-      Filter.atTop
-      (𝓝 (Real.pi / 2 - Real.arctan ((T - a) / y))) := by
-  have hy_ne : y ≠ 0 := ne_of_gt hy
-  have h_eq : ∀ X : ℝ,
-      (∫ u in T..X, y / ((u - a) ^ 2 + y ^ 2))
-        = Real.arctan ((X - a) / y) - Real.arctan ((T - a) / y) := by
-    intro X
-    exact integral_cauchy_one_side_eq_arctan_sub a T X hy_ne
-  have h_arctan_T : Tendsto (fun _ : ℝ => Real.arctan ((T - a) / y))
-      Filter.atTop (𝓝 (Real.arctan ((T - a) / y))) :=
-    tendsto_const_nhds
-  have h_sub :
-      Tendsto
-        (fun X : ℝ =>
-          Real.arctan ((X - a) / y) - Real.arctan ((T - a) / y))
-        Filter.atTop
-        (𝓝 (Real.pi / 2 - Real.arctan ((T - a) / y))) :=
-    (tendsto_arctan_shift_atTop a hy).sub h_arctan_T
-  exact (h_sub.congr' (Filter.Eventually.of_forall fun X => (h_eq X).symm))
-
--- =====================================================================
--- §CCLXXII-D. Paired kernel tail integral + multiplication by ρ(T)
--- =====================================================================
--- Combines two `cauchy_one_side_tail_integral_tendsto` instances at
--- `a := x` and `a := -x` into the paired `positiveSmoothKernel` tail
--- Tendsto. Then multiplies by the constant `ρ(T)`.
---
--- Adds:
---   cauchy_one_side_intervalIntegrable                       — integrability
---   positiveSmoothKernel_eq_sum_one_sides                    — paired pointwise split
---   positiveSmoothKernel_tail_integral_tendsto               — paired tail Tendsto
---   constDensity_positiveSmoothKernel_tail_tendsto           — × ρ(T) version
-
 /-- 🌟🌟🌟 **PROVED — paired `positiveSmoothKernel` tail integral
 Tendsto.** Sum of two one-sided arctan-shift Tendsto results
 (§CCLXXII-C5) with `a := x` and `a := -x`. -/
@@ -57544,28 +57333,6 @@ theorem constDensity_positiveSmoothKernel_tail_tendsto
 --   div_one_add_sq_le_arctan                  — rational lower bound on `arctan`
 --   arctan_div_lower_rational                 — `y·A/(A²+y²) ≤ arctan(y/A)` form
 
-/-- 🌟🌟 **PROVED — one-sided tail rational lower bound.**
-For `A, y > 0`:
-
-  `y · A / (A² + y²) ≤ π/2 − arctan(A/y)`.
-
-Combines §CCLXXII-F1's complement identity with §CCLXXII-E's
-`arctan_div_lower_rational`. -/
-lemma one_side_tail_lower_rational
-    {A y : ℝ} (hA : 0 < A) (hy : 0 < y) :
-    y * A / (A ^ 2 + y ^ 2) ≤ Real.pi / 2 - Real.arctan (A / y) := by
-  rw [pi_div_two_sub_arctan_shift_eq_arctan_div hA hy]
-  exact arctan_div_lower_rational hA (le_of_lt hy)
-
--- =====================================================================
--- §CCLXXII-F2. Paired arctan-tail rational lower bound
--- =====================================================================
--- Pairs `+|x|` and `-|x|` instances of §CCLXXII-F1. Case-split on the
--- sign of `x` aligns `T ± |x|` with `T ± x` in the arctan arguments.
---
--- Adds:
---   paired_arctan_tail_lower_rational
-
 /-- 🌟🌟🌟 **PROVED — paired arctan-tail rational lower bound.**
 For `y > 0`, `T - |x| > 0`, `T + |x| > 0`:
 
@@ -57615,14 +57382,6 @@ lemma paired_arctan_tail_lower_rational
 --   constDensity_arctanTail_le_zeroDensitySmoothTail_neg_im
 --   HonestSmoothTailRationalLB_twoPi
 
-/-- ⭐ **PROVED — `positiveSmoothKernel` is interval-integrable.** -/
-lemma positiveSmoothKernel_intervalIntegrable
-    {x y : ℝ} (hy : y ≠ 0) (a b : ℝ) :
-    IntervalIntegrable
-      (fun u => positiveSmoothKernel x y u)
-      MeasureTheory.volume a b :=
-  (positiveSmoothKernel_continuous hy).intervalIntegrable a b
-
 /-- ⭐ **PROVED — `ρ · K` is interval-integrable on `[a, b] ⊂ (0, ∞)`.** -/
 lemma zeroDensity_mul_positiveSmoothKernel_intervalIntegrable
     {x y a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hy : y ≠ 0) :
@@ -57631,7 +57390,7 @@ lemma zeroDensity_mul_positiveSmoothKernel_intervalIntegrable
       MeasureTheory.volume a b := by
   refine ContinuousOn.intervalIntegrable_of_Icc hab ?_
   refine ContinuousOn.mul ?_ ((positiveSmoothKernel_continuous hy).continuousOn)
-  exact Phase1IBP.zeroDensityRho_continuousOn_Ioi.mono
+  exact zeroDensityRho_continuousOn_Ioi.mono
     (fun u hu => lt_of_lt_of_le ha hu.1)
 
 /-- 🌟🌟 **PROVED — `∫_T^X` dominated by `∫_{2π}^X` for nonneg integrand.**
@@ -58642,41 +58401,6 @@ abbrev XiLowResidualExplicitData_11_14_half
     (M : CloudDensityTailModelDecomposition) : Prop :=
   XiLowResidualExplicitDataAt 11 14 (1 / 2) M
 
-/-- 📦 **Path B model arithmetic** Prop. Pure rational/log inequality
-on the compact low region. Worst-case margin `≈ 9.7×10⁻³` at
-`(x, y) = (0, 4)`. -/
-abbrev LowExplicitArithmeticBound_11_14_half : Prop :=
-  LowExplicitArithmeticBoundAt 11 14 (1 / 2)
-
--- (unguarded `_of_twoPiModel_lowExplicit_11_14_half` removed —
--- superseded by `_of_twoPiModel_lowExplicit_11_14_halfAwayFromZeros`)
-
--- =====================================================================
--- §CCLXXXI. Extend `smoothZeroCountingN0` half-bound to `[2π, 14]`
--- =====================================================================
--- Path B requires `|N₀(u)| ≤ 1/2` on `[2π, 14]` (since the inner cutoff
--- is `T = 11` and `γ₁ = 14`). The existing `[2π, 10]` infrastructure
--- (`abs_smoothZeroCountingN0_le_half_on_first_band`) covers only up to
--- 10. This section extends it.
---
--- The proof of the new endpoint `smoothZeroCountingN0_at_14_le_half`
--- adapts the `_at_10_le_half` template: replace the `log(5/π) ≤ log 2`
--- trick (which used `5/π < 2`) by the tangent-line bound
--- `log(q) ≤ log 2 + q/2 − 1` (obtained from
--- `Real.log_le_sub_one_of_pos` applied to `q/2`), valid for any `q > 0`,
--- which is sharper near `q = 2`. Numerical margin to `1/2`: ≈ 0.068.
---
--- This section does NOT build the xi↔first-zero bridge — that is a
--- separate analytic step. It only provides the clean monotonicity /
--- endpoint extensions needed downstream.
---
--- Adds:
---   smoothZeroCountingN0_at_14_le_half                   — N₀(14) ≤ 1/2
---   abs_smoothZeroCountingN0_le_half_on_first_band_param — generic [2π, U]
---   abs_smoothZeroCountingN0_le_half_on_first_band_14    — [2π, 14] specialization
---   firstZeroGapSBound_14_half                           — `FirstZeroGapSBound`
---                                                          inhabitant at (γ₁=14, D=1/2)
-
 /-- 🌟🌟 **PROVED — `FirstZeroGapSBound` inhabitant at `(γ₁, D) = (14, 1/2)`.**
 Inhabits the generic first-zero S-bound structure with `N₀ :=
 smoothZeroCountingN0`, `γ₁ := 14`, `D := 1/2`, using
@@ -58870,14 +58594,6 @@ lemma abs_pairedCauchyImKernel_adaptive_8
     nlinarith [h_sq_ge, hy]
   linarith
 
-/-- ⭐ **PROVED — `rfl` bridge to `derivativeSidePartial`.** -/
-lemma lowFirstZeroDerivativeSide_eq_partial
-    (Dzero : OrderedFluctuationMeasureData) (T0 x y T γ : ℝ) :
-    lowFirstZeroDerivativeSide Dzero T0 x y T γ =
-      derivativeSidePartial
-        (fun u => finiteFluctuationPrimitive Dzero T0 u) x y T γ :=
-  rfl
-
 /-- ⭐ **PROVED — boundary absolute bound `≤ 8 y D / T²`** under
 `|S(T)| ≤ D` and the adaptive regime. -/
 theorem lowFirstZeroBoundaryTerm_abs_le
@@ -58901,119 +58617,6 @@ theorem lowFirstZeroBoundaryTerm_abs_le
         mul_le_mul h_k_bnd hS_T (abs_nonneg _) h_k_nn
     _ = 8 * y * D / T ^ 2 := by ring
 
-/-- 🌟 **PROVED — derivative-side absolute bound** `≤ 9 y D / T² − 9 y D / γ²`
-under pointwise `|S| ≤ D`, the adaptive regime, and integrability of
-`|S · k'|`. -/
-theorem lowFirstZeroDerivativeSide_abs_le_majorant
-    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
-    {x y T γ D : ℝ}
-    (hy : 0 < y)
-    (h_reg : 2 * (1 + |x| + y) ≤ T)
-    (hTγ : T ≤ γ)
-    (hD : 0 ≤ D)
-    (hS : ∀ u, T ≤ u → u ≤ γ →
-      |finiteFluctuationPrimitive Dzero T0 u| ≤ D)
-    (hSint : IntervalIntegrable
-              (fun u => |lowFirstZeroIBPIntegrand Dzero T0 x y u|)
-              MeasureTheory.volume T γ) :
-    |lowFirstZeroDerivativeSide Dzero T0 x y T γ|
-      ≤ 9 * y * D / T ^ 2 - 9 * y * D / γ ^ 2 := by
-  unfold lowFirstZeroDerivativeSide
-  have hx_nn : 0 ≤ |x| := abs_nonneg x
-  have hT_pos : 0 < T := by linarith
-  have h_abs_int :
-      |∫ u in T..γ, lowFirstZeroIBPIntegrand Dzero T0 x y u|
-        ≤ ∫ u in T..γ, |lowFirstZeroIBPIntegrand Dzero T0 x y u| :=
-    intervalIntegral.abs_integral_le_integral_abs hTγ
-  have h_pointwise : ∀ u ∈ Set.Icc T γ,
-      |lowFirstZeroIBPIntegrand Dzero T0 x y u| ≤ 18 * y * D / u ^ 3 := by
-    intro u hu
-    obtain ⟨huT, huγ⟩ := hu
-    unfold lowFirstZeroIBPIntegrand
-    rw [abs_mul]
-    have hS_u : |finiteFluctuationPrimitive Dzero T0 u| ≤ D :=
-      hS u huT huγ
-    have h_k_bnd : |pairedCauchyImKernelDeriv x y u| ≤ 18 * y / u ^ 3 :=
-      abs_pairedCauchyImKernelDeriv_le_adaptive_18 hy.le h_reg huT
-    have hu_pos : 0 < u := lt_of_lt_of_le hT_pos huT
-    have h_k_nn : 0 ≤ 18 * y / u ^ 3 := by positivity
-    calc |finiteFluctuationPrimitive Dzero T0 u|
-          * |pairedCauchyImKernelDeriv x y u|
-        ≤ D * (18 * y / u ^ 3) :=
-          mul_le_mul hS_u h_k_bnd (abs_nonneg _) hD
-      _ = 18 * y * D / u ^ 3 := by ring
-  have h_maj_cont : ContinuousOn (fun u : ℝ => 18 * y * D / u ^ 3)
-                      (Set.uIcc T γ) := by
-    rw [Set.uIcc_of_le hTγ]
-    apply ContinuousOn.div continuousOn_const
-      ((continuous_id.pow 3).continuousOn)
-    intro u hu
-    have hu_pos : 0 < u := lt_of_lt_of_le hT_pos hu.1
-    exact pow_ne_zero 3 (ne_of_gt hu_pos)
-  have h_maj_int : IntervalIntegrable (fun u : ℝ => 18 * y * D / u ^ 3)
-                    MeasureTheory.volume T γ :=
-    h_maj_cont.intervalIntegrable
-  have h_int_mono :
-      ∫ u in T..γ, |lowFirstZeroIBPIntegrand Dzero T0 x y u|
-        ≤ ∫ u in T..γ, 18 * y * D / u ^ 3 :=
-    intervalIntegral.integral_mono_on hTγ hSint h_maj_int h_pointwise
-  have h_maj_eval :
-      ∫ u in T..γ, 18 * y * D / u ^ 3
-        = 9 * y * D / T ^ 2 - 9 * y * D / γ ^ 2 :=
-    integral_eighteen_y_D_over_u3 hT_pos hTγ
-  linarith [h_abs_int, h_int_mono, h_maj_eval]
-
-/-- 🌟🌟 **PROVED — closed-form combination** of boundary + derivative
-absolute bounds. Direct composition with
-`slabIBP_sum_le_closedFormFirstZeroErrorBound`. -/
-theorem lowFirstZeroIBP_sum_le_closedForm
-    {Dzero : OrderedFluctuationMeasureData} {T0 x y T γ D : ℝ}
-    (hbdy :
-      |lowFirstZeroBoundaryTerm Dzero T0 x y T| ≤ 8 * y * D / T ^ 2)
-    (hderiv :
-      |lowFirstZeroDerivativeSide Dzero T0 x y T γ|
-        ≤ 9 * y * D / T ^ 2 - 9 * y * D / γ ^ 2) :
-    |lowFirstZeroBoundaryTerm Dzero T0 x y T|
-      + |lowFirstZeroDerivativeSide Dzero T0 x y T γ|
-        ≤ closedFormFirstZeroErrorBound y T γ D :=
-  slabIBP_sum_le_closedFormFirstZeroErrorBound hbdy hderiv
-
--- =====================================================================
--- §CCLXXXII. Path B AwayFromZeros — close the `a/0=0` residue gap end to end
--- =====================================================================
--- The residual route from §CCLVII–§CCLXXX assumes its analytic hypotheses
--- pointwise at every UHP `z` in the relevant band, with no guard against
--- hypothetical zeros of `XiPullback`. Lean's `a / 0 = 0` totalization
--- then forces `xiResidualError M ρ = −M.model ρ` at any such zero, making
--- residual-equality / strict-bound hypotheses unprovable except by first
--- ruling out the zero (which is RH). The fix mirrors §6-bis / §CCL-bis:
--- weaken the public analytic input by an explicit `XiPullback z ≠ 0`
--- guard, and discharge the zero case internally with
--- `errorMargin_at_XiPullback_zero_of_decomp`.
---
--- Adds:
---   XiCanonicalResidualAsTailLimitAwayFromZeros
---   XiHighResidualAsTailLimitAwayFromZeros
---   XiResidualCanonicalFormulaDataAwayFromZeros
---   XiHighResidualFormulaDataAwayFromZeros
---   XiResidualCanonicalFormulaDataAwayFromZeros.of_complex_tendsto
---   XiHighResidualFormulaDataAwayFromZeros.of_complex_tendsto
---   Rcanon_twoPi_of_tailLimitAwayFromZeros
---   XiHighResidualFormulaData_of_tailLimitAwayFromZeros
---   canonicalMidResidual_errorMargin_AwayFromZeros
---   midLocalPackage_of_canonicalResidualFormulaAwayFromZeros
---   highLocalPackage_of_XiHighResidualFormulaDataAwayFromZeros
---   XiLowResidualExplicitDataAtAwayFromZeros
---   XiLowResidualExplicitData_11_14_halfAwayFromZeros
---   XiLowResidualMargin_of_explicitAtAwayFromZeros_and_marginAt
---   XiPullbackAntiHerglotzTarget_of_honestPackages_canonicalMidAwayFromZeros
---   XiPullbackAntiHerglotzTarget_of_honestZeroDensityAwayFromZeros
---   XiPullbackAntiHerglotzTarget_of_twoPiModelAwayFromZeros
---   XiPullbackAntiHerglotzTarget_of_twoPiModel_tailLimitsAwayFromZeros
---   XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicitAtAwayFromZeros
---   XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicitAt_arithAwayFromZeros
---   XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicit_11_14_halfAwayFromZeros
-
 /-! ### Guarded tail-limit structures -/
 
 /-- 📦 **Guarded mid tail-limit.** Same as `XiCanonicalResidualAsTailLimit`
@@ -59036,23 +58639,6 @@ structure XiCanonicalResidualAsTailLimitAwayFromZeros
           complexDensityTailPartial pairedCauchyComplexKernelTrue
             (fun u => finiteFluctuationPrimitive Dzero T0 u)
             (canonicalAdaptiveT z) X z)
-        Filter.atTop
-        (𝓝 (xiResidualError M z))
-
-/-- 📦 **Guarded high tail-limit.** -/
-structure XiHighResidualAsTailLimitAwayFromZeros
-    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
-    (M : CloudDensityTailModelDecomposition) : Prop where
-  tendsto_high :
-    ∀ {z : ℂ} {T : ℝ},
-      140 ≤ T → 0 < z.im →
-      2 * (1 + |z.re| + z.im) ≤ T →
-      XiPullback z ≠ 0 →
-      Tendsto
-        (fun X : ℝ =>
-          complexDensityTailPartial pairedCauchyComplexKernelTrue
-            (fun u => finiteFluctuationPrimitive Dzero T0 u)
-            T X z)
         Filter.atTop
         (𝓝 (xiResidualError M z))
 
@@ -59460,17 +59046,6 @@ noncomputable def highLocalPackage_of_XiHighResidualFormulaDataAwayFromZeros
       Dzero T0 hT0_pos hT0_le_140 M hHighLog H.residual_im_eq_highTail)
 
 /-! ### Guarded low explicit data + bridge to (unguarded) `XiLowResidualMargin` -/
-
-/-- 📦 **Guarded parameterized low explicit data.** Same as
-`XiLowResidualExplicitDataAt` but only at `XiPullback z ≠ 0`. -/
-structure XiLowResidualExplicitDataAtAwayFromZeros
-    (T gamma1 D : ℝ)
-    (M : CloudDensityTailModelDecomposition) : Prop where
-  residual_bound :
-    ∀ z : ℂ,
-      lowCompactRegion z →
-      XiPullback z ≠ 0 →
-      |(xiResidualError M z).im| ≤ lowResidualExplicitBoundAt T gamma1 D z
 
 /-- 📦 **Path B guarded xi-side residual bound.** -/
 abbrev XiLowResidualExplicitData_11_14_halfAwayFromZeros
@@ -59885,20 +59460,6 @@ structure XiLowResidualFiniteIBPDomination
         ≤ |lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11|
           + |lowFirstZeroDerivativeSide Dzero T0 z.re z.im 11 14|
 
-/-- ⭐ **PROVED — `|S(u)| ≤ 1/2` on `[11, 14]`** from `FirstZeroGapForDzero`
-at `γ = 14` and `abs_smoothZeroCountingN0_le_half_on_first_band_14`. -/
-theorem finiteFluctuation_abs_le_half_on_11_14
-    {Dzero : OrderedFluctuationMeasureData} {T0 : ℝ}
-    (Hgap : FirstZeroGapForDzero Dzero T0 14)
-    {u : ℝ} (hu11 : 11 ≤ u) (hu14 : u ≤ 14) :
-    |finiteFluctuationPrimitive Dzero T0 u| ≤ (1 / 2 : ℝ) := by
-  have h_2pi_lt_11 : 2 * Real.pi ≤ 11 := by
-    have : Real.pi < 4 := Real.pi_lt_four
-    linarith
-  have hu_2pi : 2 * Real.pi ≤ u := le_trans h_2pi_lt_11 hu11
-  rw [Hgap.fluct_eq_neg_N0 u hu_2pi hu14, abs_neg]
-  exact abs_smoothZeroCountingN0_le_half_on_first_band_14 hu_2pi hu14
-
 /-- 🌟🌟🌟 **PROVED — `XiResidualLowIBPRepresentationAt 11 14 (1/2)` from
 the minimal new interface.** Mechanical closure consuming:
 * `Hdom` — xi residual ≤ |boundary| + |deriv| (xi explicit-formula step);
@@ -60076,16 +59637,6 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowBridge_11_14_halfAwayFromZ
       Dzero T0 HlowBridge)
     HlowArith
 
-/-- 📦 **Guarded `XiResidualLowIBPRepresentationAt`.** -/
-structure XiResidualLowIBPRepresentationAtAwayFromZeros
-    (T gamma1 D : ℝ) (M : CloudDensityTailModelDecomposition) : Prop where
-  residual_low_ibp :
-    ∀ z : ℂ,
-      lowCompactRegion z →
-      XiPullback z ≠ 0 →
-      |(xiResidualError M z).im|
-        ≤ closedFormFirstZeroErrorBound z.im T gamma1 D
-
 /-- ⭐ **PROVED — guarded explicit data from guarded IBP representation.** -/
 theorem XiLowResidualExplicitDataAtAwayFromZeros_of_lowIBPAt
     {T gamma1 D : ℝ} {M : CloudDensityTailModelDecomposition}
@@ -60137,18 +59688,6 @@ theorem XiPullbackAntiHerglotzTarget_of_twoPiModel_lowIBP_11_14_halfAwayFromZero
     Hcanon_tailLimit Hhigh_tailLimit
     (XiLowResidualExplicitData_11_14_halfAwayFromZeros_of_lowIBP HlowIBP)
     HlowArith
-
-/-- 📦 **Guarded `XiLowResidualFiniteIBPDomination`.** -/
-structure XiLowResidualFiniteIBPDominationAwayFromZeros
-    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
-    (M : CloudDensityTailModelDecomposition) : Prop where
-  residual_le_finite_ibp :
-    ∀ z : ℂ,
-      lowCompactRegion z →
-      XiPullback z ≠ 0 →
-      |(xiResidualError M z).im|
-        ≤ |lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11|
-          + |lowFirstZeroDerivativeSide Dzero T0 z.re z.im 11 14|
 
 /-- 🌟🌟🌟 **PROVED — guarded bounded-IBP representation from guarded
 domination + gap + integrability.** -/
@@ -60307,7 +59846,7 @@ lemma smoothCountingPrimitive_eq_N0_diff
     exact hasDerivAt_smoothZeroCountingN0
       (lt_of_lt_of_le hT0 hv.1)
   have h_int : IntervalIntegrable zeroDensityRho MeasureTheory.volume T0 u :=
-    Phase1IBP.zeroDensityRho_intervalIntegrable hT0 hT0u
+    zeroDensityRho_intervalIntegrable hT0 hT0u
   exact intervalIntegral.integral_eq_sub_of_hasDerivAt h_deriv h_int
 
 /-- ⭐ **PROVED — finite fluctuation equals the actual `concreteS`
@@ -61171,26 +60710,6 @@ theorem simpleCloudSumNorm_zeros100ceil_lower_bound
 -- `5/29` is the uniform LB for the kernel factor (equality at `(0, 4)`);
 -- `259/3586` is the rational LB for `ρ(10)` via Padé `log(5/π) ≥ 74/163`
 -- and `1/(2π) ≥ 7/44`.
-
-/-- 🌟 **PROVED — `ρ(10) ≥ 259/3586`.** -/
-theorem zeroDensityRho_10_ge_259_div_3586 :
-    (259 / 3586 : ℝ) ≤ zeroDensityRho 10 := by
-  have h_eq : (10 : ℝ) / (2 * Real.pi) = 5 / Real.pi := by ring
-  have h_inv : (7 / 44 : ℝ) ≤ 1 / (2 * Real.pi) :=
-    one_div_two_pi_ge_seven_fortyfour
-  have h_log : (74 / 163 : ℝ) ≤ Real.log (5 / Real.pi) :=
-    log_5_div_pi_ge_74_div_163
-  have h_44_nn : (0 : ℝ) ≤ (74 / 163 : ℝ) := by norm_num
-  have h_inv_nn : (0 : ℝ) ≤ 1 / (2 * Real.pi) := by
-    have h2pi_pos : (0 : ℝ) < 2 * Real.pi := by linarith [Real.pi_pos]
-    positivity
-  calc (259 / 3586 : ℝ)
-      = (7 / 44) * (74 / 163) := by norm_num
-    _ ≤ (1 / (2 * Real.pi)) * Real.log (5 / Real.pi) :=
-        mul_le_mul h_inv h_log h_44_nn h_inv_nn
-    _ = zeroDensityRho 10 := by
-        unfold zeroDensityRho
-        rw [h_eq]
 
 /-- 🌟🌟 **PROVED — uniform smooth lower bound** on the low compact
 region: `smoothLBConst ≤ smoothTailRationalLowerBoundAbsNorm z.re z.im 10`. -/
@@ -64314,14 +63833,6 @@ theorem ClassicalPathBStieltjesInputsAFZ.of_mid_high_lowContribution
 -- Lifts the real boundary term and complex integral into named
 -- complex-valued helpers whose `.im` recovers `lowFiniteFluctuationContribution`.
 
-/-- ⭐ **PROVED — `lowFiniteBoundaryTerm.im` = real boundary value.** -/
-lemma lowFiniteBoundaryTerm_im
-    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ) (z : ℂ) :
-    (lowFiniteBoundaryTerm Dzero T0 z).im
-      = lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11 := by
-  unfold lowFiniteBoundaryTerm
-  simp
-
 /-- ⭐ **PROVED — sum's `.im` matches `lowFiniteFluctuationContribution`.** -/
 lemma lowFiniteBoundary_add_kernelIntegral_im
     (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ) (z : ℂ) :
@@ -64447,13 +63958,6 @@ theorem StieltjesLowEqualityAFZ.of_lowZeroSumFormula
 -- Names the two-term residual `boundary + integral` as a single
 -- analytic quantity. Used to phrase the cleanest residual equality
 -- target.
-
-/-- **Low Stieltjes residual model**: the sum of boundary and kernel
-integral on `[11, 14]`. -/
-noncomputable def lowFiniteStieltjesResidualModel
-    (Dzero : OrderedFluctuationMeasureData)
-    (T0 : ℝ) (z : ℂ) : ℂ :=
-  lowFiniteBoundaryTerm Dzero T0 z + lowFiniteKernelIntegral Dzero T0 z
 
 /-- ⭐ **PROVED — `rfl` unfold of `lowFiniteStieltjesResidualModel`.** -/
 theorem lowFiniteStieltjesResidualModel_eq
@@ -65634,43 +65138,6 @@ noncomputable def HadamardProductLUCOnXiNonzeroData.of_LUCLogDerivData
       intro s hs
       exact Hluc.logDeriv_eq_tsum s (h_region s hs) }
 
-/-- 🌟🌟🌟🌟 **PROVED — assemble Path B Hadamard inputs from finite
-derivative convergence.**
-
-This is the sharper Hadamard front door: instead of assuming the
-log-derivative interchange as `HadamardProductLUCOnXiNonzeroData`, it
-derives that interface from finite product derivative convergence,
-locally-uniform product convergence, the zero-system equation, and the
-Hadamard factorization identity. -/
-noncomputable def ClassicalPathBAnalyticInputs.of_finiteDerivativeHadamard_packages_onXiNonzero
-    {ι : Type} {zeroLoc : ι → ℂ} {prefactor : ℂ → ℂ}
-    {Hex : HadamardFiniteExhaustion zeroLoc}
-    (Hzero : ∀ i : ι, completedXiFunction (zeroLoc i) = 0)
-    (Hinv : HadamardZeroInvSqSummability zeroLoc)
-    (Hderiv : HadamardFiniteDerivativeLimitData zeroLoc Hex)
-    (Hregion :
-      ∀ s : ℂ, completedXiFunction s ≠ 0 → s ∈ Hderiv.region)
-    (HlucProduct :
-      TendstoLocallyUniformlyOn
-        (fun F : Finset ι => fun s : ℂ =>
-          indexedFiniteHadamardProduct zeroLoc F s)
-        (infiniteHadamardProduct zeroLoc)
-        Filter.atTop
-        Hderiv.region)
-    (Hdiff :
-      ∀ s ∈ Hderiv.region,
-        DifferentiableAt ℂ (infiniteHadamardProduct zeroLoc) s)
-    (Hfact : CompletedXiHadamardFactorizationData zeroLoc prefactor)
-    (Hpref : CompletedXiHadamardPrefactorData prefactor) :
-    ClassicalPathBAnalyticInputs ι :=
-  ClassicalPathBAnalyticInputs.of_hadamard_packages_onXiNonzero
-    Hzero
-    Hinv
-    (HadamardProductLUCOnXiNonzeroData.of_finiteDerivativeLimitData
-      Hinv Hderiv Hregion HlucProduct Hdiff Hzero Hfact)
-    Hfact
-    Hpref
-
 /-- 🌟🌟🌟 **PROVED — concrete completed-ξ Hadamard inputs from
 arbitrary-region LUC data whose region covers `{ξ ≠ 0}`.** The
 no-collision condition is discharged from the concrete zero system. -/
@@ -66344,35 +65811,6 @@ zero in the norm-ceiling shell `Nat.ceil ‖ρ‖ = n` contributes at most
 gives shell mass `≤ canonicalShellCard n / (n-1)^2`.  A Riemann–von Mangoldt
 annular bound `canonicalShellCard n = O(log n)` then makes the total mass
 summable, because `log n / (n-1)^2` is summable. -/
-
-/-- 🌟🌟 **PROVED — shell inverse-square mass is dominated by the shell zero
-count times the inner-radius inverse square.**
-
-For `n ≥ 2`, summing the pointwise bound `(‖ρ‖^2)⁻¹ ≤ (n-1)^{-2}` over the
-finite shell gives `canonicalShellInvSqMass n ≤ canonicalShellCard n · (n-1)^{-2}`. -/
-theorem canonicalShellInvSqMass_le_card_mul (n : ℕ) (hn : 2 ≤ n) :
-    canonicalShellInvSqMass n
-      ≤ (canonicalShellCard n : ℝ) * (((n - 1 : ℕ) : ℝ) ^ 2)⁻¹ := by
-  classical
-  unfold canonicalShellInvSqMass canonicalShellCard
-  haveI : Fintype {i : EntireXiNonzeroZeroIndex //
-      Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n} :=
-    (entireXiCanonicalZeroNormCeilFiberFinite n).fintype
-  rw [tsum_fintype, Nat.card_eq_fintype_card]
-  calc
-    ∑ i : {i : EntireXiNonzeroZeroIndex //
-        Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n},
-        (‖concreteEntireXiZeroSystem.zeroLoc i‖ ^ 2)⁻¹
-      ≤ ∑ _i : {i : EntireXiNonzeroZeroIndex //
-          Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n},
-          (((n - 1 : ℕ) : ℝ) ^ 2)⁻¹ := by
-        apply Finset.sum_le_sum
-        intro i _
-        exact entireXiCanonicalZeroNormCeilFiber_invSq_le_pred hn i.2
-    _ = (Fintype.card {i : EntireXiNonzeroZeroIndex //
-          Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n} : ℝ)
-            * (((n - 1 : ℕ) : ℝ) ^ 2)⁻¹ := by
-        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
 /-- 🌟🌟🌟 **PROVED — a logarithmic shell-count bound yields canonical
 inverse-square shell-mass summability.**

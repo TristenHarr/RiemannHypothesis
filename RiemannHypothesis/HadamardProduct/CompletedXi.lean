@@ -560,4 +560,41 @@ noncomputable def ConcreteCompletedXiHadamardInputs.of_finiteDerivativeLimitData
     Hfact
     Hpref
 
+/-- 🌟🌟🌟🌟 **PROVED — assemble Path B Hadamard inputs from finite
+derivative convergence.**
+
+This is the sharper Hadamard front door: instead of assuming the
+log-derivative interchange as `HadamardProductLUCOnXiNonzeroData`, it
+derives that interface from finite product derivative convergence,
+locally-uniform product convergence, the zero-system equation, and the
+Hadamard factorization identity. -/
+noncomputable def ClassicalPathBAnalyticInputs.of_finiteDerivativeHadamard_packages_onXiNonzero
+    {ι : Type} {zeroLoc : ι → ℂ} {prefactor : ℂ → ℂ}
+    {Hex : HadamardFiniteExhaustion zeroLoc}
+    (Hzero : ∀ i : ι, completedXiFunction (zeroLoc i) = 0)
+    (Hinv : HadamardZeroInvSqSummability zeroLoc)
+    (Hderiv : HadamardFiniteDerivativeLimitData zeroLoc Hex)
+    (Hregion :
+      ∀ s : ℂ, completedXiFunction s ≠ 0 → s ∈ Hderiv.region)
+    (HlucProduct :
+      TendstoLocallyUniformlyOn
+        (fun F : Finset ι => fun s : ℂ =>
+          indexedFiniteHadamardProduct zeroLoc F s)
+        (infiniteHadamardProduct zeroLoc)
+        Filter.atTop
+        Hderiv.region)
+    (Hdiff :
+      ∀ s ∈ Hderiv.region,
+        DifferentiableAt ℂ (infiniteHadamardProduct zeroLoc) s)
+    (Hfact : CompletedXiHadamardFactorizationData zeroLoc prefactor)
+    (Hpref : CompletedXiHadamardPrefactorData prefactor) :
+    ClassicalPathBAnalyticInputs ι :=
+  ClassicalPathBAnalyticInputs.of_hadamard_packages_onXiNonzero
+    Hzero
+    Hinv
+    (HadamardProductLUCOnXiNonzeroData.of_finiteDerivativeLimitData
+      Hinv Hderiv Hregion HlucProduct Hdiff Hzero Hfact)
+    Hfact
+    Hpref
+
 end OverflowResidueRH

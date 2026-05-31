@@ -3,11 +3,13 @@ Copyright (c) 2026 Tristen Harr. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tristen Harr
 -/
-import Mathlib.Data.Complex.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.Complex.Norm
 import RiemannHypothesis.ExplicitFormula.IntegrationByParts
+import RiemannHypothesis.ExplicitFormula.Stieltjes
 import RiemannHypothesis.XiDecomposition.Model
+import RiemannHypothesis.XiDecomposition.Residual
+import RiemannHypothesis.XiDecomposition.ErrorBounds
 
 /-!
 # High-height region of the explicit-formula error band
@@ -32,6 +34,8 @@ admissible adaptive-`T` witness, the closed-form high-`T` bound, and the
 namespace OverflowResidueRH
 
 open Complex
+open Filter
+open scoped Topology
 
 /-- **High-region predicate.** The complement (within the open upper
 half-plane) of the adaptive mid-band: equivalent to
@@ -163,5 +167,22 @@ lemma upperHalfPoint_add_real_norm_ge_half
     rw [h_re] at this
     exact this
   linarith
+
+/-- 📦 **Guarded high tail-limit.** -/
+structure XiHighResidualAsTailLimitAwayFromZeros
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
+    (M : CloudDensityTailModelDecomposition) : Prop where
+  tendsto_high :
+    ∀ {z : ℂ} {T : ℝ},
+      140 ≤ T → 0 < z.im →
+      2 * (1 + |z.re| + z.im) ≤ T →
+      XiPullback z ≠ 0 →
+      Tendsto
+        (fun X : ℝ =>
+          complexDensityTailPartial pairedCauchyComplexKernelTrue
+            (fun u => finiteFluctuationPrimitive Dzero T0 u)
+            T X z)
+        Filter.atTop
+        (𝓝 (xiResidualError M z))
 
 end OverflowResidueRH

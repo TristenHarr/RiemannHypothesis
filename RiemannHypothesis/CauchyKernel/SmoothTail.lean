@@ -8,6 +8,8 @@ import RiemannHypothesis.ZeroCounting.SmoothMainTerm
 
 namespace OverflowResidueRH
 
+open Filter Topology
+
 /-- **Positive smooth kernel** — the absolute-value form of the paired
 Cauchy kernel's imaginary part. Manifestly nonneg for `y > 0`. -/
 noncomputable def positiveSmoothKernel (x y u : ℝ) : ℝ :=
@@ -687,5 +689,53 @@ lemma zeroDensity_mul_positiveSmoothKernel_nonneg
   mul_nonneg
     (zeroDensityRho_nonneg_of_ge_two_pi hu)
     (positiveSmoothKernel_nonneg hy)
+
+/-- 🌟🌟🌟 **PROVED — one-sided Cauchy tail integral converges to
+`π/2 − arctan((T - a)/y)` as `X → ∞`.** Composes the FTC formula
+with the arctan-shift limit. -/
+lemma cauchy_one_side_tail_integral_tendsto
+    (a T : ℝ) {y : ℝ} (hy : 0 < y) :
+    Tendsto
+      (fun X : ℝ => ∫ u in T..X, y / ((u - a) ^ 2 + y ^ 2))
+      Filter.atTop
+      (𝓝 (Real.pi / 2 - Real.arctan ((T - a) / y))) := by
+  have hy_ne : y ≠ 0 := ne_of_gt hy
+  have h_eq : ∀ X : ℝ,
+      (∫ u in T..X, y / ((u - a) ^ 2 + y ^ 2))
+        = Real.arctan ((X - a) / y) - Real.arctan ((T - a) / y) := by
+    intro X
+    exact integral_cauchy_one_side_eq_arctan_sub a T X hy_ne
+  have h_arctan_T : Tendsto (fun _ : ℝ => Real.arctan ((T - a) / y))
+      Filter.atTop (𝓝 (Real.arctan ((T - a) / y))) :=
+    tendsto_const_nhds
+  have h_sub :
+      Tendsto
+        (fun X : ℝ =>
+          Real.arctan ((X - a) / y) - Real.arctan ((T - a) / y))
+        Filter.atTop
+        (𝓝 (Real.pi / 2 - Real.arctan ((T - a) / y))) :=
+    (tendsto_arctan_shift_atTop a hy).sub h_arctan_T
+  exact (h_sub.congr' (Filter.Eventually.of_forall fun X => (h_eq X).symm))
+
+/-- 🌟🌟 **PROVED — one-sided tail rational lower bound.**
+For `A, y > 0`:
+
+  `y · A / (A² + y²) ≤ π/2 − arctan(A/y)`.
+
+Combines §CCLXXII-F1's complement identity with §CCLXXII-E's
+`arctan_div_lower_rational`. -/
+lemma one_side_tail_lower_rational
+    {A y : ℝ} (hA : 0 < A) (hy : 0 < y) :
+    y * A / (A ^ 2 + y ^ 2) ≤ Real.pi / 2 - Real.arctan (A / y) := by
+  rw [pi_div_two_sub_arctan_shift_eq_arctan_div hA hy]
+  exact arctan_div_lower_rational hA (le_of_lt hy)
+
+/-- ⭐ **PROVED — `positiveSmoothKernel` is interval-integrable.** -/
+lemma positiveSmoothKernel_intervalIntegrable
+    {x y : ℝ} (hy : y ≠ 0) (a b : ℝ) :
+    IntervalIntegrable
+      (fun u => positiveSmoothKernel x y u)
+      MeasureTheory.volume a b :=
+  (positiveSmoothKernel_continuous hy).intervalIntegrable a b
 
 end OverflowResidueRH
