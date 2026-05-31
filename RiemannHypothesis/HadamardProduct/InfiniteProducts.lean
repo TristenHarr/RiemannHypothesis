@@ -186,4 +186,16 @@ theorem deriv_indexedFiniteHadamardProduct_eq_response
   rw [logDerivativeResponse_indexedFiniteHadamardProduct hρ hs]
   exact deriv_indexedFiniteHadamardProduct hρ hs
 
+/-- 🌟🌟 **PROVED — the infinite Hadamard product vanishes at every
+indexed zero.** This discharges the zero-side of the quotient
+factorization data directly from the canonical genus-one factor. -/
+theorem infiniteHadamardProduct_eq_zero_at_zeroLoc
+    {ι : Type*} {zeroLoc : ι → ℂ}
+    (hzero : ∀ i : ι, zeroLoc i ≠ 0)
+    (i : ι) :
+    infiniteHadamardProduct zeroLoc (zeroLoc i) = 0 := by
+  unfold infiniteHadamardProduct
+  exact tprod_of_exists_eq_zero
+    ⟨i, hadamardGenus1Factor_self_eq_zero (hzero i)⟩
+
 end OverflowResidueRH

@@ -63,4 +63,13 @@ theorem errorMargin_at_XiPullback_zero_of_decomp
   rw [him]
   exact le_of_eq (abs_of_nonneg hnonneg)
 
+/-- ⭐ **PROVED — decomposition is definitional for the canonical
+residual.** -/
+theorem xiResidualError_decomp
+    (M : CloudDensityTailModelDecomposition) (z : ℂ) :
+    logDerivativeResponse XiPullback z =
+      M.model z + xiResidualError M z := by
+  unfold xiResidualError
+  ring
+
 end OverflowResidueRH

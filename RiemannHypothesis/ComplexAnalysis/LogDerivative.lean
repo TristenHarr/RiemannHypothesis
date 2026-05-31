@@ -983,4 +983,49 @@ lemma pade_rational_lb_at_5_div_pi :
   rw [le_div_iff₀ h_5_plus_pi_pos]
   linarith
 
+/-- ⭐ **PROVED — `log(5/π) ≥ 74/163`.** -/
+lemma log_5_div_pi_ge_74_div_163 :
+    (74 / 163 : ℝ) ≤ Real.log (5 / Real.pi) :=
+  le_trans pade_rational_lb_at_5_div_pi pade_log_5_div_pi
+
+/-- 🌟🌟 **PROVED — FTC for the one-sided Cauchy kernel.**
+`∫_T^X y / ((u - a)² + y²) du = arctan((X - a)/y) − arctan((T - a)/y)`. -/
+lemma integral_cauchy_one_side_eq_arctan_sub
+    (a T X : ℝ) {y : ℝ} (hy : y ≠ 0) :
+    (∫ u in T..X, y / ((u - a) ^ 2 + y ^ 2))
+      = Real.arctan ((X - a) / y) - Real.arctan ((T - a) / y) := by
+  apply intervalIntegral.integral_eq_sub_of_hasDerivAt
+  · intro u _
+    exact hasDerivAt_arctan_shift_div a hy u
+  · -- The integrand is continuous, hence interval-integrable
+    have h_cont : Continuous (fun u : ℝ => y / ((u - a) ^ 2 + y ^ 2)) := by
+      refine continuous_const.div ?_ ?_
+      · exact ((continuous_id.sub continuous_const).pow 2).add continuous_const
+      · intro u
+        have h1 : (0 : ℝ) ≤ (u - a) ^ 2 := sq_nonneg _
+        have h2 : (0 : ℝ) < y ^ 2 := by positivity
+        linarith
+    exact h_cont.intervalIntegrable T X
+
+/-- 🌟🌟🌟 **PROVED — CLV-shaped rational lower bound on `arctan (y/A)`.**
+For `A > 0`, `y ≥ 0`:
+
+  `y · A / (A² + y²) ≤ arctan (y / A)`.
+
+Direct application of `div_one_add_sq_le_arctan` at `s := y/A` after
+the algebraic identity `(y/A)/(1+(y/A)²) = yA/(A²+y²)`. -/
+lemma arctan_div_lower_rational
+    {A y : ℝ} (hA : 0 < A) (hy : 0 ≤ y) :
+    y * A / (A ^ 2 + y ^ 2) ≤ Real.arctan (y / A) := by
+  have hA_ne : A ≠ 0 := ne_of_gt hA
+  have h_div_nn : 0 ≤ y / A := div_nonneg hy (le_of_lt hA)
+  have h_base : (y / A) / (1 + (y / A) ^ 2) ≤ Real.arctan (y / A) :=
+    div_one_add_sq_le_arctan h_div_nn
+  have h_alg : (y / A) / (1 + (y / A) ^ 2) = y * A / (A ^ 2 + y ^ 2) := by
+    have hA_sq_pos : 0 < A ^ 2 := by positivity
+    have hAy_sq_pos : 0 < A ^ 2 + y ^ 2 := by positivity
+    field_simp
+  rw [h_alg] at h_base
+  exact h_base
+
 end OverflowResidueRH

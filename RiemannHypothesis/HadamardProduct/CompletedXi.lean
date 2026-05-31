@@ -491,4 +491,73 @@ noncomputable def ConcreteCompletedXiHadamardInputs.toClassicalAnalyticInputs
   · exact H.prefactorData.differentiable_at_nonzero
   · exact H.prefactorData.nonzero_at_nonzero
 
+/-- 🌟🌟🌟 **PROVED — `ClassicalPathBAnalyticInputs` from the Hadamard
+packages, with the ξ-nonzero LUC data and the zero-system equation.** The
+no-collision side condition is discharged from the zero-system equation
+`completedXiFunction (zeroLoc i) = 0`. -/
+noncomputable def ClassicalPathBAnalyticInputs.of_hadamard_packages_onXiNonzero
+    {ι : Type} {zeroLoc : ι → ℂ} {prefactor : ℂ → ℂ}
+    (Hzero : ∀ i : ι, completedXiFunction (zeroLoc i) = 0)
+    (Hinv : HadamardZeroInvSqSummability zeroLoc)
+    (Hluc : HadamardProductLUCOnXiNonzeroData zeroLoc)
+    (Hfact : CompletedXiHadamardFactorizationData zeroLoc prefactor)
+    (Hpref : CompletedXiHadamardPrefactorData prefactor) :
+    ClassicalPathBAnalyticInputs ι :=
+  ClassicalPathBAnalyticInputs.of_hadamard_packages
+    Hinv
+    Hluc.toLUCLogDerivData
+    (by
+      intro s hs
+      exact hs)
+    (by
+      intro s hs i hsi
+      apply hs
+      rw [hsi]
+      exact Hzero i)
+    Hfact
+    Hpref
+
+/-- 🌟🌟🌟🌟 **PROVED — concrete completed-ξ Hadamard inputs from finite
+derivative convergence.**
+
+The generic LUC/log-derivative package is now obtained internally from
+finite truncation derivative convergence, the completed-ξ zero system,
+and the Hadamard factorization. -/
+noncomputable def ConcreteCompletedXiHadamardInputs.of_finiteDerivativeLimitData
+    {ι : Type}
+    (HZ : ConcreteCompletedXiZeroSystem ι)
+    (prefactor : ℂ → ℂ)
+    (Hdist : CompletedXiZeroInvSqDistribution HZ)
+    {Hex : HadamardFiniteExhaustion HZ.zeroLoc}
+    (Hderiv : HadamardFiniteDerivativeLimitData HZ.zeroLoc Hex)
+    (Hregion :
+      ∀ s : ℂ, completedXiFunction s ≠ 0 → s ∈ Hderiv.region)
+    (HlucProduct :
+      TendstoLocallyUniformlyOn
+        (fun F : Finset ι => fun s : ℂ =>
+          indexedFiniteHadamardProduct HZ.zeroLoc F s)
+        (infiniteHadamardProduct HZ.zeroLoc)
+        Filter.atTop
+        Hderiv.region)
+    (Hdiff :
+      ∀ s ∈ Hderiv.region,
+        DifferentiableAt ℂ (infiniteHadamardProduct HZ.zeroLoc) s)
+    (Hfact : ConcreteCompletedXiHadamardFactorization HZ prefactor)
+    (Hpref : ConcreteCompletedXiHadamardPrefactor prefactor) :
+    ConcreteCompletedXiHadamardInputs ι :=
+  ConcreteCompletedXiHadamardInputs.of_lucOnXiNonzero
+    HZ
+    prefactor
+    Hdist
+    (HadamardProductLUCOnXiNonzeroData.of_finiteDerivativeLimitData
+      Hdist.toHadamardZeroInvSqSummability
+      Hderiv
+      Hregion
+      HlucProduct
+      Hdiff
+      HZ.zeroLoc_is_zero
+      Hfact.toFactorizationData)
+    Hfact
+    Hpref
+
 end OverflowResidueRH

@@ -8,6 +8,8 @@ import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Topology.Order.Basic
 import RiemannHypothesis.ComplexAnalysis.AntiHerglotz
 import RiemannHypothesis.CauchyKernel.Basic
+import RiemannHypothesis.CauchyKernel.FiniteCloud
+import RiemannHypothesis.CauchyKernel.SmoothTail
 import RiemannHypothesis.ZeroCounting.SmoothMainTerm
 
 /-!
@@ -271,5 +273,102 @@ lemma linearDensityTail100_neg_im (z : ℂ) :
   unfold linearDensityTail100
   simp [Complex.mul_im, Complex.neg_im, Complex.I_re, Complex.I_im,
         Complex.ofReal_re, Complex.ofReal_im]
+
+/-- ⭐ **PROVED — `-(cloudModel zeros z).im = cloudImNegSum zeros x y`**
+at `z = x + i·y`. List induction over `zeros` reducing to the paired
+single-pole identity `paired_cauchy_kernel_im_eq`. -/
+theorem cloudModel_neg_im (zeros : List ℝ) (x y : ℝ) :
+    -(cloudModel zeros ((x : ℂ) + (y : ℂ) * Complex.I)).im
+      = cloudImNegSum zeros x y := by
+  induction zeros with
+  | nil =>
+    simp [cloudModel, cloudImNegSum]
+  | cons g rest ih =>
+    have hL :
+        cloudModel (g :: rest) ((x : ℂ) + (y : ℂ) * Complex.I)
+          = (1 / (((x : ℂ) + (y : ℂ) * Complex.I) - (g : ℂ))
+             + 1 / (((x : ℂ) + (y : ℂ) * Complex.I) + (g : ℂ)))
+            + cloudModel rest ((x : ℂ) + (y : ℂ) * Complex.I) := by
+      simp [cloudModel, List.map_cons, List.sum_cons]
+    have hR :
+        cloudImNegSum (g :: rest) x y
+          = (y / ((x - g)^2 + y^2) + y / ((x + g)^2 + y^2))
+            + cloudImNegSum rest x y := by
+      simp [cloudImNegSum, List.map_cons, List.sum_cons]
+    rw [hL, hR, Complex.add_im]
+    have h_single := paired_cauchy_kernel_im_eq x y g
+    have h_dist :
+        -y * (1 / ((x - g)^2 + y^2) + 1 / ((x + g)^2 + y^2))
+          = -(y / ((x - g)^2 + y^2) + y / ((x + g)^2 + y^2)) := by ring
+    linarith [h_single, h_dist, ih]
+
+/-- ⭐ **PROVED — `linearDensityTail100` discharges the rational LB obligation.** -/
+theorem linearDensityTail100_rationalLB :
+    ∀ z : ℂ, ∀ T : ℝ, 2 * Real.pi ≤ T → 0 < z.im →
+      2 * (1 + |z.re| + z.im) ≤ T →
+        smoothTailRationalLowerBoundAbs z.re z.im T
+          ≤ -(linearDensityTail100 z).im := by
+  intro z T hT2pi hy hreg
+  rw [linearDensityTail100_neg_im]
+  exact smoothTailRationalLowerBoundAbs_le_100y hT2pi hy hreg
+
+/-- 🌟🌟🌟 **PROVED — `SmoothDensityTailFiniteAntiData` from
+nonnegative ρ + finite-window integrability.** Each finite partial
+`smoothDensityTailModelPartial ρ T X` is anti-Herglotz on UHP. -/
+theorem smoothDensityTailFiniteAntiData_of_nonneg
+    (ρ : ℝ → ℝ) (T : ℝ)
+    (hρ_nonneg : ∀ u, T ≤ u → 0 ≤ ρ u)
+    (hInt :
+      ∀ X z, T ≤ X → 0 < z.im →
+        IntervalIntegrable
+          (fun u =>
+            (ρ u : ℂ) *
+              ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ))))
+          MeasureTheory.volume T X) :
+    SmoothDensityTailFiniteAntiData ρ T where
+  finiteAnti := by
+    intro X hTX z hz
+    exact smoothDensityTailModelPartial_im_nonpos
+      ρ T X hTX hz hρ_nonneg (hInt X z hTX hz)
+
+/-- 🌟🌟🌟 **PROVED — `SmoothDensityTailModelConvergesUHP` from
+majorant data.** Uses `Classical.choose` on the UHP pointwise
+existence theorem, with `tailModel z := 0` outside UHP. -/
+noncomputable def smoothDensityTailModelConvergesUHP_of_majorant
+    (ρ : ℝ → ℝ) (T : ℝ)
+    (H : SmoothDensityTailMajorantDataUHP ρ T) :
+    SmoothDensityTailModelConvergesUHP ρ T where
+  tailModel := fun z =>
+    if hz : 0 < z.im then
+      Classical.choose (smoothDensityTailModel_converges_at_UHP ρ T H z hz)
+    else 0
+  tendsto := by
+    intro z hz
+    have hExists := smoothDensityTailModel_converges_at_UHP ρ T H z hz
+    have htail_val :
+        (if hz' : 0 < z.im then
+            Classical.choose
+              (smoothDensityTailModel_converges_at_UHP ρ T H z hz')
+          else 0)
+          = Classical.choose hExists := by
+      rw [dif_pos hz]
+    rw [htail_val]
+    exact Classical.choose_spec hExists
+
+/-- 🌟🌟🌟 **PROVED — `SmoothDensityTailModelData` from UHP convergence
++ finite anti.** UHP-friendly sibling of §CCXXXV's
+`smoothDensityTailModelData_of_converges`. -/
+noncomputable def smoothDensityTailModelData_of_converges_UHP
+    (ρ : ℝ → ℝ) (T : ℝ)
+    (C : SmoothDensityTailModelConvergesUHP ρ T)
+    (Hfinite : SmoothDensityTailFiniteAntiData ρ T) :
+    SmoothDensityTailModelData where
+  tailModel := C.tailModel
+  tailAnti  := by
+    apply AntiHerglotzUHP.of_eventual_pointwise_tendsto_UHP
+      (F := fun X => smoothDensityTailModelPartial ρ T X)
+    · filter_upwards [Filter.eventually_ge_atTop T] with X hTX
+      exact Hfinite.finiteAnti X hTX
+    · exact C.tendsto
 
 end OverflowResidueRH

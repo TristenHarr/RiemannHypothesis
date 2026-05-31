@@ -5,7 +5,9 @@ Authors: Tristen Harr
 -/
 import Mathlib.Data.Complex.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.Complex.Norm
 import RiemannHypothesis.ExplicitFormula.IntegrationByParts
+import RiemannHypothesis.XiDecomposition.Model
 
 /-!
 # High-height region of the explicit-formula error band
@@ -60,5 +62,106 @@ lemma exists_highT (z : ℂ) :
     ∃ T : ℝ, 140 ≤ T ∧ 2 * (1 + |z.re| + z.im) ≤ T :=
   ⟨max 140 (2 * (1 + |z.re| + z.im)),
     le_max_left _ _, le_max_right _ _⟩
+
+/-- **High-`T` closed-form error control.** The IBP/large-T-side
+hypothesis: `|Im(error z)| ≤ highTClosedFormBound z.im T` on `[140, ∞)`. -/
+def highTErrorControlled (error : ℂ → ℂ) : Prop :=
+  ∀ {z : ℂ} {T : ℝ},
+    140 ≤ T →
+    0 < z.im →
+    2 * (1 + |z.re| + z.im) ≤ T →
+      |(error z).im| ≤ highTClosedFormBound z.im T
+
+/-- **High-`T` error control, only away from zeros of `XiPullback`.**
+The guarded version of `highTErrorControlled`. Discharging this
+predicate does *not* require any claim about `|Im(error z)|` at
+hypothetical UHP zeros of Ξ — exactly the points where the totalization
+`logDerivativeResponse XiPullback z = 0` would force an unprovable
+equality with the certificate's strict-slack bound. -/
+def highTErrorControlledAwayFromZeros (error : ℂ → ℂ) : Prop :=
+  ∀ {z : ℂ} {T : ℝ},
+    140 ≤ T →
+    0 < z.im →
+    2 * (1 + |z.re| + z.im) ≤ T →
+    XiPullback z ≠ 0 →
+      |(error z).im| ≤ highTClosedFormBound z.im T
+
+/-- ⭐ **PROVED — `upperHalfPoint` recovers any complex number from
+its components.** Lets the bridge theorems written in `(x, y)`-form
+specialize directly to a complex `z` via `z.re, z.im`. -/
+lemma upperHalfPoint_re_im (z : ℂ) : upperHalfPoint z.re z.im = z := by
+  unfold upperHalfPoint
+  apply Complex.ext <;> simp
+
+/-- ⭐ **PROVED — UHP non-vanishing of `z - u`.** The
+denominator `upperHalfPoint x y - (u : ℂ)` is non-zero for every
+real `u` (its imaginary part is `y ≠ 0`). -/
+lemma upperHalfPoint_sub_real_ne_zero
+    (x y u : ℝ) (hy : y ≠ 0) :
+    upperHalfPoint x y - (u : ℂ) ≠ 0 := by
+  intro h
+  have him_eq : (upperHalfPoint x y - (u : ℂ)).im = 0 := by
+    rw [h]; rfl
+  have him_val : (upperHalfPoint x y - (u : ℂ)).im = y := by
+    unfold upperHalfPoint
+    simp
+  rw [him_val] at him_eq
+  exact hy him_eq
+
+/-- ⭐ **PROVED — UHP non-vanishing of `z + u`.** -/
+lemma upperHalfPoint_add_real_ne_zero
+    (x y u : ℝ) (hy : y ≠ 0) :
+    upperHalfPoint x y + (u : ℂ) ≠ 0 := by
+  intro h
+  have him_eq : (upperHalfPoint x y + (u : ℂ)).im = 0 := by
+    rw [h]; rfl
+  have him_val : (upperHalfPoint x y + (u : ℂ)).im = y := by
+    unfold upperHalfPoint
+    simp
+  rw [him_val] at him_eq
+  exact hy him_eq
+
+/-- ⭐ **PROVED — `‖UHP - u‖ ≥ u/2` when `u ≥ 2|x|`.** Lower bound on
+the denominator of the first true-kernel term. -/
+lemma upperHalfPoint_sub_real_norm_ge_half
+    (x y u : ℝ) (hu : 2 * |x| ≤ u) :
+    u / 2 ≤ ‖upperHalfPoint x y - (u : ℂ)‖ := by
+  have h_re : (upperHalfPoint x y - (u : ℂ)).re = x - u := by
+    simp [upperHalfPoint]
+  have h_abs_x : |x| ≤ u / 2 := by linarith
+  have hu_nn : 0 ≤ u := by linarith [abs_nonneg x]
+  have h_x_upper : x ≤ u / 2 := le_trans (le_abs_self x) h_abs_x
+  have h_nonneg : 0 ≤ u - x := by linarith
+  have h_abs_eq : |x - u| = u - x := by
+    rw [abs_sub_comm]
+    exact abs_of_nonneg h_nonneg
+  have h_abs_ge : u / 2 ≤ |x - u| := by
+    rw [h_abs_eq]; linarith
+  have h_norm_ge : |x - u| ≤ ‖upperHalfPoint x y - (u : ℂ)‖ := by
+    have := Complex.abs_re_le_norm (upperHalfPoint x y - (u : ℂ))
+    rw [h_re] at this
+    exact this
+  linarith
+
+/-- ⭐ **PROVED — `‖UHP + u‖ ≥ u/2` when `u ≥ 2|x|`.** Lower bound on
+the denominator of the second true-kernel term. -/
+lemma upperHalfPoint_add_real_norm_ge_half
+    (x y u : ℝ) (hu : 2 * |x| ≤ u) :
+    u / 2 ≤ ‖upperHalfPoint x y + (u : ℂ)‖ := by
+  have h_re : (upperHalfPoint x y + (u : ℂ)).re = x + u := by
+    simp [upperHalfPoint]
+  have h_abs_x : |x| ≤ u / 2 := by linarith
+  have hu_nn : 0 ≤ u := by linarith [abs_nonneg x]
+  have h_neg_x_le : -x ≤ |x| := neg_le_abs x
+  have h_x_lower : -(u / 2) ≤ x := by linarith
+  have h_nonneg : 0 ≤ x + u := by linarith
+  have h_abs_eq : |x + u| = x + u := abs_of_nonneg h_nonneg
+  have h_abs_ge : u / 2 ≤ |x + u| := by
+    rw [h_abs_eq]; linarith
+  have h_norm_ge : |x + u| ≤ ‖upperHalfPoint x y + (u : ℂ)‖ := by
+    have := Complex.abs_re_le_norm (upperHalfPoint x y + (u : ℂ))
+    rw [h_re] at this
+    exact this
+  linarith
 
 end OverflowResidueRH

@@ -675,4 +675,51 @@ theorem smoothZeroCountingN0_14_sub_10_le_half :
   have h10 := smoothZeroCountingN0_at_10_ge_neg_one_twentieth
   linarith
 
+/-- 🌟 **PROVED — `|N₀(u)| ≤ 1/2` for `u ∈ [2π, 14]`.**
+Specialization of `abs_smoothZeroCountingN0_le_half_on_first_band_param`
+with the new endpoint `smoothZeroCountingN0_at_14_le_half`. -/
+theorem abs_smoothZeroCountingN0_le_half_on_first_band_14
+    {u : ℝ}
+    (hlo : 2 * Real.pi ≤ u) (hhi : u ≤ 14) :
+    |smoothZeroCountingN0 u| ≤ (1 / 2 : ℝ) := by
+  have h14_ge_2pi : 2 * Real.pi ≤ 14 := by
+    have : Real.pi < 4 := Real.pi_lt_four
+    linarith
+  exact abs_smoothZeroCountingN0_le_half_on_first_band_param
+    h14_ge_2pi smoothZeroCountingN0_at_14_le_half hlo hhi
+
+/-- 🌟 **PROVED — uniform diff bound** `|N₀(10) − N₀(u)| ≤ 1/2` on
+`[11, 14]`. By monotonicity (`N₀` increasing on `[2π, ∞)`), the
+absolute value equals `N₀(u) − N₀(10)`, and the worst case is at
+`u = 14`. -/
+theorem abs_N0_10_sub_N0_le_half_on_11_14
+    {u : ℝ} (hu11 : 11 ≤ u) (hu14 : u ≤ 14) :
+    |smoothZeroCountingN0 10 - smoothZeroCountingN0 u| ≤ (1 / 2 : ℝ) := by
+  have h_pi_lt_four : Real.pi < 4 := Real.pi_lt_four
+  have h_2pi_le_10 : (2 * Real.pi : ℝ) ≤ 10 := by linarith
+  have h_10_le_u : (10 : ℝ) ≤ u := by linarith
+  have h_10_le_14 : (10 : ℝ) ≤ 14 := by norm_num
+  have h_mono := smoothZeroCountingN0_monotoneOn_Ici_two_pi
+  have h_10_mem : (10 : ℝ) ∈ Set.Ici (2 * Real.pi) :=
+    Set.mem_Ici.mpr h_2pi_le_10
+  have h_u_mem : u ∈ Set.Ici (2 * Real.pi) :=
+    Set.mem_Ici.mpr (le_trans h_2pi_le_10 h_10_le_u)
+  have h_14_mem : (14 : ℝ) ∈ Set.Ici (2 * Real.pi) :=
+    Set.mem_Ici.mpr (le_trans h_2pi_le_10 h_10_le_14)
+  have h_10_le_N0_u : smoothZeroCountingN0 10 ≤ smoothZeroCountingN0 u :=
+    h_mono h_10_mem h_u_mem h_10_le_u
+  have h_N0_u_le_14 : smoothZeroCountingN0 u ≤ smoothZeroCountingN0 14 :=
+    h_mono h_u_mem h_14_mem hu14
+  have h_diff_le : smoothZeroCountingN0 14 - smoothZeroCountingN0 10
+                 ≤ (1 / 2 : ℝ) :=
+    smoothZeroCountingN0_14_sub_10_le_half
+  -- |N₀(10) - N₀(u)| = N₀(u) - N₀(10), since N₀(10) ≤ N₀(u)
+  have h_eq : |smoothZeroCountingN0 10 - smoothZeroCountingN0 u|
+            = smoothZeroCountingN0 u - smoothZeroCountingN0 10 := by
+    rw [abs_of_nonpos (by linarith : smoothZeroCountingN0 10
+                                       - smoothZeroCountingN0 u ≤ 0)]
+    ring
+  rw [h_eq]
+  linarith
+
 end OverflowResidueRH

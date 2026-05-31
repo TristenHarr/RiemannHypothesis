@@ -101,4 +101,37 @@ noncomputable def expAffineHadamardPullbackFiniteContribution
             (1 / (((1 / 2 : ℂ) + Complex.I * z) - zeroLoc i)
               + 1 / zeroLoc i)
 
+/-- 🌟🌟🌟 **PROVED — expand the explicit z-plane Hadamard contribution
+as the prefactor term plus the pulled-back regularized zero series.**
+
+This is the form the Stieltjes proof actually integrates/splits:
+the constant chain-rule term `I*b` plus the genus-one zero sum on the
+line `s = 1/2 + I*z`. -/
+theorem expAffineHadamardPullbackZeroContribution_eq_prefactor_plus_tsum
+    {ι : Type} (zeroLoc : ι → ℂ) (b z : ℂ) :
+    expAffineHadamardPullbackZeroContribution zeroLoc b z
+      =
+    Complex.I * b
+      + ∑' i : ι,
+          Complex.I *
+            (1 / (((1 / 2 : ℂ) + Complex.I * z) - zeroLoc i)
+              + 1 / zeroLoc i) := by
+  unfold expAffineHadamardPullbackZeroContribution
+    hadamardRegularizedLogDerivSeries
+  rw [mul_add, tsum_mul_left]
+
+/-- 🌟🌟 **PROVED — finite expanded pullback contribution in terms of
+the existing finite regularized Hadamard sum.** -/
+theorem expAffineHadamardPullbackFiniteContribution_eq_prefactor_plus_finiteRegularizedSum
+    {ι : Type} (zeroLoc : ι → ℂ) (b : ℂ) (F : Finset ι) (z : ℂ) :
+    expAffineHadamardPullbackFiniteContribution zeroLoc b F z
+      =
+    Complex.I * b
+      + Complex.I *
+          finiteHadamardRegularizedSum zeroLoc F
+            ((1 / 2 : ℂ) + Complex.I * z) := by
+  unfold expAffineHadamardPullbackFiniteContribution
+    finiteHadamardRegularizedSum
+  rw [Finset.mul_sum]
+
 end OverflowResidueRH

@@ -85,4 +85,21 @@ theorem pullbackZeroContribution_eq_canonicalXiPullbackZeroContribution
   rw [hchain]
   rw [hlog]
 
+/-- ⭐ **PROVED — canonical T is in the adaptive band when the band
+exists for `z`.** -/
+lemma canonicalAdaptiveT_spec
+    {z : ℂ}
+    (h : ∃ T : ℝ, 10 ≤ T ∧ T ≤ 140 ∧ 2 * (1 + |z.re| + z.im) ≤ T) :
+    10 ≤ canonicalAdaptiveT z ∧
+    canonicalAdaptiveT z ≤ 140 ∧
+    2 * (1 + |z.re| + z.im) ≤ canonicalAdaptiveT z := by
+  have h_choose := Classical.choose_spec h
+  unfold canonicalAdaptiveT
+  simp [h, h_choose]
+
+/-- The canonical shell inverse-square mass is nonnegative. -/
+theorem canonicalShellInvSqMass_nonneg (n : ℕ) :
+    0 ≤ canonicalShellInvSqMass n :=
+  tsum_nonneg fun _ => by positivity
+
 end OverflowResidueRH

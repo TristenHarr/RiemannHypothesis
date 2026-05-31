@@ -571,4 +571,108 @@ noncomputable def HadamardProductLUCOnEntireXiNonzeroData.toLogDerivLimitData
       intro s hs
       exact HZ.nonzero_no_collision hs)
 
+/-- 🌟🌟 **PROVED — canonical entire-ξ zero distribution from canonical
+inverse-square summability and finite-in-disks properness.** -/
+theorem EntireXiZeroInvSqDistribution.of_canonical_invSqSummable_normProper
+    (hinv :
+      Summable fun i : EntireXiNonzeroZeroIndex =>
+        (‖concreteEntireXiZeroSystem.zeroLoc i‖ ^ 2)⁻¹)
+    (Hproper : EntireXiCanonicalZeroNormProper) :
+    EntireXiZeroInvSqDistribution concreteEntireXiZeroSystem :=
+  EntireXiZeroInvSqDistribution.of_invSqSummable_normProper hinv Hproper
+
+/-- 🌟🌟 **PROVED — inverse-square pointwise shell bound for canonical
+entire-ξ zeros.**
+
+For shell `n ≥ 2`, every zero in that shell contributes at most
+`1 / (n - 1)^2` to the inverse-square mass. -/
+theorem entireXiCanonicalZeroNormCeilFiber_invSq_le_pred
+    {i : EntireXiNonzeroZeroIndex} {n : ℕ}
+    (hn : 2 ≤ n)
+    (hi : Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖ = n) :
+    (‖concreteEntireXiZeroSystem.zeroLoc i‖ ^ 2)⁻¹
+      ≤ (((n - 1 : ℕ) : ℝ) ^ 2)⁻¹ := by
+  have hpred_lt_norm :
+      ((n - 1 : ℕ) : ℝ) < ‖concreteEntireXiZeroSystem.zeroLoc i‖ :=
+    entireXiCanonicalZeroNormCeilFiber_pred_lt_norm
+      (le_trans (by norm_num : 1 ≤ 2) hn) hi
+  have hpred_pos : 0 < ((n - 1 : ℕ) : ℝ) := by
+    have h1n : 1 < n := lt_of_lt_of_le (by norm_num : 1 < 2) hn
+    exact_mod_cast Nat.sub_pos_of_lt h1n
+  have hnorm_pos : 0 < ‖concreteEntireXiZeroSystem.zeroLoc i‖ :=
+    lt_trans hpred_pos hpred_lt_norm
+  have hsquares :
+      ((n - 1 : ℕ) : ℝ) ^ 2
+        ≤ ‖concreteEntireXiZeroSystem.zeroLoc i‖ ^ 2 := by
+    nlinarith [hpred_lt_norm, hpred_pos]
+  exact
+    (inv_le_inv₀
+      (sq_pos_of_pos hnorm_pos)
+      (sq_pos_of_pos hpred_pos)).mpr hsquares
+
+/-- 🌟🌟🌟 **PROVED — canonical norm-ceiling zero-counting majorants imply
+the exact inverse-square summability required by Hadamard.** -/
+theorem entireXiCanonical_invSqSummable_of_ceilFiberMajorant
+    (H : EntireXiCanonicalZeroCeilFiberInvSqMajorant) :
+    Summable fun i : EntireXiNonzeroZeroIndex =>
+      (‖concreteEntireXiZeroSystem.zeroLoc i‖ ^ 2)⁻¹ := by
+  refine
+    summable_of_nonneg_fiber_tsum_le
+      (fun i : EntireXiNonzeroZeroIndex =>
+        Nat.ceil ‖concreteEntireXiZeroSystem.zeroLoc i‖)
+      ?_
+      ?_
+      H.majorant_summable
+      H.fiber_tsum_le
+  · intro i
+    positivity
+  · intro n
+    exact entireXiCanonicalZeroNormCeilFiberFinite n
+
+/-- 🌟🌟🌟🌟🌟🌟 **PROVED — entire-ξ nonzero-locus LUC/log-derivative data
+directly from open-region locally-uniform product convergence, with no
+factorization input.**
+
+This is the cleanest current internal Hadamard LUC target: once the
+finite products converge locally uniformly on an open region covering
+`{s | entireRiemannXi s ≠ 0}`, Mathlib gives differentiability and
+derivative convergence; inverse-square zero distribution gives product
+nonvanishing. The quotient/factorization theorem is not used here. -/
+noncomputable def
+    HadamardProductLUCOnEntireXiNonzeroData.of_locallyUniformProductLimitData_invSq
+    {ι : Type}
+    (HZ : ConcreteEntireXiZeroSystem ι)
+    (Hdist : EntireXiZeroInvSqDistribution HZ)
+    {Hex : HadamardFiniteExhaustion HZ.zeroLoc}
+    (HlucSeq : HadamardProductLocallyUniformLimitData HZ.zeroLoc Hex)
+    (Hregion :
+      ∀ s : ℂ, entireRiemannXi s ≠ 0 → s ∈ HlucSeq.region)
+    (HlucFinset :
+      TendstoLocallyUniformlyOn
+        (fun F : Finset ι => fun s : ℂ =>
+          indexedFiniteHadamardProduct HZ.zeroLoc F s)
+        (infiniteHadamardProduct HZ.zeroLoc)
+        Filter.atTop
+        HlucSeq.region) :
+    HadamardProductLUCOnEntireXiNonzeroData HZ.zeroLoc := by
+  let Hderiv : HadamardFiniteDerivativeLimitData HZ.zeroLoc Hex :=
+    HadamardFiniteDerivativeLimitData.of_locallyUniformProduct HlucSeq
+  exact
+    HadamardProductLUCOnEntireXiNonzeroData.of_finiteDerivativeLimitData_invSq
+      HZ
+      Hdist
+      Hderiv
+      (by
+        intro s hs
+        exact Hregion s hs)
+      (by
+        simpa [Hderiv, HadamardFiniteDerivativeLimitData.of_locallyUniformProduct]
+          using HlucFinset)
+      (by
+        intro s hs
+        exact HlucSeq.infinite_differentiableAt
+          (by
+            simpa [Hderiv, HadamardFiniteDerivativeLimitData.of_locallyUniformProduct]
+              using hs))
+
 end OverflowResidueRH

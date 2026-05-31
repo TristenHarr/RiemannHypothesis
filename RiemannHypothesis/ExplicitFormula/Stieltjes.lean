@@ -407,4 +407,59 @@ theorem LowFirstZeroGapNoAtoms.of_startsAfter
   refine ⟨fun i hmem => ?_⟩
   exact absurd hmem.2 (not_le.mpr (H.z_gt_gamma i))
 
+/-- ⭐ **PROVED — `LowFirstZeroGapNoAtoms` directly from the standard
+`Z ≥ 15` hypothesis.** -/
+theorem LowFirstZeroGapNoAtoms.of_Z_ge_15
+    (Dzero : OrderedFluctuationMeasureData)
+    (h_Z_ge_15 : ∀ i : ℕ, (15 : ℝ) ≤ Dzero.toFluctuationMeasureData.Z i) :
+    LowFirstZeroGapNoAtoms Dzero :=
+  LowFirstZeroGapNoAtoms.of_startsAfter
+    (DzeroStartsAfter_of_Z_ge_15 Dzero h_Z_ge_15)
+
+/-- 🌟🌟 **PROVED — tail-limit values are unique.**
+
+The Stieltjes fluctuation tail is represented by a `Tendsto` statement;
+in the Hausdorff target `ℂ`, two such named values for the same
+partials must agree. -/
+theorem XiFluctuationTailValue.unique
+    {Dzero : OrderedFluctuationMeasureData} {T0 T : ℝ}
+    {z L₁ L₂ : ℂ}
+    (H₁ : XiFluctuationTailValue Dzero T0 T z L₁)
+    (H₂ : XiFluctuationTailValue Dzero T0 T z L₂) :
+    L₁ = L₂ :=
+  tendsto_nhds_unique H₁.tendsto_tail H₂.tendsto_tail
+
+/-- 🌟🌟 **PROVED — a named fluctuation tail value can be transported
+across equality of limits.** -/
+theorem XiFluctuationTailValue.congr
+    {Dzero : OrderedFluctuationMeasureData} {T0 T : ℝ}
+    {z L₁ L₂ : ℂ}
+    (H : XiFluctuationTailValue Dzero T0 T z L₁)
+    (hL : L₁ = L₂) :
+    XiFluctuationTailValue Dzero T0 T z L₂ := by
+  subst L₂
+  exact H
+
+/-- **Bounded low IBP derivative-side integral** over `[T, γ]`. -/
+noncomputable def lowFirstZeroDerivativeSide
+    (Dzero : OrderedFluctuationMeasureData) (T0 x y T γ : ℝ) : ℝ :=
+  ∫ u in T..γ, lowFirstZeroIBPIntegrand Dzero T0 x y u
+
+/-- **Low finite fluctuation contribution** — the RHS of B2 as a single
+real-valued object. -/
+noncomputable def lowFiniteFluctuationContribution
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
+    (z : ℂ) : ℝ :=
+  lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11
+    + (complexDensityTailPartial pairedCauchyComplexKernelTrue
+        (fun u => finiteFluctuationPrimitive Dzero T0 u)
+        11 14 z).im
+
+/-- **Low finite boundary term (complex)**: real boundary value lifted
+to `ℂ` via multiplication by `I`. Its `.im` equals the real boundary. -/
+noncomputable def lowFiniteBoundaryTerm
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
+    (z : ℂ) : ℂ :=
+  ((lowFirstZeroBoundaryTerm Dzero T0 z.re z.im 11 : ℝ) : ℂ) * Complex.I
+
 end OverflowResidueRH
