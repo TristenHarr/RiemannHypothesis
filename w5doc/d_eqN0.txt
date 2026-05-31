@@ -1,0 +1,9 @@
+    (hz : 0 < z.im)
+    (hzero : XiPullback z = 0) :
+    |(xiResidualError M z).im| ≤ -(M.model z).im :=
+  errorMargin_at_XiPullback_zero_of_decomp
+    hmodelAnti hdecomp hz hzero
+-- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
+
+/-- ⭐ **PROVED — `smoothCountingPrimitive T0 u = N₀(u) − N₀(T0)`** for
+positive `T0 ≤ u`, via FTC and `hasDerivAt_smoothZeroCountingN0`. -/

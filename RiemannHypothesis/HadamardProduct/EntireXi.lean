@@ -675,4 +675,37 @@ noncomputable def
             simpa [Hderiv, HadamardFiniteDerivativeLimitData.of_locallyUniformProduct]
               using hs))
 
+/-- 🌟🌟 **PROVED — canonical entire-ξ zero distribution from canonical
+inverse-square summability alone (norm-properness supplied internally by
+the isolated-zero theory).** -/
+theorem EntireXiZeroInvSqDistribution.of_canonical_invSqSummable
+    (hinv :
+      Summable fun i : EntireXiNonzeroZeroIndex =>
+        (‖concreteEntireXiZeroSystem.zeroLoc i‖ ^ 2)⁻¹) :
+    EntireXiZeroInvSqDistribution concreteEntireXiZeroSystem :=
+  EntireXiZeroInvSqDistribution.of_canonical_invSqSummable_normProper
+    hinv entireXiCanonicalZeroNormProper
+
+/-- 🌟🌟🌟 **PROVED — quotient-form Hadamard data with the zero-factor
+side discharged.** A quotient proof now only needs product nonvanishing
+off the indexed zero set and the off-zero quotient identity. -/
+theorem EntireXiHadamardFactorization.of_offZeroQuotient
+    {ι : Type} {HZ : ConcreteEntireXiZeroSystem ι}
+    {prefactor : ℂ → ℂ}
+    (hprod_ne :
+      ∀ s : ℂ,
+        (∀ i : ι, s ≠ HZ.zeroLoc i) →
+          infiniteHadamardProduct HZ.zeroLoc s ≠ 0)
+    (hquot :
+      ∀ s : ℂ,
+        (∀ i : ι, s ≠ HZ.zeroLoc i) →
+          entireRiemannXi s / infiniteHadamardProduct HZ.zeroLoc s
+            = prefactor s) :
+    EntireXiHadamardFactorization HZ prefactor :=
+  EntireXiHadamardFactorization.of_quotientFactorization
+    { product_vanishes_at_zeroLoc :=
+        infiniteHadamardProduct_eq_zero_at_zeroLoc HZ.zeroLoc_ne_zero
+      product_nonzero_off_zeroLoc := hprod_ne
+      quotient_eq_prefactor := hquot }
+
 end OverflowResidueRH

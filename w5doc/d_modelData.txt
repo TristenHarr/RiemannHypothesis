@@ -1,0 +1,10 @@
+-- the structure to UHP `z` or providing the integrability as an
+-- additional explicit hypothesis (deferred).
+--
+-- Adds:
+--   zeroDensityRho_abs_le_log_div_two_pi_of_ge_two_pi
+--   zeroDensityRho_log_growth_eventually
+
+/-- 🌟🌟🌟🌟 **PROVED — `SmoothDensityTailModelData` from `ρ ≥ 0` + UHP
+norm majorant.** End-to-end UHP-restricted constructor. Mirrors
+§CCXXXVII's `smoothDensityTailModelData_of_majorant_nonneg`. -/

@@ -1,0 +1,23 @@
+-- §CCLXXII-A. Monotonicity, positivity, and pointwise lower bounds
+-- =====================================================================
+-- Foundation for the CLV/arctan estimate. Names the positive smooth
+-- kernel and proves the pointwise comparison
+-- `ρ(T) · K(u) ≤ ρ(u) · K(u)` on the tail `u ≥ T ≥ 2π`. This is the
+-- single ingredient needed to factor `ρ(T)` out of the integral in
+-- §CCLXXII-B.
+--
+-- Adds:
+--   positiveSmoothKernel                          — `y·(1/((x-u)²+y²) + 1/((x+u)²+y²))`
+--   positiveSmoothKernel_nonneg
+--   zeroDensityRho_mono_on_tail
+--   zeroDensityRho_le_of_tail
+--   zeroDensity_kernel_lower_bound
+
+/-- 🌟🌟 **PROVED — finite-window integral lower bound** factoring
+`ρ(T)` outside the integral.
+
+  `ρ(T) · ∫_T^X K(u) du ≤ ∫_T^X ρ(u) · K(u) du`
+
+for `T ≥ 2π` and `T ≤ X`, by pointwise `ρ` monotonicity (§CCLXXII-A).
+Integrability of both integrands is taken as a hypothesis here (to be
+discharged downstream by continuity). -/

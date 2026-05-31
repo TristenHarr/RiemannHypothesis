@@ -1,0 +1,9 @@
+
+/-- 🌟🌟🌟 **PROVED — paired arctan-tail rational lower bound.**
+For `y > 0`, `T - |x| > 0`, `T + |x| > 0`:
+
+  `y · (T-|x|)/((T-|x|)² + y²) + y · (T+|x|)/((T+|x|)² + y²)
+     ≤ (π/2 − arctan((T-x)/y)) + (π/2 − arctan((T+x)/y))`.
+
+Each LHS term is bounded by `one_side_tail_lower_rational`; case-split
+on `0 ≤ x` aligns the arctan arguments. -/

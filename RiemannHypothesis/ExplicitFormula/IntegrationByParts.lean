@@ -1280,4 +1280,96 @@ lemma zeroDensityRho_intervalIntegrable
   have hu_pos : 0 < u := lt_of_lt_of_le hT hu.1
   exact (zeroDensityRho_continuousAt hu_pos).continuousWithinAt
 
+/-- 🌟 **PROVED — BASE KERNEL DECAY**:
+  `|pairedCauchyImKernel x y X| ≤ 2y / (X − |x|)²`   when `0 ≤ y, |x| < X`.
+
+The boundary-term inequality needed for the improper IBP limit. Pure
+algebra: distribute `-y`, take abs, bound each Cauchy term by
+`y/(X−|x|)²`, sum, factor `2`. -/
+theorem abs_pairedCauchyImKernel_le_quadratic_tail
+    (x y X : ℝ) (hy : 0 ≤ y) (hX : |x| < X) :
+    |pairedCauchyImKernel x y X|
+      ≤ 2 * y / (X - |x|)^2 := by
+  unfold pairedCauchyImKernel
+  -- Rewrite `-y * sum` as `-(y · sum)`, then `|−·| = |·|`.
+  have h_neg_form :
+      -y * (1 / ((x - X)^2 + y^2) + 1 / ((x + X)^2 + y^2))
+      = -(y * (1 / ((x - X)^2 + y^2) + 1 / ((x + X)^2 + y^2))) := by ring
+  rw [h_neg_form, abs_neg]
+  -- The non-negated product is non-negative.
+  have h_sum_nn : 0 ≤ 1 / ((x - X)^2 + y^2) + 1 / ((x + X)^2 + y^2) :=
+    reciprocal_quadratic_sum_nonneg x X y
+  have h_prod_nn : 0 ≤ y * (1 / ((x - X)^2 + y^2) + 1 / ((x + X)^2 + y^2)) :=
+    mul_nonneg hy h_sum_nn
+  rw [abs_of_nonneg h_prod_nn]
+  -- Distribute `y · sum = y/A + y/B`.
+  have h_distrib :
+      y * (1 / ((x - X)^2 + y^2) + 1 / ((x + X)^2 + y^2))
+      = y / ((x - X)^2 + y^2) + y / ((x + X)^2 + y^2) := by
+    rw [mul_add, mul_one_div, mul_one_div]
+  rw [h_distrib]
+  have h_sub := cauchy_sub_term_le_tail x y X hy hX
+  have h_add := cauchy_add_term_le_tail x y X hy hX
+  have h_double : y / (X - |x|)^2 + y / (X - |x|)^2
+                = 2 * y / (X - |x|)^2 := by ring
+  linarith
+
+/-- ⭐ **PROVED — majorant is `IntervalIntegrable`** on `[T, X]`. -/
+lemma trueKernelLogMajorant_intervalIntegrable
+    (C D T X : ℝ) (hT : 0 < T) (hTX : T ≤ X) :
+    IntervalIntegrable (fun u => trueKernelLogMajorant C D u)
+      MeasureTheory.volume T X :=
+  ContinuousOn.intervalIntegrable_of_Icc hTX
+    (trueKernelLogMajorant_continuousOn_Icc C D T X hT hTX)
+
+/-- 🌟 **PROVED — FTC for the majorant**:
+  `∫_T^X M(u) du = P(X) − P(T)`. -/
+lemma derivativeSideMajorant_integral_eq_sub
+    (y C D T X : ℝ) (hT : 0 < T) (hTX : T ≤ X) :
+    (∫ u in T..X, derivativeSideMajorant y C D u)
+      = derivativeSideMajorantPrimitive y C D X
+        - derivativeSideMajorantPrimitive y C D T := by
+  apply intervalIntegral.integral_eq_sub_of_hasDerivAt
+  · intro u hu
+    rw [Set.uIcc_of_le hTX] at hu
+    have hu_pos : 0 < u := lt_of_lt_of_le hT hu.1
+    exact hasDerivAt_derivativeSideMajorantPrimitive y C D u hu_pos
+  · exact derivativeSideMajorant_intervalIntegrable y C D T X hT hTX
+
+/-- 🌟 **PROVED — finite-window absolute bound** for the derivative-side
+partial integral. Requires:
+* `T` already inside the adaptive regime (`2(1+|x|+y) ≤ T`);
+* log envelope on `S` on `[T, ∞)`. -/
+lemma derivativeSidePartial_abs_le_majorant_partial
+    {S : ℝ → ℝ} (C D x y T X : ℝ)
+    (hy : 0 < y) (hT : 0 < T) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
+    (hreg : 2 * (1 + |x| + y) ≤ T)
+    (hS_T : ∀ u, T ≤ u → |S u| ≤ C * Real.log u + D)
+    (hInt : IntervalIntegrable
+      (fun u => S u * pairedCauchyImKernelDeriv x y u)
+      MeasureTheory.volume T X)
+    (hTX : T ≤ X) :
+    |derivativeSidePartial S x y T X|
+      ≤ ∫ u in T..X, derivativeSideMajorant y C D u := by
+  unfold derivativeSidePartial
+  apply intervalIntegral_abs_le_intervalIntegral_majorant hTX hInt
+    (derivativeSideMajorant_intervalIntegrable y C D T X hT hTX)
+  intro u hu
+  unfold derivativeSideMajorant
+  rw [abs_mul]
+  have hSu : |S u| ≤ C * Real.log u + D := hS_T u hu.1
+  have hreg_u : 2 * (1 + |x| + y) ≤ u := le_trans hreg hu.1
+  have hk : |pairedCauchyImKernelDeriv x y u| ≤ 18 * y / u^3 :=
+    abs_pairedCauchyImKernelDeriv_le_adaptive_18 hy.le hreg_u le_rfl
+  have henv_nn : 0 ≤ C * Real.log u + D := le_trans (abs_nonneg _) hSu
+  exact mul_le_mul hSu hk (abs_nonneg _) henv_nn
+
+/-- **Helper def**: `tailK_19_32 T = (22/15) · (logAffine/(2π)) / T`. -/
+noncomputable def tailK_19_32 (T : ℝ) : ℝ :=
+  (22 / 15 : ℝ) * (logAffine_19_32 T / (2 * Real.pi)) / T
+
+/-- **Helper def**: rational tail using `1/(2π) ≥ 7/44`. -/
+noncomputable def tailK19_rat (T : ℝ) : ℝ :=
+  (22 / 15 : ℝ) * logAffine_19_32 T * (7 / 44) / T
+
 end OverflowResidueRH

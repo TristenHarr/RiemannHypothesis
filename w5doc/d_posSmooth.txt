@@ -1,0 +1,18 @@
+
+-- =====================================================================
+-- §CCLXXII-C. One-sided Cauchy kernel — arctan primitive + tail Tendsto
+-- =====================================================================
+-- Foundational arctan / integral facts for ONE side of the paired
+-- Cauchy kernel `y / ((u - a)² + y²)`. The two-sided (paired) bound
+-- in §CCLXXII-D will follow by adding the `+a` and `-a` instances.
+--
+-- Adds:
+--   arctan_shift_deriv_algebra                              — algebra cleanup
+--   hasDerivAt_arctan_shift_div                             — chain rule
+--   integral_cauchy_one_side_eq_arctan_sub                  — FTC formula
+--   tendsto_arctan_shift_atTop                              — atTop limit of shift
+--   cauchy_one_side_tail_integral_tendsto                   — tail Tendsto
+
+/-- 🌟🌟🌟 **PROVED — paired `positiveSmoothKernel` tail integral
+Tendsto.** Sum of two one-sided arctan-shift Tendsto results
+(§CCLXXII-C5) with `a := x` and `a := -x`. -/

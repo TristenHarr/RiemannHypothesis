@@ -10,6 +10,7 @@ import RiemannHypothesis.ExplicitFormula.Stieltjes
 import RiemannHypothesis.XiDecomposition.Model
 import RiemannHypothesis.XiDecomposition.Residual
 import RiemannHypothesis.XiDecomposition.ErrorBounds
+import RiemannHypothesis.ZeroCounting.Backlund
 
 /-!
 # High-height region of the explicit-formula error band
@@ -184,5 +185,47 @@ structure XiHighResidualAsTailLimitAwayFromZeros
             T X z)
         Filter.atTop
         (𝓝 (xiResidualError M z))
+
+/-- ⭐ **PROVED — `c = 22/15` scalar condition ⟹ closed-form domination
+at `(C, D) = (1/2, 49/20)`** for `T ≥ 140`. -/
+theorem largeTScalarConditionTwentyTwoFifteenths_implies_domination
+    {x y T : ℝ}
+    (hT140 : 140 ≤ T)
+    (hy : 0 < y)
+    (hadapt : 2 * (1 + |x| + y) ≤ T)
+    (hscalar : largeTScalarMarginConditionTwentyTwoFifteenths T) :
+    closedFormSErrorBoundCD (1 / 2 : ℝ) (49 / 20 : ℝ) y T
+      ≤ smoothTailRationalLowerBoundAbs x y T := by
+  have h_2pi_lt_140 : 2 * Real.pi < 140 := by
+    have h_pi_lt : Real.pi < 4 := Real.pi_lt_four
+    linarith
+  have hT2pi : 2 * Real.pi ≤ T := le_trans (le_of_lt h_2pi_lt_140) hT140
+  have h_pi_pos : 0 < Real.pi := Real.pi_pos
+  have hT_pos : 0 < T := by linarith
+  have hT_ne : T ≠ 0 := ne_of_gt hT_pos
+  have hT2_pos : 0 < T^2 := by positivity
+  have hy_nn : 0 ≤ y := le_of_lt hy
+  rw [closedFormSErrorBoundCD_half_4920_eq hT_ne]
+  unfold closedFormSErrorBoundHalf4920
+  have h_yT2_nn : 0 ≤ y / T^2 := div_nonneg hy_nn (le_of_lt hT2_pos)
+  have h_step2 :
+      (y / T^2) * ((17 / 2) * Real.log T + 439 / 10)
+        ≤ (y / T^2) *
+            (((22 / 15) * T / (2 * Real.pi)) *
+              Real.log (T / (2 * Real.pi))) :=
+    mul_le_mul_of_nonneg_left hscalar h_yT2_nn
+  have h_step3 :
+      (y / T^2) *
+          (((22 / 15) * T / (2 * Real.pi)) * Real.log (T / (2 * Real.pi)))
+        = (22 / 15) * zeroDensityRho T * y / T := by
+    unfold zeroDensityRho
+    have hpi_ne : (Real.pi : ℝ) ≠ 0 := ne_of_gt h_pi_pos
+    field_simp
+  rw [h_step3] at h_step2
+  have h_geom :
+      (22 / 15) * zeroDensityRho T * y / T
+        ≤ smoothTailRationalLowerBoundAbs x y T :=
+    smoothTailRationalLowerBoundAbs_ge_22_15 hT2pi hy hadapt
+  linarith
 
 end OverflowResidueRH

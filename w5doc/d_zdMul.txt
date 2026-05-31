@@ -1,0 +1,10 @@
+-- Adds:
+--   positiveSmoothKernel_continuous
+--   positiveSmoothKernel_intervalIntegrable
+--   zeroDensity_mul_positiveSmoothKernel_nonneg
+--   zeroDensity_mul_positiveSmoothKernel_intervalIntegrable
+--   zeroDensity_realIntegral_mono_lower_limit
+--   constDensity_arctanTail_le_zeroDensitySmoothTail_neg_im
+--   HonestSmoothTailRationalLB_twoPi
+
+/-- ⭐ **PROVED — `ρ · K` is interval-integrable on `[a, b] ⊂ (0, ∞)`.** -/

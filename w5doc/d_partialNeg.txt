@@ -1,0 +1,20 @@
+    (honestZeroDensityModelData_of_LB Tsmooth hTsmooth_ge hLB)
+    Rcanon Rhigh Hlow
+
+-- =====================================================================
+-- §CCLXX. Smooth-tail `-Im` as a positive real integral
+-- =====================================================================
+-- The honest tail's `-Im` is a real improper integral of
+-- `ρ(u) · y · paired-Cauchy-positive-kernel(z, u)`. This section
+-- captures the structural decomposition needed by any proof of
+-- `HonestSmoothTailRationalLB`. The CLV analytic estimate remains
+-- as the named obligation — the structural pieces here let an
+-- analytic agent attack it on the real-integral form.
+--
+-- Adds:
+--   neg_pairedCauchyImKernel_eq                            — pointwise identity
+--   smoothDensityTailModelPartial_neg_im_eq_real_integral  — -Im(partial) as real integral
+
+/-- 🌟🌟 **PROVED — `-Im` of the smooth-density finite partial as a
+real integral.** Pointwise Im identity + `Complex.imCLM.intervalIntegral_comp_comm`
+yields the positive real integrand. -/

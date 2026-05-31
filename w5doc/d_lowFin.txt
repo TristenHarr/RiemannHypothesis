@@ -1,0 +1,12 @@
+    low :=
+      StieltjesLowEqualityAFZ.of_lowFiniteFormula
+        (LowFiniteStieltjesFormulaOnFirstZeroGapAFZ.of_contributionIdentity
+          Hlow) }
+
+-- =====================================================================
+-- §CCCLI. Complex IBP helpers + IBP identity Prop
+-- =====================================================================
+-- Lifts the real boundary term and complex integral into named
+-- complex-valued helpers whose `.im` recovers `lowFiniteFluctuationContribution`.
+
+/-- ⭐ **PROVED — sum's `.im` matches `lowFiniteFluctuationContribution`.** -/

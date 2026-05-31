@@ -1,17 +1,17 @@
 {
  "summary": {
   "total_decls": 7454,
-  "migrated": 1344,
-  "remaining": 6110,
-  "ready_now": 413,
+  "migrated": 1378,
+  "remaining": 6076,
+  "ready_now": 407,
   "num_waves": 68,
   "spine": 1302,
-  "spine_remaining": 568,
-  "spine_ready_now": 84,
+  "spine_remaining": 534,
+  "spine_ready_now": 75,
   "spine_num_waves": 29,
   "obligation_leaves": 54,
   "remaining_by_module": {
-   "RiemannHypothesis.Deprecated.StrippingMonolith": 6110
+   "RiemannHypothesis.Deprecated.StrippingMonolith": 6076
   }
  },
  "roots": [
@@ -227,7 +227,6 @@
    "OverflowResidueRH.BacklundTuring.trudgianBacklundEnvelope",
    "OverflowResidueRH.BacklundTuring.zetaZero_re_lt_one",
    "OverflowResidueRH.BacklundTuring.zeta_one_sub_leftEdge_ne_zero",
-   "OverflowResidueRH.ClassicalPathBAnalyticInputs.of_finiteDerivativeHadamard_packages_onXiNonzero",
    "OverflowResidueRH.ClassicalPathBAnalyticInputs.toHadamardProductWithZeros",
    "OverflowResidueRH.ClosedFormAdaptiveMarginBound",
    "OverflowResidueRH.ClosedFormDominatedBySmoothTail",
@@ -282,7 +281,7 @@
    "OverflowResidueRH.LargeTClosedFormDomination",
    "OverflowResidueRH.LargeTScalarMarginHypothesisTwentyTwoFifteenths",
    "OverflowResidueRH.LowCloudExactnessAFZ",
-   "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half",
+   "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half_of_norm",
    "OverflowResidueRH.LowFiniteIntegralIBPEquality",
    "OverflowResidueRH.LowHighBandCoverData",
    "OverflowResidueRH.LowHighBandData",
@@ -292,6 +291,7 @@
    "OverflowResidueRH.NineSlabCertInputs",
    "OverflowResidueRH.PathBSignOrEnvelopeInputs",
    "OverflowResidueRH.PathBTuringEnvelopeInputs",
+   "OverflowResidueRH.PerWindowGlobalErrorControl",
    "OverflowResidueRH.Phase1IBP.EventualImproperKernelStieltjesIBP",
    "OverflowResidueRH.Phase1IBP.FiniteWindowKernelStieltjesIBP",
    "OverflowResidueRH.Phase1IBP.ImproperIntervalIntegralConverges",
@@ -300,12 +300,11 @@
    "OverflowResidueRH.Phase1IBP.NDecompositionIntegrandHypothesis",
    "OverflowResidueRH.Phase1IBP.OrderedTailWindowData",
    "OverflowResidueRH.Phase1IBP.OrderedWindow",
+   "OverflowResidueRH.Phase1IBP.abs_pairedCauchyImKernel_le_quadratic_tail",
    "OverflowResidueRH.Phase1IBP.ae_ne_real",
-   "OverflowResidueRH.Phase1IBP.cauchy_add_term_le_tail",
-   "OverflowResidueRH.Phase1IBP.cauchy_sub_term_le_tail",
    "OverflowResidueRH.Phase1IBP.clippedWeight",
-   "OverflowResidueRH.Phase1IBP.derivativeSideMajorantPrimitive_tendsto_zero",
-   "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_intervalIntegrable",
+   "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_eq_sub",
+   "OverflowResidueRH.Phase1IBP.derivativeSidePartial_abs_le_majorant_partial",
    "OverflowResidueRH.Phase1IBP.derivative_integrand_abs_le_log_kernel_eventually",
    "OverflowResidueRH.Phase1IBP.discreteAbelEndpointCorrection",
    "OverflowResidueRH.Phase1IBP.discreteCountingPrimitive_left",
@@ -317,6 +316,7 @@
    "OverflowResidueRH.Phase1IBP.eventually_two_abs_le_atTop",
    "OverflowResidueRH.Phase1IBP.fin_sum_mul_eq_boundary_sub_sum_succ",
    "OverflowResidueRH.Phase1IBP.finiteFluctuationDerivativeIntegral",
+   "OverflowResidueRH.Phase1IBP.indicator_kernel_deriv_term_intervalIntegrable",
    "OverflowResidueRH.Phase1IBP.integral_if_lt_left_zero",
    "OverflowResidueRH.Phase1IBP.intervalIntegrable_if_lt_mul_left",
    "OverflowResidueRH.Phase1IBP.intervalIntegrable_if_lt_mul_right",
@@ -325,15 +325,13 @@
    "OverflowResidueRH.Phase1IBP.kernelBoundaryTerm",
    "OverflowResidueRH.Phase1IBP.kernelIBPDerivativeIntegral",
    "OverflowResidueRH.Phase1IBP.log_envelope_le_linear_eventually",
-   "OverflowResidueRH.Phase1IBP.pairedCauchyImKernelDeriv_intervalIntegrable",
    "OverflowResidueRH.Phase1IBP.pairedCauchyImKernel_hasDerivAt",
    "OverflowResidueRH.Phase1IBP.partialF_tendsto_of_clean_finiteIBP_and_limits",
    "OverflowResidueRH.Phase1IBP.partialF_tendsto_of_standard_finiteIBP_and_limits",
    "OverflowResidueRH.Phase1IBP.reciprocal_quadratic_nonneg",
    "OverflowResidueRH.Phase1IBP.shifted_sq_ge_quarter_sq",
+   "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_hasDerivAt",
    "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_self",
-   "OverflowResidueRH.Phase1IBP.zeroDensityRho_continuousOn_Ioi",
-   "OverflowResidueRH.Phase1IBP.zeroDensityRho_intervalIntegrable",
    "OverflowResidueRH.Phase1Measure.discreteZeroMeasure",
    "OverflowResidueRH.Phase1Measure.smoothStieltjesPartial",
    "OverflowResidueRH.Phase1Measure.smoothZeroCountingMeasure",
@@ -349,14 +347,14 @@
    "OverflowResidueRH.XiCanonicalResidualAsTailLimit",
    "OverflowResidueRH.XiCanonicalResidualAsTailLimitAwayFromZeros",
    "OverflowResidueRH.XiHighResidualAsTailLimit",
-   "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
    "OverflowResidueRH.XiLogDerivativeDecompositionPieces",
    "OverflowResidueRH.XiLogDerivativeModelTailDecomposition",
+   "OverflowResidueRH.XiLowFirstZeroResidualBridgeAwayFromZeros",
    "OverflowResidueRH.XiLowModelFiniteExplicitFormula",
    "OverflowResidueRH.XiLowResidualExplicitDataAt",
-   "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros",
+   "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros_of_lowIBPAt",
+   "OverflowResidueRH.XiLowResidualExplicitData_11_14_halfAwayFromZeros",
    "OverflowResidueRH.XiLowResidualFiniteIBPDomination",
-   "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros",
    "OverflowResidueRH.XiLowResidualFiniteIBPEquality",
    "OverflowResidueRH.XiLowResidualFiniteIntegralEquality",
    "OverflowResidueRH.XiLowResidualImEqBoundaryAddIntegralIm",
@@ -365,7 +363,6 @@
    "OverflowResidueRH.XiModelTailExplicitFormula",
    "OverflowResidueRH.XiPullback_analyticAt",
    "OverflowResidueRH.XiResidualLowIBPRepresentationAt",
-   "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros",
    "OverflowResidueRH.XiZeroContributionLowFiniteSplit",
    "OverflowResidueRH.XiZeroContributionSplit",
    "OverflowResidueRH.XiZeroContributionTailSplit",
@@ -373,12 +370,12 @@
    "OverflowResidueRH.ZeroCountingFluctuationBound.toLocalPackage",
    "OverflowResidueRH.abs_smoothZeroCountingN0_le_half_on_first_band",
    "OverflowResidueRH.canonicalPathBZeroContribution_eq_canonicalXiPullbackZeroContribution",
-   "OverflowResidueRH.canonicalShellInvSqMass_le_card_mul",
-   "OverflowResidueRH.cauchy_one_side_tail_integral_tendsto",
-   "OverflowResidueRH.closedFormErrorControlledOnFiniteBand",
+   "OverflowResidueRH.canonicalShellInvSqMass_summable_of_shellCard_log_bound",
+   "OverflowResidueRH.closedFormErrorControlled_of_majorantPrimitive_bound",
    "OverflowResidueRH.closedFormFirstZeroErrorBound_eq_sub",
    "OverflowResidueRH.closedFormSErrorBoundCD_expand",
    "OverflowResidueRH.closedFormSErrorBoundCD_half_zero_eq",
+   "OverflowResidueRH.closedFormSErrorBoundCD_le_neg_model_im_of_slabSimple",
    "OverflowResidueRH.closedFormSErrorBound_eq_C_half_D_18",
    "OverflowResidueRH.cloudImNegSum_neg_x",
    "OverflowResidueRH.cloudK_T_append_ge_left",
@@ -394,7 +391,6 @@
    "OverflowResidueRH.cloudK_T_zeros100ceil_ge_const_of_box",
    "OverflowResidueRH.cloudK_T_zeros25ceil_ge_const_10_12",
    "OverflowResidueRH.cloudK_T_zeros25ceil_ge_const_12_13",
-   "OverflowResidueRH.cloudModel_neg_im_at",
    "OverflowResidueRH.cloudPlusRationalLB_le_negIm_model",
    "OverflowResidueRH.cloud_const_sum_ge_uniform",
    "OverflowResidueRH.complexDensityTailPartial_add_adjacent",
@@ -417,16 +413,15 @@
    "OverflowResidueRH.expAffineHadamardFiniteLowTail",
    "OverflowResidueRH.expAffineHadamardFiniteProductLowTail",
    "OverflowResidueRH.expAffineHadamardPullbackZeroContribution_eq_expanded",
-   "OverflowResidueRH.finiteFluctuation_abs_le_half_on_11_14",
    "OverflowResidueRH.firstZeroBandCert_from_inputs",
    "OverflowResidueRH.firstZeroCertifiedDemo_S_eq_neg_N0",
    "OverflowResidueRH.halfLogPlusHalfBoundFunction",
    "OverflowResidueRH.highTErrorControlledAwayFromZeros_of_highTErrorControlled",
+   "OverflowResidueRH.honestZeroDensityModelTwoPi_cloud_simpleLB",
    "OverflowResidueRH.intervalIntegral_symm_apply",
    "OverflowResidueRH.largeTScalarConditionTwentyTwoFifteenths_implies_domination",
    "OverflowResidueRH.largeTScalarConditionTwentyTwoFifteenths_implies_domination_ge_2pi",
    "OverflowResidueRH.largeTScalarMarginCondition",
-   "OverflowResidueRH.largeTScalarMarginConditionTwentyTwoFifteenths_of_ge_140_from_numerics",
    "OverflowResidueRH.largeTScalarMarginConditionTwoThirds",
    "OverflowResidueRH.linearDensityTail100_im_nonpos",
    "OverflowResidueRH.localPackage_of_finiteBandSandwich",
@@ -436,37 +431,35 @@
    "OverflowResidueRH.lowCompactBox",
    "OverflowResidueRH.lowCompactRegion_abs_re_le_four",
    "OverflowResidueRH.lowCompactRegion_im_le_four",
-   "OverflowResidueRH.lowFiniteBoundaryTerm_im",
-   "OverflowResidueRH.lowFiniteStieltjesResidualModel",
-   "OverflowResidueRH.lowFirstZeroDerivativeSide_abs_le_majorant",
-   "OverflowResidueRH.lowFirstZeroDerivativeSide_eq_partial",
-   "OverflowResidueRH.lowFirstZeroIBP_sum_le_closedForm",
-   "OverflowResidueRH.lowLocalPackage_of_firstZeroDirect",
+   "OverflowResidueRH.lowFiniteBoundary_add_kernelIntegral_im",
+   "OverflowResidueRH.lowFiniteStieltjesResidualModel_eq",
+   "OverflowResidueRH.lowLocalPackage_of_lowMargin",
    "OverflowResidueRH.lowResidualExplicitBound",
    "OverflowResidueRH.lowResidualExplicitBound_11_14_half",
    "OverflowResidueRH.lowResidualMargin_zero_branch_guard_test",
    "OverflowResidueRH.lowTErrorControlledAwayFromZeros",
    "OverflowResidueRH.midRegion_iff_le_140",
    "OverflowResidueRH.norm_pairedCauchyComplexKernelTrue_le_eight_div_sq",
-   "OverflowResidueRH.one_side_tail_lower_rational",
    "OverflowResidueRH.pairedCauchyComplexKernelDeriv_im",
    "OverflowResidueRH.pairedCauchyComplexKernelTrue_im",
    "OverflowResidueRH.pairedComplexKernelDeriv_integrand_im",
    "OverflowResidueRH.pairedDerivWrapper_integrand_eq_ofReal_mul_I",
-   "OverflowResidueRH.positiveSmoothKernel_intervalIntegrable",
-   "OverflowResidueRH.proved_numerics_22_15_at_140",
+   "OverflowResidueRH.paired_arctan_tail_lower_rational",
+   "OverflowResidueRH.positiveSmoothKernel_tail_integral_tendsto",
    "OverflowResidueRH.quotient_eq_const_on_preconnected_of_deriv_eq_zero",
    "OverflowResidueRH.routeB_zero_branch_uses_vacuity",
    "OverflowResidueRH.scalarGap22_15_at_130_nonneg",
    "OverflowResidueRH.scalarGap22_15_monotoneOn_Ici_130",
-   "OverflowResidueRH.scalar_32_36_rat_cert",
+   "OverflowResidueRH.scalar_32_36_cert",
    "OverflowResidueRH.simpleCloudSumNorm_zeros100ceil_lower_bound",
    "OverflowResidueRH.simpleCloudSum_ge_admissible_T_bound",
    "OverflowResidueRH.simpleCloudSum_ge_const_bound",
    "OverflowResidueRH.slabCD_fst_nonneg",
    "OverflowResidueRH.slabCD_snd_nonneg",
+   "OverflowResidueRH.smoothCountingPrimitive_eq_N0_diff",
    "OverflowResidueRH.smoothDensityTailModelData_of_majorant_nonneg_UHP",
    "OverflowResidueRH.smoothDensityTailModelPartial_neg_im_eq_real_integral",
+   "OverflowResidueRH.smoothTailRationalLowerBoundAbsNorm_uniform_lowBox",
    "OverflowResidueRH.smoothTailRationalLowerBoundAbs_ge_geometric",
    "OverflowResidueRH.smoothTailRationalLowerBoundAbs_ge_twoThirds",
    "OverflowResidueRH.smooth_tail_denom_minus_pos",
@@ -480,7 +473,6 @@
    "OverflowResidueRH.x_le_half_T_of_adaptive",
    "OverflowResidueRH.xiCloudDensityModel_zeros100ceil",
    "OverflowResidueRH.y_le_half_T_of_adaptive",
-   "OverflowResidueRH.zeroDensityRho_10_ge_259_div_3586",
    "OverflowResidueRH.zeroDensityRho_ge_affine_12_13",
    "OverflowResidueRH.zeroDensityRho_ge_affine_19_32",
    "OverflowResidueRH.zeroDensityRho_ge_const_10_12",
@@ -490,6 +482,8 @@
    "OverflowResidueRH.zeroDensityRho_ge_const_36_48",
    "OverflowResidueRH.zeroDensityRho_ge_const_48_80",
    "OverflowResidueRH.zeroDensityRho_ge_const_80_140",
+   "OverflowResidueRH.zeroDensityRho_pairedCauchyKernel_intervalIntegrable_UHP",
+   "OverflowResidueRH.zeroDensity_mul_positiveSmoothKernel_intervalIntegrable",
    "OverflowResidueRH.zeroDensity_realIntegral_ge_constDensity_finite"
   ],
   [
@@ -735,6 +729,7 @@
    "OverflowResidueRH.ConcreteCompletedXiNonzeroZeroSystem.mk.sizeOf_spec",
    "OverflowResidueRH.ConcreteCompletedXiNonzeroZeroSystem.zeroLoc",
    "OverflowResidueRH.ConcreteCompletedXiZeroSystem.toIndexPackage",
+   "OverflowResidueRH.EntireXiCanonicalZeroCeilFiberInvSqMajorant.of_shellCard_log_bound",
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.expAffineHadamardFiniteProductLowTail_eq_finiteLowTail",
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.of_canonicalZeros_lucOnEntireXiNonzero",
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.of_finiteDerivativeLimitData",
@@ -819,7 +814,7 @@
    "OverflowResidueRH.LargeTScalarMarginHypothesisTwoThirds",
    "OverflowResidueRH.LowCloudExactnessAFZ.cloud_eq",
    "OverflowResidueRH.LowExplicitArithmeticBound",
-   "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half_of_norm",
+   "OverflowResidueRH.LowExplicitArithmeticBoundNorm_11_14_half_proved",
    "OverflowResidueRH.LowFiniteIntegralIBPEquality.integral_im_eq_boundary_add_deriv",
    "OverflowResidueRH.LowHighBandCoverData.ctorIdx",
    "OverflowResidueRH.LowHighBandCoverData.extras",
@@ -866,7 +861,9 @@
    "OverflowResidueRH.PathBTuringEnvelopeInputs.of_envelopes",
    "OverflowResidueRH.PathBTuringEnvelopeInputs.turing_envelope",
    "OverflowResidueRH.PerWindowClosedFormIBPData",
-   "OverflowResidueRH.PerWindowGlobalErrorControl",
+   "OverflowResidueRH.PerWindowGlobalErrorControl.high",
+   "OverflowResidueRH.PerWindowGlobalErrorControl.low",
+   "OverflowResidueRH.PerWindowGlobalErrorControl.mid",
    "OverflowResidueRH.Phase1IBP.DerivativeSideMajorantConverges",
    "OverflowResidueRH.Phase1IBP.EventualImproperKernelStieltjesIBP.L",
    "OverflowResidueRH.Phase1IBP.EventualImproperKernelStieltjesIBP.S",
@@ -894,10 +891,9 @@
    "OverflowResidueRH.Phase1IBP.OrderedWindow.hlast_le_X",
    "OverflowResidueRH.Phase1IBP.OrderedWindow.hn",
    "OverflowResidueRH.Phase1IBP.OrderedWindow.hstrict",
-   "OverflowResidueRH.Phase1IBP.abs_pairedCauchyImKernel_le_quadratic_tail",
+   "OverflowResidueRH.Phase1IBP.boundary_abs_le_const_over_X_eventually",
    "OverflowResidueRH.Phase1IBP.clippedCumulativeWeight",
-   "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_eq_sub",
-   "OverflowResidueRH.Phase1IBP.derivativeSidePartial_abs_le_majorant_partial",
+   "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_tendsto_atTop",
    "OverflowResidueRH.Phase1IBP.derivative_integral_tendsto_of_improperConverges",
    "OverflowResidueRH.Phase1IBP.discreteAbelEndpointCorrection_abs_le",
    "OverflowResidueRH.Phase1IBP.discreteAbelEndpointCorrection_abs_le_count",
@@ -908,12 +904,13 @@
    "OverflowResidueRH.Phase1IBP.finiteFluctuationKernelPartial",
    "OverflowResidueRH.Phase1IBP.finiteFluctuationPrimitive_left",
    "OverflowResidueRH.Phase1IBP.finiteFluctuationPrimitive_left_zero_of_no_atom",
-   "OverflowResidueRH.Phase1IBP.indicator_kernel_deriv_term_intervalIntegrable",
+   "OverflowResidueRH.Phase1IBP.integralSumLinearity_of_orderedWindow",
    "OverflowResidueRH.Phase1IBP.integral_if_le_eq_integral_if_lt",
    "OverflowResidueRH.Phase1IBP.integral_if_lt_right_eq",
    "OverflowResidueRH.Phase1IBP.intervalPartialIntegral_sub_eq_tail",
    "OverflowResidueRH.Phase1IBP.pairedCauchyImKernelDeriv_integral_eq_sub",
-   "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_hasDerivAt",
+   "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_mul_kernelDeriv_intervalIntegrable",
+   "OverflowResidueRH.Phase1IBP.smooth_zeroDensity_kernel_ibp",
    "OverflowResidueRH.Phase1Measure.concreteStieltjesPartial",
    "OverflowResidueRH.Phase1Measure.discreteZeroMeasureOn",
    "OverflowResidueRH.Phase1Measure.smoothZeroCountingMeasureOn",
@@ -958,7 +955,6 @@
    "OverflowResidueRH.XiCanonicalResidualAsTailLimit_of_logDerivativeDecomposition",
    "OverflowResidueRH.XiExplicitFormulaPackage",
    "OverflowResidueRH.XiHighResidualAsTailLimit.tendsto_high",
-   "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros.tendsto_high",
    "OverflowResidueRH.XiHighResidualAsTailLimit_of_logDerivativeDecomposition",
    "OverflowResidueRH.XiLogDerivativeDecompositionPieces.ctorIdx",
    "OverflowResidueRH.XiLogDerivativeDecompositionPieces.finiteCloudPart",
@@ -969,15 +965,12 @@
    "OverflowResidueRH.XiLogDerivativeModelTailDecomposition.decomp_high",
    "OverflowResidueRH.XiLogDerivativeModelTailDecomposition.decomp_mid",
    "OverflowResidueRH.XiLowFirstZeroResidualBridge",
-   "OverflowResidueRH.XiLowFirstZeroResidualBridgeAwayFromZeros",
+   "OverflowResidueRH.XiLowFirstZeroResidualBridgeAwayFromZeros.residual_low_firstZero",
    "OverflowResidueRH.XiLowModelFiniteExplicitFormula.low_formula",
    "OverflowResidueRH.XiLowResidualExplicitData",
    "OverflowResidueRH.XiLowResidualExplicitDataAt.residual_bound",
-   "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros.residual_bound",
    "OverflowResidueRH.XiLowResidualExplicitData_11_14_half",
-   "OverflowResidueRH.XiLowResidualExplicitData_11_14_halfAwayFromZeros",
    "OverflowResidueRH.XiLowResidualFiniteIBPDomination.residual_le_finite_ibp",
-   "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros.residual_le_finite_ibp",
    "OverflowResidueRH.XiLowResidualFiniteIBPEquality.residual_im_eq_boundary_add_deriv",
    "OverflowResidueRH.XiLowResidualFiniteIntegralEquality.residual_im_eq_integral",
    "OverflowResidueRH.XiLowResidualImEqBoundaryAddIntegralIm.residual_im_eq_boundary_add_integral",
@@ -985,17 +978,14 @@
    "OverflowResidueRH.XiMidHighTailExplicitFormula.mid_formula",
    "OverflowResidueRH.XiModelTailExplicitFormula.explicit_formula",
    "OverflowResidueRH.XiResidualLowIBPRepresentationAt.residual_low_ibp",
-   "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros.residual_low_ibp",
    "OverflowResidueRH.XiResidualStieltjesFormulaData",
    "OverflowResidueRH.XiZeroContributionLowFiniteSplit.low_split",
    "OverflowResidueRH.XiZeroContributionSplit.high_tail_split",
    "OverflowResidueRH.XiZeroContributionSplit.low_finite_split",
    "OverflowResidueRH.XiZeroContributionTailSplit.tail_split",
+   "OverflowResidueRH.abs_pairedCauchyImKernel_adaptive_8",
    "OverflowResidueRH.actualCloudDensityModelData_of_cloudTailDecomposition",
-   "OverflowResidueRH.canonicalShellInvSqMass_summable_of_shellCard_log_bound",
-   "OverflowResidueRH.closedFormErrorControlled_of_majorantPrimitive_bound",
    "OverflowResidueRH.closedFormFirstZeroErrorBound_le_closedFormSErrorBoundCD_zero",
-   "OverflowResidueRH.closedFormSErrorBoundCD_le_neg_model_im_of_slabSimple",
    "OverflowResidueRH.closedFormSErrorBoundCD_le_y_on_band",
    "OverflowResidueRH.cloudK_T_zeros100ceil_ge_const_365_38",
    "OverflowResidueRH.cloudK_T_zeros100ceil_ge_const_36_365",
@@ -1005,25 +995,25 @@
    "OverflowResidueRH.cloud_const_sum_ge_group3",
    "OverflowResidueRH.completedXiNonzeroZeroLoc",
    "OverflowResidueRH.complexTailImaginaryPartMatchesRealIBP_pairedDeriv",
+   "OverflowResidueRH.constDensity_positiveSmoothKernel_tail_tendsto",
    "OverflowResidueRH.demoDensityTailT_neg_im",
+   "OverflowResidueRH.discreteCountingKernelDerivTermAnyWindow_intervalIntegrable",
    "OverflowResidueRH.discreteCountingTrueKernelTerm_intervalIntegrable",
    "OverflowResidueRH.discreteStieltjesPartial_eq_zero_of_X_lt",
    "OverflowResidueRH.discreteStieltjesPartial_nonneg_of_nonneg_f",
    "OverflowResidueRH.entireRiemannXi_eq_expAffineHadamardProduct_on_preconnected_of_quotient_deriv_zero",
    "OverflowResidueRH.entireRiemannXi_zeroSet_countable",
    "OverflowResidueRH.expAffineHadamardPullbackFiniteContribution_eq_cloud_lowTail",
+   "OverflowResidueRH.finiteFluctuationPrimitive_eq_N0_diff_of_startsAfter",
    "OverflowResidueRH.firstZeroBand_modelMargin_of_inputs",
    "OverflowResidueRH.firstZeroCertifiedDemo",
    "OverflowResidueRH.firstZeroGapSBound_14_half",
    "OverflowResidueRH.highTClosedFormBound_le_neg_model_im",
    "OverflowResidueRH.hlowMargin_of_XiLowResidualMargin",
-   "OverflowResidueRH.honestZeroDensityModelTwoPi_cloud_simpleLB",
    "OverflowResidueRH.largeTScalarConditionTwoThirds_implies_domination",
    "OverflowResidueRH.largeTScalarCondition_implies_domination",
    "OverflowResidueRH.lowCompactBox_of_lowCompactRegion",
-   "OverflowResidueRH.lowFiniteBoundary_add_kernelIntegral_im",
-   "OverflowResidueRH.lowFiniteStieltjesResidualModel_eq",
-   "OverflowResidueRH.lowLocalPackage_of_lowMargin",
+   "OverflowResidueRH.lowLocalPackage_of_residualLowMargin",
    "OverflowResidueRH.lowMidHighCover_of_high_complement",
    "OverflowResidueRH.lowResidualExplicitBound_eq_At",
    "OverflowResidueRH.lowTErrorControlledAwayFromZeros_of_lowTErrorControlled",
@@ -1031,8 +1021,6 @@
    "OverflowResidueRH.lowT_errorMargin_zeros100ceil",
    "OverflowResidueRH.norm_pairedCauchyComplexKernelTrue_le_eight_div_sq_eventually",
    "OverflowResidueRH.pairedCauchyComplexKernelTrue_imCompatible",
-   "OverflowResidueRH.paired_arctan_tail_lower_rational",
-   "OverflowResidueRH.positiveSmoothKernel_tail_integral_tendsto",
    "OverflowResidueRH.scalar_10_12_cert",
    "OverflowResidueRH.scalar_12_13_cert",
    "OverflowResidueRH.scalar_13_14_cert",
@@ -1040,15 +1028,13 @@
    "OverflowResidueRH.scalar_19_32_piece1_num",
    "OverflowResidueRH.scalar_19_32_piece2_num",
    "OverflowResidueRH.scalar_19_32_piece3_num",
-   "OverflowResidueRH.scalar_32_36_cert",
    "OverflowResidueRH.slabCert_of_SlabPolyIneq",
    "OverflowResidueRH.slabPolyIneq_130_200_empty_cloud",
    "OverflowResidueRH.slabPolyIneq_140_200_empty_cloud",
    "OverflowResidueRH.slabPolyIneq_of_nonneg_x",
    "OverflowResidueRH.slabPolyIneq_of_simpleCloudSum",
    "OverflowResidueRH.slabSimplePolyIneq_of_const_cloud_and_analytic_tail",
-   "OverflowResidueRH.smoothCountingPrimitive_eq_N0_diff",
-   "OverflowResidueRH.smoothTailRationalLowerBoundAbsNorm_uniform_lowBox",
+   "OverflowResidueRH.smoothCountingPrimitive_trueKernel_intervalIntegrable",
    "OverflowResidueRH.smoothTail_ge_affine_12_13",
    "OverflowResidueRH.smoothTail_ge_affine_19_32",
    "OverflowResidueRH.smoothTail_ge_const_10_12",
@@ -1067,8 +1053,7 @@
    "OverflowResidueRH.xiCloudDensityModel_zeros100ceil_modelAnti",
    "OverflowResidueRH.xiCloudDensityModel_zeros100ceil_zeros",
    "OverflowResidueRH.xiModelError_zeros100ceil",
-   "OverflowResidueRH.zeroDensityRho_pairedCauchyKernel_intervalIntegrable_UHP",
-   "OverflowResidueRH.zeroDensity_mul_positiveSmoothKernel_intervalIntegrable"
+   "OverflowResidueRH.zeroDensity_realIntegral_mono_lower_limit"
   ],
   [
    "OverflowResidueRH.ActualCloudDensityModelData.hM_zeros",
@@ -1256,7 +1241,6 @@
    "OverflowResidueRH.ConcreteCompletedXiNonzeroZeroSystem.all_nonzero_completedXi_zeros",
    "OverflowResidueRH.ConcreteCompletedXiNonzeroZeroSystem.zeroLoc_is_zero",
    "OverflowResidueRH.ConcreteCompletedXiNonzeroZeroSystem.zeroLoc_ne_zero",
-   "OverflowResidueRH.EntireXiCanonicalZeroCeilFiberInvSqMajorant.of_shellCard_log_bound",
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.of_canonicalZeros_expAffine_finiteDerivativeLimitData",
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.of_canonicalZeros_expAffine_lucOnEntireXiNonzero",
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.of_canonicalZeros_lucLogDerivData",
@@ -1273,9 +1257,13 @@
    "OverflowResidueRH.FiniteSlabModelMarginCertificate.Tmin_ge_two_pi",
    "OverflowResidueRH.FiniteSlabModelMarginCertificate.Tmin_le_Tmax",
    "OverflowResidueRH.FiniteSlabModelMarginCertificate.cert",
+   "OverflowResidueRH.FirstZeroAdjustedSBound_10_14_half_of_startsAfter",
    "OverflowResidueRH.FirstZeroAdjustedSBound_of_AdjustedGap_and_diffBound",
    "OverflowResidueRH.FirstZeroCertified.gamma1_gt_10",
    "OverflowResidueRH.FirstZeroCertified.noZerosBelow_gamma1",
+   "OverflowResidueRH.FirstZeroGapForDzeroAdjusted_of_startsAfter",
+   "OverflowResidueRH.FirstZeroGapForDzero_of_startsAfter_at_root",
+   "OverflowResidueRH.FirstZeroGapIdentityOn_of_startsAfter",
    "OverflowResidueRH.FirstZeroGapSBound.bound",
    "OverflowResidueRH.FirstZeroGapSFormula.S_eq_neg_N0",
    "OverflowResidueRH.FirstZeroGapSFormula.hgamma1_pos",
@@ -1308,7 +1296,7 @@
    "OverflowResidueRH.LargeTScalarMarginHypothesisTwoThirds.ctorIdx",
    "OverflowResidueRH.LargeTScalarMarginHypothesisTwoThirds.mk.inj",
    "OverflowResidueRH.LargeTScalarMarginHypothesisTwoThirds.mk.sizeOf_spec",
-   "OverflowResidueRH.LowExplicitArithmeticBoundNorm_11_14_half_proved",
+   "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half_proved",
    "OverflowResidueRH.LowHighBandCoverData.covers",
    "OverflowResidueRH.LowHighBandData.covers",
    "OverflowResidueRH.ModelMarginLowerBound.lowerBound_le",
@@ -1336,9 +1324,6 @@
    "OverflowResidueRH.PerWindowClosedFormIBPData.region",
    "OverflowResidueRH.PerWindowClosedFormIBPData.turing",
    "OverflowResidueRH.PerWindowClosedFormIBPData.z",
-   "OverflowResidueRH.PerWindowGlobalErrorControl.high",
-   "OverflowResidueRH.PerWindowGlobalErrorControl.low",
-   "OverflowResidueRH.PerWindowGlobalErrorControl.mid",
    "OverflowResidueRH.Phase1IBP.DerivativeSideConvergesUnderLogEnvelope",
    "OverflowResidueRH.Phase1IBP.EventualImproperKernelStieltjesIBP.boundary_atTop",
    "OverflowResidueRH.Phase1IBP.EventualImproperKernelStieltjesIBP.derivative_integral_tendsto",
@@ -1355,21 +1340,18 @@
    "OverflowResidueRH.Phase1IBP.FiniteKernelStieltjesIBP.y",
    "OverflowResidueRH.Phase1IBP.FiniteWindowKernelStieltjesIBP.finite_ibp_at_X",
    "OverflowResidueRH.Phase1IBP.OrderedWindow.Z_mem_window",
-   "OverflowResidueRH.Phase1IBP.boundary_abs_le_const_over_X_eventually",
+   "OverflowResidueRH.Phase1IBP.boundary_atTop_of_log_envelope",
    "OverflowResidueRH.Phase1IBP.clippedCumulativeWeight_eq_discreteCountingPrefix",
    "OverflowResidueRH.Phase1IBP.derivativeSideMajorantConverges",
-   "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_tendsto_atTop",
+   "OverflowResidueRH.Phase1IBP.derivative_integral_limit_abs_le_majorant_tail",
    "OverflowResidueRH.Phase1IBP.discreteAbelRemainder",
    "OverflowResidueRH.Phase1IBP.discreteKernelEndpointCorrection_abs_le",
    "OverflowResidueRH.Phase1IBP.discreteKernelEndpointCorrection_eq_zero_of_X_eq_Z",
    "OverflowResidueRH.Phase1IBP.finiteFluctuationEndpointCorrection",
    "OverflowResidueRH.Phase1IBP.improperIntegralConverges_of_absMajorant",
-   "OverflowResidueRH.Phase1IBP.integralSumLinearity_of_orderedWindow",
    "OverflowResidueRH.Phase1IBP.integral_if_lt_eq_integral_from_cut",
    "OverflowResidueRH.Phase1IBP.orderedWindow_eventually_atTop",
    "OverflowResidueRH.Phase1IBP.ordered_discrete_kernel_abel_clipped",
-   "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_mul_kernelDeriv_intervalIntegrable",
-   "OverflowResidueRH.Phase1IBP.smooth_zeroDensity_kernel_ibp",
    "OverflowResidueRH.Phase1IBP.tail_integral_small_of_partial_tendsto",
    "OverflowResidueRH.PiecewiseFiniteBandCertificate",
    "OverflowResidueRH.SlabPolyIneq.of_simple",
@@ -1407,9 +1389,7 @@
    "OverflowResidueRH.XiLogDerivativeDecompositionPieces.xi_decomp",
    "OverflowResidueRH.XiLogDerivativeModelTailDecomposition_of_midHighTailFormula",
    "OverflowResidueRH.XiLowFirstZeroResidualBridge.residual_low_firstZero",
-   "OverflowResidueRH.XiLowFirstZeroResidualBridgeAwayFromZeros.residual_low_firstZero",
    "OverflowResidueRH.XiLowResidualExplicitData.residual_bound",
-   "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros_of_lowIBPAt",
    "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros_of_unguarded",
    "OverflowResidueRH.XiLowResidualExplicitDataAt_of_lowIBPAt",
    "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros_of_unprotected",
@@ -1421,7 +1401,6 @@
    "OverflowResidueRH.XiResidualStieltjesFormulaData.low_finite",
    "OverflowResidueRH.XiResidualStieltjesFormulaData.mid_tail",
    "OverflowResidueRH.XiZeroContributionSplit_of_tail_and_low",
-   "OverflowResidueRH.abs_pairedCauchyImKernel_adaptive_8",
    "OverflowResidueRH.actualCloudDensityModelData_of_smoothTail",
    "OverflowResidueRH.actualDensityTailData_zeros100ceil",
    "OverflowResidueRH.cert_2pi_7_real",
@@ -1430,23 +1409,21 @@
    "OverflowResidueRH.cert_9_10_real",
    "OverflowResidueRH.complexDensityTailPartial_im_eq_of_kernelImCompatible",
    "OverflowResidueRH.concreteCompletedXiNonzeroZeroSystem",
-   "OverflowResidueRH.constDensity_positiveSmoothKernel_tail_tendsto",
    "OverflowResidueRH.decomp_high_of_modelTailFormula",
    "OverflowResidueRH.decomp_mid_of_modelTailFormula",
    "OverflowResidueRH.demoDensityTailT_rationalLB",
-   "OverflowResidueRH.discreteCountingKernelDerivTermAnyWindow_intervalIntegrable",
+   "OverflowResidueRH.discreteCountingPrimitive_mul_kernelDeriv_intervalIntegrable_anyWindow",
    "OverflowResidueRH.discreteCountingPrimitive_trueKernel_intervalIntegrable",
    "OverflowResidueRH.entireRiemannXi_nonzeroLocus_isPathConnected",
    "OverflowResidueRH.entireXiHadamardFactorization_iff_offZeroProductEq",
    "OverflowResidueRH.entireXiHadamardFactorization_iff_offZeroQuotient_invSq",
-   "OverflowResidueRH.finiteFluctuationPrimitive_eq_N0_diff_of_startsAfter",
    "OverflowResidueRH.finiteFluctuation_derivative_integrable_of_regular",
    "OverflowResidueRH.firstZeroBandDemoInputsT",
    "OverflowResidueRH.firstZeroBand_modelMarginT_of_inputs",
    "OverflowResidueRH.highT_errorMargin_of_highTErrorControlled",
    "OverflowResidueRH.highT_errorMargin_of_highTErrorControlledAwayFromZeros",
+   "OverflowResidueRH.lowFirstZeroBoundaryTerm_abs_le",
    "OverflowResidueRH.lowLocalPackage_of_firstZeroDirectAwayFromZeros",
-   "OverflowResidueRH.lowLocalPackage_of_residualLowMargin",
    "OverflowResidueRH.nineSlabCertInputs_of_polyineqs",
    "OverflowResidueRH.pairedDerivAdaptiveTail",
    "OverflowResidueRH.realIBPLogEnvelopeData_of_finiteFluctuation",
@@ -1460,12 +1437,10 @@
    "OverflowResidueRH.slabSimple_48_80_subband_assembly",
    "OverflowResidueRH.slabSimple_80_140_core",
    "OverflowResidueRH.slab_cert_trivial_generic",
-   "OverflowResidueRH.smoothCountingPrimitive_trueKernel_intervalIntegrable",
    "OverflowResidueRH.trueKernelLogMajorantConverges",
    "OverflowResidueRH.trueKernelTailCorrection_symm",
    "OverflowResidueRH.trueKernel_integrand_norm_le_logMajorant_eventually",
-   "OverflowResidueRH.xiModelError_zeros100ceil_decomp",
-   "OverflowResidueRH.zeroDensity_realIntegral_mono_lower_limit"
+   "OverflowResidueRH.xiModelError_zeros100ceil_decomp"
   ],
   [
    "OverflowResidueRH.AdaptiveComplexTailIBPBoundData.derivative_bound",
@@ -1786,11 +1761,7 @@
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.toLogDerivativeSourceAFZ",
    "OverflowResidueRH.FiniteBandModelMarginCertificate.atProbe",
    "OverflowResidueRH.FiniteSlabModelMarginCertificate.atProbe",
-   "OverflowResidueRH.FirstZeroAdjustedSBound_10_14_half_of_startsAfter",
    "OverflowResidueRH.FirstZeroCertified.noZeros_on_2pi_10",
-   "OverflowResidueRH.FirstZeroGapForDzeroAdjusted_of_startsAfter",
-   "OverflowResidueRH.FirstZeroGapForDzero_of_startsAfter_at_root",
-   "OverflowResidueRH.FirstZeroGapIdentityOn_of_startsAfter",
    "OverflowResidueRH.FluctuationMeasureData.toKernelStieltjesPartialSplit",
    "OverflowResidueRH.HalfLogPlusHalfSBound.boundFunction_spec",
    "OverflowResidueRH.HalfLogPlusHalfSBound.toTuringStyleSBound",
@@ -1802,7 +1773,6 @@
    "OverflowResidueRH.LargeTScalarMarginHypothesis.scalar",
    "OverflowResidueRH.LargeTScalarMarginHypothesisTwoThirds.T0_ge",
    "OverflowResidueRH.LargeTScalarMarginHypothesisTwoThirds.scalar",
-   "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half_proved",
    "OverflowResidueRH.LowHighBandData.toCoverData",
    "OverflowResidueRH.ModelMarginLowerBound.closes_hclosed",
    "OverflowResidueRH.ModelWithDensityTailMargin.toModelMarginLowerBound",
@@ -1818,15 +1788,14 @@
    "OverflowResidueRH.Phase1IBP.EventualImproperKernelStieltjesIBP.improper_identity",
    "OverflowResidueRH.Phase1IBP.FiniteKernelStieltjesIBP.finite_ibp",
    "OverflowResidueRH.Phase1IBP.ImproperKernelStieltjesIBP",
-   "OverflowResidueRH.Phase1IBP.boundary_atTop_of_log_envelope",
    "OverflowResidueRH.Phase1IBP.clippedWeight_eq_mult_of_orderedWindow",
-   "OverflowResidueRH.Phase1IBP.derivative_integral_limit_abs_le_majorant_tail",
    "OverflowResidueRH.Phase1IBP.derivative_integral_tendsto_of_log_envelope",
    "OverflowResidueRH.Phase1IBP.discreteCountingPrimitive_eq_indicator_sum_of_orderedWindow",
    "OverflowResidueRH.Phase1IBP.discreteKernelAbelRemainder",
    "OverflowResidueRH.Phase1IBP.discreteKernelEndpointCorrection_abs_le_deriv_bound",
    "OverflowResidueRH.Phase1IBP.finiteFluctuationEndpointCorrection_abs_le",
    "OverflowResidueRH.Phase1IBP.finiteFluctuationEndpointCorrection_eq_zero_of_X_eq_Z",
+   "OverflowResidueRH.Phase1IBP.imaginaryTailIBPBound_jBound_is_valid",
    "OverflowResidueRH.Phase1IBP.indicator_Ici_integral_eq_integral_from_cut",
    "OverflowResidueRH.Phase1IBP.ordered_discrete_kernel_abel_clipped_named",
    "OverflowResidueRH.Phase1IBP.ordered_discrete_pairedCauchyIm_abel_clipped",
@@ -1879,14 +1848,14 @@
    "OverflowResidueRH.complexDensityTailPartial_im_tendsto",
    "OverflowResidueRH.complexTailImaginaryPartMatchesRealIBP_of_kernelImCompatible",
    "OverflowResidueRH.demoModelDecompositionT",
-   "OverflowResidueRH.discreteCountingPrimitive_mul_kernelDeriv_intervalIntegrable_anyWindow",
    "OverflowResidueRH.entireRiemannXi_nonzeroLocus_isPreconnected",
+   "OverflowResidueRH.finiteFluctuationPrimitive_kernelDeriv_intervalIntegrable_generic",
    "OverflowResidueRH.finiteFluctuationPrimitive_trueKernel_intervalIntegrable",
+   "OverflowResidueRH.finiteFluctuationRegularityData_of_existing_integrability",
    "OverflowResidueRH.firstZeroBand_demoModelMarginT",
    "OverflowResidueRH.hdecomp_of_XiLogDerivativeDecompositionPieces",
    "OverflowResidueRH.highLocalPackage_of_highTErrorControlled",
    "OverflowResidueRH.highLocalPackage_of_highTErrorControlledAwayFromZeros",
-   "OverflowResidueRH.lowFirstZeroBoundaryTerm_abs_le",
    "OverflowResidueRH.perWindowGlobalErrorControl_of_low_mid_high",
    "OverflowResidueRH.piecewiseCertOf10To140",
    "OverflowResidueRH.scalar_19_32_full100_rat_cert",
@@ -2116,7 +2085,6 @@
    "OverflowResidueRH.Phase1IBP.discreteCountingPrimitive_full_of_orderedWindow",
    "OverflowResidueRH.Phase1IBP.discreteCountingPrimitive_mul_kernelDeriv_intervalIntegrable",
    "OverflowResidueRH.Phase1IBP.finiteFluctuationRawRemainder",
-   "OverflowResidueRH.Phase1IBP.imaginaryTailIBPBound_jBound_is_valid",
    "OverflowResidueRH.Phase1IBP.nDecompositionIntegrand_of_orderedWindow",
    "OverflowResidueRH.Phase1IBP.ordered_discrete_kernel_ibp_raw",
    "OverflowResidueRH.Phase1IBP.pairedCauchy_indicator_Ici_integral_eq_integral_from_cut",
@@ -2134,9 +2102,10 @@
    "OverflowResidueRH.adaptiveComplexTailIBPBoundData_pairedDeriv",
    "OverflowResidueRH.complexTailImaginaryPartMatchesRealIBP_trueKernel",
    "OverflowResidueRH.complexTail_im_bound_from_realIBP",
-   "OverflowResidueRH.finiteFluctuationPrimitive_kernelDeriv_intervalIntegrable_generic",
-   "OverflowResidueRH.finiteFluctuationRegularityData_of_existing_integrability",
+   "OverflowResidueRH.finiteFluctuationLogEnvelopeData_of_turingBound",
    "OverflowResidueRH.hbound_of_adaptiveComplexTailIBPBoundData",
+   "OverflowResidueRH.lowFiniteIntegralIm_eq_derivativeSide",
+   "OverflowResidueRH.lowFirstZeroIBPIntegrand_intervalIntegrable_11_14",
    "OverflowResidueRH.nineSlabCertInputs_trivial",
    "OverflowResidueRH.piecewiseCertOf10To140_fromBundle",
    "OverflowResidueRH.realIBPFamilyData_of_logEnvelope",
@@ -2148,7 +2117,8 @@
    "OverflowResidueRH.smoothDensityTailModelConverges_of_majorant",
    "OverflowResidueRH.smoothDensityTailModelData_zeroDensityRho",
    "OverflowResidueRH.trueKernelComplexTail_converges_at_of_logEnvelope",
-   "OverflowResidueRH.true_int_of_finiteFluctuation"
+   "OverflowResidueRH.true_int_of_finiteFluctuation",
+   "OverflowResidueRH.wrap_int_of_finiteFluctuation"
   ],
   [
    "OverflowResidueRH.BacklundTuring.BacklundGoodHeightBoundExtension.bound_all",
@@ -2275,19 +2245,17 @@
    "OverflowResidueRH.StieltjesIBPDataFor.modelMargin_eq_at_probe",
    "OverflowResidueRH.XiFluctuationTailValue_exists_high_of_highLog",
    "OverflowResidueRH.XiFluctuationTailValue_exists_mid_of_turing",
+   "OverflowResidueRH.XiLowResidualFiniteIBPEquality_of_correctedSplit",
    "OverflowResidueRH.actualDensityTailData_of_pairedDerivWrapper",
    "OverflowResidueRH.adaptiveComplexTailIBPBoundData_trueKernel",
-   "OverflowResidueRH.finiteFluctuationLogEnvelopeData_of_turingBound",
    "OverflowResidueRH.hbound_of_TrueKernelTailDataAtTop",
    "OverflowResidueRH.hbound_of_complexTailIBPBoundData",
-   "OverflowResidueRH.lowFiniteIntegralIm_eq_derivativeSide",
-   "OverflowResidueRH.lowFirstZeroIBPIntegrand_intervalIntegrable_11_14",
+   "OverflowResidueRH.lowFirstZeroIBPIntegrand_abs_intervalIntegrable_11_14",
    "OverflowResidueRH.realIBPFamilyData_of_finiteFluctuation",
    "OverflowResidueRH.slabSimple_19_32_core",
    "OverflowResidueRH.smoothDensityTailModelData_of_majorant_nonneg",
    "OverflowResidueRH.trueKernelComplexTail_converges_at",
    "OverflowResidueRH.trueKernelTailOfLogEnvelope",
-   "OverflowResidueRH.wrap_int_of_finiteFluctuation",
    "OverflowResidueRH.zeroDensitySmoothTailModel"
   ],
   [
@@ -2392,7 +2360,6 @@
    "OverflowResidueRH.StieltjesZeroContributionData",
    "OverflowResidueRH.XiHighResidualTailIdentity",
    "OverflowResidueRH.XiHighResidualTailIdentityAwayFromZeros",
-   "OverflowResidueRH.XiLowResidualFiniteIBPEquality_of_correctedSplit",
    "OverflowResidueRH.ZeroContributionLowFiniteStieltjesFormula",
    "OverflowResidueRH.ZeroContributionTailStieltjesFormula",
    "OverflowResidueRH.actualCloudDensityModelData_of_zeroDensityCloudModel",
@@ -2402,7 +2369,6 @@
    "OverflowResidueRH.expAffineHadamardFiniteResidualTail",
    "OverflowResidueRH.hclosed_on_10_140",
    "OverflowResidueRH.hclosed_on_10_140_fromBundle",
-   "OverflowResidueRH.lowFirstZeroIBPIntegrand_abs_intervalIntegrable_11_14",
    "OverflowResidueRH.lowTailZeroContribution",
    "OverflowResidueRH.realIBPFamilyData_of_finiteFluctuation_turingBound",
    "OverflowResidueRH.slabSimple_19_32_cert",
@@ -6327,7 +6293,6 @@
  "spine_waves": [
   [
    "OverflowResidueRH.BacklundTuring.ClassicalBacklundTuringPlattGlobalGrid2EndpointCumulativeCountGapTableIndexInputs.toTuringStyleSBound",
-   "OverflowResidueRH.ClassicalPathBAnalyticInputs.of_finiteDerivativeHadamard_packages_onXiNonzero",
    "OverflowResidueRH.ComplexKernelImCompatible",
    "OverflowResidueRH.ComplexTailImaginaryPartMatchesRealIBP",
    "OverflowResidueRH.EntireXiCanonicalZeroCeilFiberInvSqMajorant.of_shellMass_summable",
@@ -6336,24 +6301,20 @@
    "OverflowResidueRH.EntireXiZeroInvSqDistribution.of_canonical_invSqSummable",
    "OverflowResidueRH.HadamardProductLUCLogDerivData.toEntireXiLogDerivLimitData",
    "OverflowResidueRH.HadamardProductLUCOnEntireXiNonzeroData.of_invSq_univ",
-   "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half",
+   "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half_of_norm",
    "OverflowResidueRH.PathBTuringEnvelopeInputs",
-   "OverflowResidueRH.Phase1IBP.cauchy_add_term_le_tail",
-   "OverflowResidueRH.Phase1IBP.cauchy_sub_term_le_tail",
-   "OverflowResidueRH.Phase1IBP.derivativeSideMajorantPrimitive_tendsto_zero",
-   "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_intervalIntegrable",
-   "OverflowResidueRH.Phase1IBP.pairedCauchyImKernelDeriv_intervalIntegrable",
-   "OverflowResidueRH.Phase1IBP.zeroDensityRho_continuousOn_Ioi",
-   "OverflowResidueRH.Phase1IBP.zeroDensityRho_intervalIntegrable",
+   "OverflowResidueRH.Phase1IBP.abs_pairedCauchyImKernel_le_quadratic_tail",
+   "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_eq_sub",
+   "OverflowResidueRH.Phase1IBP.derivativeSidePartial_abs_le_majorant_partial",
+   "OverflowResidueRH.Phase1IBP.indicator_kernel_deriv_term_intervalIntegrable",
+   "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_hasDerivAt",
    "OverflowResidueRH.XiCanonicalResidualAsTailLimitAwayFromZeros",
-   "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
-   "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros",
-   "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros",
+   "OverflowResidueRH.XiLowFirstZeroResidualBridgeAwayFromZeros",
+   "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros_of_lowIBPAt",
+   "OverflowResidueRH.XiLowResidualExplicitData_11_14_halfAwayFromZeros",
    "OverflowResidueRH.XiLowResidualMargin",
-   "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros",
-   "OverflowResidueRH.canonicalShellInvSqMass_le_card_mul",
-   "OverflowResidueRH.cauchy_one_side_tail_integral_tendsto",
-   "OverflowResidueRH.closedFormErrorControlledOnFiniteBand",
+   "OverflowResidueRH.canonicalShellInvSqMass_summable_of_shellCard_log_bound",
+   "OverflowResidueRH.closedFormSErrorBoundCD_le_neg_model_im_of_slabSimple",
    "OverflowResidueRH.cloudK_T_zeros100ceil_ge_const_13_14",
    "OverflowResidueRH.cloudK_T_zeros100ceil_ge_const_14_19",
    "OverflowResidueRH.cloudK_T_zeros100ceil_ge_const_48_49",
@@ -6366,39 +6327,33 @@
    "OverflowResidueRH.cloudK_T_zeros100ceil_ge_const_of_box",
    "OverflowResidueRH.cloudK_T_zeros25ceil_ge_const_10_12",
    "OverflowResidueRH.cloudK_T_zeros25ceil_ge_const_12_13",
-   "OverflowResidueRH.cloudModel_neg_im_at",
    "OverflowResidueRH.complexDensityTailPartial_im_eq_derivativeSidePartial",
    "OverflowResidueRH.continuous_pairedCauchyComplexKernelTrue_u",
    "OverflowResidueRH.expAffineHadamardFiniteLowTail",
    "OverflowResidueRH.expAffineHadamardFiniteProductLowTail",
    "OverflowResidueRH.expAffineHadamardPullbackZeroContribution_eq_expanded",
-   "OverflowResidueRH.finiteFluctuation_abs_le_half_on_11_14",
+   "OverflowResidueRH.honestZeroDensityModelTwoPi_cloud_simpleLB",
    "OverflowResidueRH.largeTScalarConditionTwentyTwoFifteenths_implies_domination",
-   "OverflowResidueRH.largeTScalarMarginConditionTwentyTwoFifteenths_of_ge_140_from_numerics",
-   "OverflowResidueRH.lowFiniteBoundaryTerm_im",
-   "OverflowResidueRH.lowFiniteStieltjesResidualModel",
-   "OverflowResidueRH.lowFirstZeroDerivativeSide_abs_le_majorant",
-   "OverflowResidueRH.lowFirstZeroDerivativeSide_eq_partial",
-   "OverflowResidueRH.lowFirstZeroIBP_sum_le_closedForm",
-   "OverflowResidueRH.lowLocalPackage_of_firstZeroDirect",
+   "OverflowResidueRH.lowFiniteBoundary_add_kernelIntegral_im",
+   "OverflowResidueRH.lowLocalPackage_of_lowMargin",
    "OverflowResidueRH.norm_pairedCauchyComplexKernelTrue_le_eight_div_sq",
-   "OverflowResidueRH.one_side_tail_lower_rational",
    "OverflowResidueRH.pairedCauchyComplexKernelDeriv_im",
    "OverflowResidueRH.pairedCauchyComplexKernelTrue_im",
    "OverflowResidueRH.pairedDerivWrapper_integrand_eq_ofReal_mul_I",
-   "OverflowResidueRH.positiveSmoothKernel_intervalIntegrable",
-   "OverflowResidueRH.proved_numerics_22_15_at_140",
-   "OverflowResidueRH.scalar_32_36_rat_cert",
+   "OverflowResidueRH.paired_arctan_tail_lower_rational",
+   "OverflowResidueRH.positiveSmoothKernel_tail_integral_tendsto",
+   "OverflowResidueRH.scalar_32_36_cert",
    "OverflowResidueRH.simpleCloudSumNorm_zeros100ceil_lower_bound",
    "OverflowResidueRH.simpleCloudSum_ge_admissible_T_bound",
+   "OverflowResidueRH.smoothCountingPrimitive_eq_N0_diff",
    "OverflowResidueRH.smoothDensityTailModelData_of_majorant_nonneg_UHP",
    "OverflowResidueRH.smoothDensityTailModelPartial_neg_im_eq_real_integral",
+   "OverflowResidueRH.smoothTailRationalLowerBoundAbsNorm_uniform_lowBox",
    "OverflowResidueRH.tailK19_rat",
    "OverflowResidueRH.tailK_19_32",
    "OverflowResidueRH.trueKernelLogMajorant_intervalIntegrable",
    "OverflowResidueRH.turingStyleBoundFunction",
    "OverflowResidueRH.xiCloudDensityModel_zeros100ceil",
-   "OverflowResidueRH.zeroDensityRho_10_ge_259_div_3586",
    "OverflowResidueRH.zeroDensityRho_ge_affine_12_13",
    "OverflowResidueRH.zeroDensityRho_ge_affine_19_32",
    "OverflowResidueRH.zeroDensityRho_ge_const_10_12",
@@ -6408,37 +6363,31 @@
    "OverflowResidueRH.zeroDensityRho_ge_const_36_48",
    "OverflowResidueRH.zeroDensityRho_ge_const_48_80",
    "OverflowResidueRH.zeroDensityRho_ge_const_80_140",
+   "OverflowResidueRH.zeroDensityRho_pairedCauchyKernel_intervalIntegrable_UHP",
+   "OverflowResidueRH.zeroDensity_mul_positiveSmoothKernel_intervalIntegrable",
    "OverflowResidueRH.zeroDensity_realIntegral_ge_constDensity_finite",
    "OverflowResidueRH.zetaWeightedZeroCountUpToHeight_eq_zero_of_le_fourteen_grid2First182ZeroBracketTable"
   ],
   [
    "OverflowResidueRH.ComplexKernelImCompatible.im_eq",
    "OverflowResidueRH.ComplexTailImaginaryPartMatchesRealIBP.finite_im_eq",
+   "OverflowResidueRH.EntireXiCanonicalZeroCeilFiberInvSqMajorant.of_shellCard_log_bound",
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.expAffineHadamardFiniteProductLowTail_eq_finiteLowTail",
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.toLogDerivLimitData",
    "OverflowResidueRH.EntireXiHadamardFactorization.of_offZeroQuotient_invSq",
    "OverflowResidueRH.EntireXiZeroInvSqDistribution.of_canonical_ceilFiberMajorant",
    "OverflowResidueRH.HadamardProductLUCOnEntireXiNonzeroData.of_invSq_mono_exhaustive",
-   "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half_of_norm",
+   "OverflowResidueRH.LowExplicitArithmeticBoundNorm_11_14_half_proved",
    "OverflowResidueRH.PathBTuringEnvelopeInputs.high_log_envelope",
    "OverflowResidueRH.PathBTuringEnvelopeInputs.of_envelopes",
    "OverflowResidueRH.PathBTuringEnvelopeInputs.turing_envelope",
    "OverflowResidueRH.PerWindowClosedFormIBPData",
-   "OverflowResidueRH.Phase1IBP.abs_pairedCauchyImKernel_le_quadratic_tail",
-   "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_eq_sub",
-   "OverflowResidueRH.Phase1IBP.derivativeSidePartial_abs_le_majorant_partial",
-   "OverflowResidueRH.Phase1IBP.indicator_kernel_deriv_term_intervalIntegrable",
-   "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_hasDerivAt",
+   "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_tendsto_atTop",
+   "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_mul_kernelDeriv_intervalIntegrable",
    "OverflowResidueRH.XiCanonicalResidualAsTailLimitAwayFromZeros.tendsto_canonical",
-   "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros.tendsto_high",
-   "OverflowResidueRH.XiLowFirstZeroResidualBridgeAwayFromZeros",
-   "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros.residual_bound",
-   "OverflowResidueRH.XiLowResidualExplicitData_11_14_halfAwayFromZeros",
-   "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros.residual_le_finite_ibp",
-   "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros.residual_low_ibp",
+   "OverflowResidueRH.XiLowFirstZeroResidualBridgeAwayFromZeros.residual_low_firstZero",
    "OverflowResidueRH.XiResidualStieltjesFormulaData",
-   "OverflowResidueRH.canonicalShellInvSqMass_summable_of_shellCard_log_bound",
-   "OverflowResidueRH.closedFormSErrorBoundCD_le_neg_model_im_of_slabSimple",
+   "OverflowResidueRH.abs_pairedCauchyImKernel_adaptive_8",
    "OverflowResidueRH.cloudK_T_zeros100ceil_ge_const_365_38",
    "OverflowResidueRH.cloudK_T_zeros100ceil_ge_const_36_365",
    "OverflowResidueRH.cloudK_T_zeros100ceil_ge_const_38_40",
@@ -6446,17 +6395,17 @@
    "OverflowResidueRH.cloudK_T_zeros100ceil_ge_const_44_48",
    "OverflowResidueRH.complexTailImaginaryPartMatchesRealIBP_pairedDeriv",
    "OverflowResidueRH.concreteS_eq_neg_smoothMainTerm_of_le_fourteen_grid2First182ZeroBracketTable",
+   "OverflowResidueRH.constDensity_positiveSmoothKernel_tail_tendsto",
+   "OverflowResidueRH.discreteCountingKernelDerivTermAnyWindow_intervalIntegrable",
    "OverflowResidueRH.discreteCountingTrueKernelTerm_intervalIntegrable",
    "OverflowResidueRH.expAffineHadamardPullbackFiniteContribution_eq_cloud_lowTail",
+   "OverflowResidueRH.finiteFluctuationPrimitive_eq_N0_diff_of_startsAfter",
+   "OverflowResidueRH.finiteFluctuationPrimitive_eq_concreteS_sub_concreteS_of_discreteCount",
    "OverflowResidueRH.highTClosedFormBound_le_neg_model_im",
    "OverflowResidueRH.hlowMargin_of_XiLowResidualMargin",
-   "OverflowResidueRH.honestZeroDensityModelTwoPi_cloud_simpleLB",
-   "OverflowResidueRH.lowFiniteBoundary_add_kernelIntegral_im",
-   "OverflowResidueRH.lowLocalPackage_of_lowMargin",
+   "OverflowResidueRH.lowLocalPackage_of_residualLowMargin",
    "OverflowResidueRH.norm_pairedCauchyComplexKernelTrue_le_eight_div_sq_eventually",
    "OverflowResidueRH.pairedCauchyComplexKernelTrue_imCompatible",
-   "OverflowResidueRH.paired_arctan_tail_lower_rational",
-   "OverflowResidueRH.positiveSmoothKernel_tail_integral_tendsto",
    "OverflowResidueRH.scalar_10_12_cert",
    "OverflowResidueRH.scalar_12_13_cert",
    "OverflowResidueRH.scalar_13_14_cert",
@@ -6464,9 +6413,7 @@
    "OverflowResidueRH.scalar_19_32_piece1_num",
    "OverflowResidueRH.scalar_19_32_piece2_num",
    "OverflowResidueRH.scalar_19_32_piece3_num",
-   "OverflowResidueRH.scalar_32_36_cert",
-   "OverflowResidueRH.smoothCountingPrimitive_eq_N0_diff",
-   "OverflowResidueRH.smoothTailRationalLowerBoundAbsNorm_uniform_lowBox",
+   "OverflowResidueRH.smoothCountingPrimitive_trueKernel_intervalIntegrable",
    "OverflowResidueRH.smoothTail_ge_affine_12_13",
    "OverflowResidueRH.smoothTail_ge_affine_19_32",
    "OverflowResidueRH.smoothTail_ge_const_10_12",
@@ -6481,39 +6428,34 @@
    "OverflowResidueRH.trueKernelLogMajorant_integral_eq_sub",
    "OverflowResidueRH.wrapKernel_intervalIntegrable_of_real_derivative_integrable",
    "OverflowResidueRH.xiModelError_zeros100ceil",
-   "OverflowResidueRH.zeroDensityRho_pairedCauchyKernel_intervalIntegrable_UHP",
-   "OverflowResidueRH.zeroDensity_mul_positiveSmoothKernel_intervalIntegrable"
+   "OverflowResidueRH.zeroDensity_realIntegral_mono_lower_limit"
   ],
   [
-   "OverflowResidueRH.EntireXiCanonicalZeroCeilFiberInvSqMajorant.of_shellCard_log_bound",
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.product_differentiable_at_nonzero",
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.product_logDeriv_eq_tsum_at_nonzero",
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.regularized_summable_at_nonzero",
    "OverflowResidueRH.EntireXiHadamardFactorization.exp_affine_of_offZeroQuotient_invSq",
-   "OverflowResidueRH.LowExplicitArithmeticBoundNorm_11_14_half_proved",
+   "OverflowResidueRH.FirstZeroAdjustedSBound_10_14_half_of_startsAfter",
+   "OverflowResidueRH.FirstZeroGapForDzero_of_startsAfter_at_root",
+   "OverflowResidueRH.FirstZeroGapIdentityOn_of_startsAfter",
+   "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half_proved",
    "OverflowResidueRH.PerWindowClosedFormIBPData.S",
    "OverflowResidueRH.PerWindowClosedFormIBPData.error",
    "OverflowResidueRH.PerWindowClosedFormIBPData.model",
    "OverflowResidueRH.PerWindowClosedFormIBPData.modelMargin",
    "OverflowResidueRH.PerWindowClosedFormIBPData.region",
-   "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_tendsto_atTop",
-   "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_mul_kernelDeriv_intervalIntegrable",
-   "OverflowResidueRH.XiLowFirstZeroResidualBridgeAwayFromZeros.residual_low_firstZero",
-   "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros_of_lowIBPAt",
+   "OverflowResidueRH.Phase1IBP.derivative_integral_limit_abs_le_majorant_tail",
    "OverflowResidueRH.XiModelErrorGlobalControlTarget",
    "OverflowResidueRH.XiResidualStieltjesFormulaData.high_tail",
    "OverflowResidueRH.XiResidualStieltjesFormulaData.low_finite",
    "OverflowResidueRH.XiResidualStieltjesFormulaData.mid_tail",
-   "OverflowResidueRH.abs_pairedCauchyImKernel_adaptive_8",
    "OverflowResidueRH.complexDensityTailPartial_im_eq_of_kernelImCompatible",
    "OverflowResidueRH.concreteS_ten_abs_le_39_20_of_grid2First182ZeroBracketTable",
-   "OverflowResidueRH.constDensity_positiveSmoothKernel_tail_tendsto",
-   "OverflowResidueRH.discreteCountingKernelDerivTermAnyWindow_intervalIntegrable",
+   "OverflowResidueRH.discreteCountingPrimitive_mul_kernelDeriv_intervalIntegrable_anyWindow",
    "OverflowResidueRH.discreteCountingPrimitive_trueKernel_intervalIntegrable",
-   "OverflowResidueRH.finiteFluctuationPrimitive_eq_N0_diff_of_startsAfter",
-   "OverflowResidueRH.finiteFluctuationPrimitive_eq_concreteS_sub_concreteS_of_discreteCount",
+   "OverflowResidueRH.finiteFluctuationPrimitive_highLogEnvelope_of_discreteCount_and_concreteS",
    "OverflowResidueRH.highT_errorMargin_of_highTErrorControlledAwayFromZeros",
-   "OverflowResidueRH.lowLocalPackage_of_residualLowMargin",
+   "OverflowResidueRH.lowFirstZeroBoundaryTerm_abs_le",
    "OverflowResidueRH.scalar_19_32_piece_lift",
    "OverflowResidueRH.slabSimple_10_12_core",
    "OverflowResidueRH.slabSimple_12_13_core",
@@ -6523,31 +6465,23 @@
    "OverflowResidueRH.slabSimple_36_48_subband_assembly",
    "OverflowResidueRH.slabSimple_48_80_subband_assembly",
    "OverflowResidueRH.slabSimple_80_140_core",
-   "OverflowResidueRH.smoothCountingPrimitive_trueKernel_intervalIntegrable",
    "OverflowResidueRH.trueKernelLogMajorantConverges",
-   "OverflowResidueRH.trueKernel_integrand_norm_le_logMajorant_eventually",
-   "OverflowResidueRH.zeroDensity_realIntegral_mono_lower_limit"
+   "OverflowResidueRH.trueKernel_integrand_norm_le_logMajorant_eventually"
   ],
   [
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.pullback_regularized_summable_at_XiPullback_nonzero",
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.tendsto_finiteHadamardRegularizedSum_at_XiPullback_nonzero",
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.toLogDerivativeSourceAFZ",
-   "OverflowResidueRH.FirstZeroAdjustedSBound_10_14_half_of_startsAfter",
-   "OverflowResidueRH.FirstZeroGapForDzero_of_startsAfter_at_root",
-   "OverflowResidueRH.FirstZeroGapIdentityOn_of_startsAfter",
-   "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half_proved",
+   "OverflowResidueRH.PathBTuringEnvelopeInputs.of_midEnvelope_discreteCountBridge",
    "OverflowResidueRH.PerWindowClosedFormIBPData.error_eq_S_tail",
    "OverflowResidueRH.PerWindowClosedFormIBPData.modelAnti",
-   "OverflowResidueRH.Phase1IBP.derivative_integral_limit_abs_le_majorant_tail",
    "OverflowResidueRH.StieltjesIBPDataFor",
    "OverflowResidueRH.XiModelErrorGlobalControlTarget.F",
    "OverflowResidueRH.XiModelErrorGlobalControlTarget.hmid",
    "OverflowResidueRH.complexTailImaginaryPartMatchesRealIBP_of_kernelImCompatible",
-   "OverflowResidueRH.discreteCountingPrimitive_mul_kernelDeriv_intervalIntegrable_anyWindow",
-   "OverflowResidueRH.finiteFluctuationPrimitive_highLogEnvelope_of_discreteCount_and_concreteS",
+   "OverflowResidueRH.finiteFluctuationPrimitive_kernelDeriv_intervalIntegrable_generic",
    "OverflowResidueRH.finiteFluctuationPrimitive_trueKernel_intervalIntegrable",
    "OverflowResidueRH.highLocalPackage_of_highTErrorControlledAwayFromZeros",
-   "OverflowResidueRH.lowFirstZeroBoundaryTerm_abs_le",
    "OverflowResidueRH.scalar_19_32_full100_rat_cert",
    "OverflowResidueRH.slabSimple_10_12_cert",
    "OverflowResidueRH.slabSimple_12_13_cert",
@@ -6574,13 +6508,14 @@
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.pullback_regularized_hasSum_at_XiPullback_nonzero",
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.tendsto_finiteProductLogDeriv_at_XiPullback_nonzero",
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.toCompletedXiSourceAFZ",
-   "OverflowResidueRH.PathBTuringEnvelopeInputs.of_midEnvelope_discreteCountBridge",
+   "OverflowResidueRH.PathBTuringEnvelopeInputs.of_midEnvelope_discreteCountBridge_plattTailGrid2First182",
    "OverflowResidueRH.PerWindowClosedFormIBPData.toZeroCountingFluctuationBound",
    "OverflowResidueRH.StieltjesIBPDataFor.modelMargin_eq",
    "OverflowResidueRH.StieltjesIBPDataFor.tail_bound",
    "OverflowResidueRH.XiModelErrorGlobalControlTarget.hlow",
    "OverflowResidueRH.complexTailImaginaryPartMatchesRealIBP_trueKernel",
-   "OverflowResidueRH.finiteFluctuationPrimitive_kernelDeriv_intervalIntegrable_generic",
+   "OverflowResidueRH.lowFiniteIntegralIm_eq_derivativeSide",
+   "OverflowResidueRH.lowFirstZeroIBPIntegrand_intervalIntegrable_11_14",
    "OverflowResidueRH.scalar_19_32_cert",
    "OverflowResidueRH.slabSimple_10_12_cert_zeros100ceil",
    "OverflowResidueRH.slabSimple_12_13_cert_zeros100ceil",
@@ -6594,12 +6529,11 @@
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.logDerivativeResponse_eq_expAffine_plus_series",
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.tendsto_expAffineHadamardPullbackFiniteContribution",
    "OverflowResidueRH.EntireXiClassicalHadamardTheorem.toCompletedXiSourceAFZ_canonical",
-   "OverflowResidueRH.PathBTuringEnvelopeInputs.of_midEnvelope_discreteCountBridge_plattTailGrid2First182",
+   "OverflowResidueRH.PathBTuringEnvelopeInputs.of_midEnvelope_discreteCountBridge_plattGlobalGrid2First182",
    "OverflowResidueRH.StieltjesIBPDataFor.hmargin",
    "OverflowResidueRH.XiFluctuationTailValue_exists_high_of_highLog",
    "OverflowResidueRH.XiFluctuationTailValue_exists_mid_of_turing",
-   "OverflowResidueRH.lowFiniteIntegralIm_eq_derivativeSide",
-   "OverflowResidueRH.lowFirstZeroIBPIntegrand_intervalIntegrable_11_14",
+   "OverflowResidueRH.lowFirstZeroIBPIntegrand_abs_intervalIntegrable_11_14",
    "OverflowResidueRH.slabSimple_19_32_core",
    "OverflowResidueRH.trueKernelComplexTail_converges_at",
    "OverflowResidueRH.trueKernelTailOfLogEnvelope",
@@ -6616,7 +6550,7 @@
    "OverflowResidueRH.LowFiniteStieltjesFormulaOnFirstZeroGapAFZ",
    "OverflowResidueRH.LowFiniteStieltjesIBPIdentityAFZ",
    "OverflowResidueRH.LowFiniteStieltjesIBPSourceAFZ",
-   "OverflowResidueRH.PathBTuringEnvelopeInputs.of_midEnvelope_discreteCountBridge_plattGlobalGrid2First182",
+   "OverflowResidueRH.PathBTuringEnvelopeInputs.of_midEnvelope_discreteCountBridge_plattGlobalGrid2First182Existence",
    "OverflowResidueRH.StieltjesHighTailEqualityAFZ",
    "OverflowResidueRH.StieltjesHighTailResidualIdentityAFZ",
    "OverflowResidueRH.StieltjesIBPDataFor.toZeroCountingFluctuationBound",
@@ -6628,7 +6562,6 @@
    "OverflowResidueRH.XiHighResidualTailIdentityAwayFromZeros",
    "OverflowResidueRH.expAffineHadamardFiniteProductResidualTail",
    "OverflowResidueRH.expAffineHadamardFiniteResidualTail",
-   "OverflowResidueRH.lowFirstZeroIBPIntegrand_abs_intervalIntegrable_11_14",
    "OverflowResidueRH.lowTailZeroContribution",
    "OverflowResidueRH.slabSimple_19_32_cert",
    "OverflowResidueRH.trueKernelAdaptiveTail",
@@ -6655,7 +6588,6 @@
    "OverflowResidueRH.LowFiniteStieltjesIBPSourceAFZ.ibp",
    "OverflowResidueRH.LowTailStieltjesResidualFormulaAFZ",
    "OverflowResidueRH.LowZeroContributionSplitAFZ",
-   "OverflowResidueRH.PathBTuringEnvelopeInputs.of_midEnvelope_discreteCountBridge_plattGlobalGrid2First182Existence",
    "OverflowResidueRH.StieltjesHighTailEqualityAFZ.high_eq",
    "OverflowResidueRH.StieltjesHighTailResidualIdentityAFZ.residual_eq",
    "OverflowResidueRH.StieltjesLowEqualityAFZ",
@@ -8540,7 +8472,6 @@
     "OverflowResidueRH.LowZeroContributionDecompositionAFZ.of_residualEquality"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
    "spine": false
@@ -10265,11 +10196,8 @@
     "OverflowResidueRH.XiLowResidualFiniteIBPDomination",
     "OverflowResidueRH.XiLowResidualFiniteIBPDomination.residual_le_finite_ibp",
     "OverflowResidueRH.XiResidualLowIBPRepresentationAt",
-    "OverflowResidueRH.finiteFluctuation_abs_le_half_on_11_14",
     "OverflowResidueRH.honestZeroDensityModelTwoPi",
-    "OverflowResidueRH.lowFirstZeroBoundaryTerm_abs_le",
-    "OverflowResidueRH.lowFirstZeroDerivativeSide_abs_le_majorant",
-    "OverflowResidueRH.lowFirstZeroIBP_sum_le_closedForm"
+    "OverflowResidueRH.lowFirstZeroBoundaryTerm_abs_le"
    ],
    "spine": false
   },
@@ -10520,14 +10448,14 @@
    "spine": false
   },
   "OverflowResidueRH.closedFormErrorControlledOnFiniteBand": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ExplicitFormula.Stieltjes",
    "deps": [
     "OverflowResidueRH.closedFormSErrorBoundCD",
     "OverflowResidueRH.slabCD"
    ],
    "concl": null,
    "hyps": [],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.PerWindowGlobalErrorControl",
     "OverflowResidueRH.PerWindowGlobalErrorControl.mid",
@@ -10542,7 +10470,6 @@
     "OverflowResidueRH.localXiPackage_10_140_zeros100ceil",
     "OverflowResidueRH.perWindowGlobalErrorControl_of_low_mid_high"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.CompletedXiEqualsEntireXiLocallyAFZSource": {
@@ -10597,7 +10524,6 @@
    "blocking_deps": [
     "OverflowResidueRH.LowFiniteStieltjesIBPSourceAFZ",
     "OverflowResidueRH.LowFiniteStieltjesIBPSourceAFZ.ibp",
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
    "spine": false
@@ -10657,7 +10583,7 @@
    "spine": false
   },
   "OverflowResidueRH.cloudModel_neg_im_at": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ExplicitFormula.Stieltjes",
    "deps": [
     "OverflowResidueRH.cloudModel",
     "OverflowResidueRH.cloudImNegSum",
@@ -10665,13 +10591,12 @@
    ],
    "concl": null,
    "hyps": [],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.closedFormSErrorBoundCD_le_neg_model_im_of_slabSimple",
     "OverflowResidueRH.honestZeroDensityModelTwoPi_cloud_simpleLB",
     "OverflowResidueRH.slabCert_of_SlabPolyIneq"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowIBP_turingEnvelopes": {
@@ -12062,13 +11987,11 @@
     "OverflowResidueRH.localPackage_of_globalErrorControl",
     "OverflowResidueRH.perWindowGlobalErrorControl_of_low_mid_high"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.closedFormErrorControlledOnFiniteBand"
-   ],
+   "blocking_deps": [],
    "spine": false
   },
   "OverflowResidueRH.zeroDensityRho_10_ge_259_div_3586": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ZeroCounting.SmoothMainTerm",
    "deps": [
     "OverflowResidueRH.zeroDensityRho",
     "OverflowResidueRH.one_div_two_pi_ge_seven_fortyfour",
@@ -12076,11 +11999,10 @@
    ],
    "concl": null,
    "hyps": [],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.smoothTailRationalLowerBoundAbsNorm_uniform_lowBox"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.logDerivativeResponse": {
@@ -13995,7 +13917,6 @@
    ],
    "blocking_deps": [
     "OverflowResidueRH.LowTailStieltjesResidualFormulaAFZ",
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.lowTailZeroContribution",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
@@ -15452,7 +15373,6 @@
     "OverflowResidueRH.localXiPackage_10_140_zeros100ceil"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.closedFormErrorControlledOnFiniteBand",
     "OverflowResidueRH.finiteBand_errorMargin_of_slabCD"
    ],
    "spine": false
@@ -17707,6 +17627,22 @@
    ],
    "spine": false
   },
+  "OverflowResidueRH.zeroDensityRho_continuousOn_Ioi": {
+   "module": "RiemannHypothesis.ExplicitFormula.IntegrationByParts",
+   "deps": [
+    "OverflowResidueRH.zeroDensityRho",
+    "OverflowResidueRH.zeroDensityRho_continuousAt"
+   ],
+   "concl": null,
+   "hyps": [],
+   "migrated": true,
+   "rdeps": [
+    "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_hasDerivAt",
+    "OverflowResidueRH.zeroDensityRho_pairedCauchyKernel_intervalIntegrable_UHP",
+    "OverflowResidueRH.zeroDensity_mul_positiveSmoothKernel_intervalIntegrable"
+   ],
+   "spine": true
+  },
   "OverflowResidueRH.BacklundTuring.BacklundArgumentPrincipleTheoremFixedPiExpSlabCertificate.argumentIndex_nonneg": {
    "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
    "deps": [
@@ -19581,8 +19517,7 @@
    "rdeps": [],
    "blocking_deps": [
     "OverflowResidueRH.XiHighResidualAsTailLimit",
-    "OverflowResidueRH.XiHighResidualAsTailLimit.tendsto_high",
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros"
+    "OverflowResidueRH.XiHighResidualAsTailLimit.tendsto_high"
    ],
    "spine": false
   },
@@ -20025,9 +19960,7 @@
     "OverflowResidueRH.XiLowResidualExplicitData_11_14_halfAwayFromZeros_of_firstZeroBridge",
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowBridge_11_14_halfAwayFromZeros"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.ZetaZeroPositiveImaginaryNontrivial.of_posRe": {
@@ -22118,7 +22051,7 @@
    "spine": false
   },
   "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros.residual_bound": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ExplicitFormula.LowHeightRegion",
    "deps": [
     "OverflowResidueRH.CloudDensityTailModelDecomposition",
     "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros",
@@ -22133,12 +22066,9 @@
     "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros",
     "OverflowResidueRH.lowCompactRegion"
    ],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.XiLowResidualMargin_of_explicitAtAwayFromZeros_and_marginAt"
-   ],
-   "blocking_deps": [
-    "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros"
    ],
    "spine": true
   },
@@ -22218,7 +22148,7 @@
    "spine": false
   },
   "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros.residual_le_finite_ibp": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ExplicitFormula.LowHeightRegion",
    "deps": [
     "OverflowResidueRH.OrderedFluctuationMeasureData",
     "OverflowResidueRH.CloudDensityTailModelDecomposition",
@@ -22236,13 +22166,10 @@
     "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros",
     "OverflowResidueRH.lowCompactRegion"
    ],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros_11_14_half_of_finiteIBP",
     "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros_11_14_half_of_finiteIBP_SBound"
-   ],
-   "blocking_deps": [
-    "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros"
    ],
    "spine": true
   },
@@ -28352,7 +28279,6 @@
    "blocking_deps": [
     "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros_of_lowIBPAt",
     "OverflowResidueRH.XiLowResidualExplicitData_11_14_halfAwayFromZeros",
-    "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros",
     "OverflowResidueRH.honestZeroDensityModelTwoPi"
    ],
    "spine": true
@@ -30473,7 +30399,6 @@
     "OverflowResidueRH.LowStieltjesResidualEqualityAFZ.of_residualSource"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
    "spine": false
@@ -30866,7 +30791,7 @@
    "hyps": [],
    "migrated": true,
    "rdeps": [
-    "OverflowResidueRH.Phase1IBP.cauchy_sub_term_le_tail"
+    "OverflowResidueRH.cauchy_sub_term_le_tail"
    ],
    "spine": true
   },
@@ -32704,7 +32629,7 @@
    "spine": false
   },
   "OverflowResidueRH.finiteFluctuation_abs_le_half_on_11_14": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ExplicitFormula.Stieltjes",
    "deps": [
     "OverflowResidueRH.OrderedFluctuationMeasureData",
     "OverflowResidueRH.FirstZeroGapForDzero",
@@ -32718,12 +32643,11 @@
     "OverflowResidueRH.OrderedFluctuationMeasureData",
     "OverflowResidueRH.FirstZeroGapForDzero"
    ],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros_11_14_half_of_finiteIBP",
     "OverflowResidueRH.XiResidualLowIBPRepresentationAt_11_14_half_of_finiteIBP"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.RvMGoodHeightAnalyticInputs.safeData": {
@@ -34722,7 +34646,6 @@
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_xiStieltjesFormula"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
     "OverflowResidueRH.XiResidualStieltjesFormulaData"
    ],
    "spine": true
@@ -36037,7 +35960,7 @@
    "spine": false
   },
   "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros.residual_low_ibp": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ExplicitFormula.LowHeightRegion",
    "deps": [
     "OverflowResidueRH.CloudDensityTailModelDecomposition",
     "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros",
@@ -36052,12 +35975,9 @@
     "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros",
     "OverflowResidueRH.lowCompactRegion"
    ],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros_of_lowIBPAt"
-   ],
-   "blocking_deps": [
-    "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros"
    ],
    "spine": true
   },
@@ -37807,8 +37727,6 @@
    "blocking_deps": [
     "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half_proved",
     "OverflowResidueRH.XiCanonicalResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros",
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_T0_10_Z_ge_15_AFZ",
     "OverflowResidueRH.honestZeroDensityModelTwoPi"
    ],
@@ -38841,7 +38759,6 @@
    ],
    "blocking_deps": [
     "OverflowResidueRH.LowFiniteStieltjesResidualSourceAFZ",
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
    "spine": false
@@ -40138,6 +40055,22 @@
    ],
    "spine": false
   },
+  "OverflowResidueRH.derivativeSideMajorant_intervalIntegrable": {
+   "module": "RiemannHypothesis.ExplicitFormula.IntegrationByParts",
+   "deps": [
+    "OverflowResidueRH.derivativeSideMajorant",
+    "OverflowResidueRH.derivativeSideMajorant_continuousOn_Icc"
+   ],
+   "concl": null,
+   "hyps": [],
+   "migrated": true,
+   "rdeps": [
+    "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_eq_sub",
+    "OverflowResidueRH.Phase1IBP.derivativeSidePartial_abs_le_majorant_partial",
+    "OverflowResidueRH.Phase1IBP.derivative_integral_tendsto_of_log_envelope"
+   ],
+   "spine": true
+  },
   "OverflowResidueRH.BacklundTuring.BacklundFiniteBandArgumentPrincipleTheoremFixedPiExpAutoRectCertificate140_370.cover": {
    "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
    "deps": [
@@ -41419,7 +41352,6 @@
     "OverflowResidueRH.LowTailStieltjesResidualFormulaAFZ.trivial"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.lowTailZeroContribution",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
@@ -41763,7 +41695,6 @@
     "OverflowResidueRH.localXiPackage_10_140_regionAnti"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.closedFormErrorControlledOnFiniteBand",
     "OverflowResidueRH.hclosed_on_10_140_zeros100ceil_slabCD"
    ],
    "spine": false
@@ -42098,12 +42029,9 @@
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_SBoundAwayFromZeros"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half",
     "OverflowResidueRH.XiCanonicalResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
     "OverflowResidueRH.XiLowResidualExplicitData_11_14_halfAwayFromZeros_of_lowIBP",
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicit_11_14_halfAwayFromZeros",
-    "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros",
     "OverflowResidueRH.honestZeroDensityModelTwoPi"
    ],
    "spine": true
@@ -42496,7 +42424,6 @@
     "OverflowResidueRH.EntireXiClassicalHadamardTheorem.expAffinePullbackZeroContribution_eq_canonicalXiPullback_low",
     "OverflowResidueRH.LowFiniteStieltjesIBPSourceAFZ",
     "OverflowResidueRH.LowFiniteStieltjesIBPSourceAFZ.ibp",
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
    "spine": false
@@ -44920,9 +44847,7 @@
    "rdeps": [
     "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half_proved"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.largeTScalarMarginConditionTwentyTwoFifteenths_iff_gap22_15_nonneg": {
@@ -46940,7 +46865,6 @@
     "OverflowResidueRH.LowStieltjesResidualEqualityAFZ",
     "OverflowResidueRH.LowStieltjesResidualEqualityAFZ.residual_eq",
     "OverflowResidueRH.LowZeroContributionDecompositionAFZ",
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
    "spine": false
@@ -47680,14 +47604,8 @@
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_halfAwayFromZeros"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros",
-    "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros.residual_le_finite_ibp",
-    "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros",
-    "OverflowResidueRH.finiteFluctuation_abs_le_half_on_11_14",
     "OverflowResidueRH.honestZeroDensityModelTwoPi",
-    "OverflowResidueRH.lowFirstZeroBoundaryTerm_abs_le",
-    "OverflowResidueRH.lowFirstZeroDerivativeSide_abs_le_majorant",
-    "OverflowResidueRH.lowFirstZeroIBP_sum_le_closedForm"
+    "OverflowResidueRH.lowFirstZeroBoundaryTerm_abs_le"
    ],
    "spine": true
   },
@@ -48037,21 +47955,6 @@
     "OverflowResidueRH.EntireXiPullback.zeros_real_of_sign"
    ],
    "spine": false
-  },
-  "OverflowResidueRH.Phase1IBP.cauchy_sub_term_le_tail": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
-   "deps": [
-    "OverflowResidueRH.tailGap_sq_pos_of_abs_lt",
-    "OverflowResidueRH.tailGap_sq_le_sub_den"
-   ],
-   "concl": null,
-   "hyps": [],
-   "migrated": false,
-   "rdeps": [
-    "OverflowResidueRH.Phase1IBP.abs_pairedCauchyImKernel_le_quadratic_tail"
-   ],
-   "blocking_deps": [],
-   "spine": true
   },
   "OverflowResidueRH.Phase1IBP.ImproperKernelStieltjesIBP.finiteIBP": {
    "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
@@ -49446,7 +49349,6 @@
    "blocking_deps": [
     "OverflowResidueRH.Rcanon_twoPi_of_tailLimitAwayFromZeros",
     "OverflowResidueRH.XiCanonicalResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
     "OverflowResidueRH.XiHighResidualFormulaData_of_tailLimitAwayFromZeros",
     "OverflowResidueRH.XiLowResidualMargin",
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModelAwayFromZeros",
@@ -51437,7 +51339,7 @@
    "spine": false
   },
   "OverflowResidueRH.lowFirstZeroDerivativeSide_abs_le_majorant": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ExplicitFormula.Stieltjes",
    "deps": [
     "OverflowResidueRH.OrderedFluctuationMeasureData",
     "OverflowResidueRH.finiteFluctuationPrimitive",
@@ -51451,13 +51353,12 @@
    "hyps": [
     "OverflowResidueRH.OrderedFluctuationMeasureData"
    ],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros_11_14_half_of_finiteIBP",
     "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros_11_14_half_of_finiteIBP_SBound",
     "OverflowResidueRH.XiResidualLowIBPRepresentationAt_11_14_half_of_finiteIBP"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.BacklundFiniteBandUniform25167Check140_1846_5.bound": {
@@ -51997,7 +51898,6 @@
     "OverflowResidueRH.LowFiniteStieltjesIBPSourceAFZ",
     "OverflowResidueRH.LowFiniteStieltjesIBPSourceAFZ.ibp",
     "OverflowResidueRH.LowZeroContributionSplitAFZ",
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.lowTailZeroContribution",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
@@ -53546,9 +53446,7 @@
    "rdeps": [
     "OverflowResidueRH.EntireXiCanonicalZeroCeilFiberInvSqMajorant.of_shellCard_log_bound"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.canonicalShellInvSqMass_le_card_mul"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.CompletedXiRegularity.functional_equation": {
@@ -57556,8 +57454,7 @@
     "OverflowResidueRH.XiLowResidualExplicitData_11_14_halfAwayFromZeros_of_firstZeroBridge"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.XiLowFirstZeroResidualBridgeAwayFromZeros",
-    "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros"
+    "OverflowResidueRH.XiLowFirstZeroResidualBridgeAwayFromZeros"
    ],
    "spine": true
   },
@@ -63330,7 +63227,7 @@
    "deps": [
     "OverflowResidueRH.zeroDensityRho",
     "OverflowResidueRH.positiveSmoothKernel",
-    "OverflowResidueRH.Phase1IBP.zeroDensityRho_continuousOn_Ioi",
+    "OverflowResidueRH.zeroDensityRho_continuousOn_Ioi",
     "OverflowResidueRH.positiveSmoothKernel_continuous"
    ],
    "concl": null,
@@ -63340,9 +63237,7 @@
     "OverflowResidueRH.constDensity_arctanTail_le_zeroDensitySmoothTail_neg_im",
     "OverflowResidueRH.zeroDensity_realIntegral_mono_lower_limit"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.Phase1IBP.zeroDensityRho_continuousOn_Ioi"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.EntireZeroFactorizationHypothesis_XiPullback": {
@@ -63645,13 +63540,13 @@
    "spine": false
   },
   "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ExplicitFormula.LowHeightRegion",
    "deps": [
     "OverflowResidueRH.LowExplicitArithmeticBoundAt"
    ],
    "concl": null,
    "hyps": [],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half_of_norm",
     "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half_proved",
@@ -63665,7 +63560,6 @@
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_startsAfterAwayFromZeros",
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowIBP_11_14_halfAwayFromZeros"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.PathBTuringEnvelopeInputs.of_midEnvelope_discreteCountBridge_plattTailGrid2First182": {
@@ -65050,8 +64944,7 @@
    "rdeps": [],
    "blocking_deps": [
     "OverflowResidueRH.XiLowResidualExplicitDataAt",
-    "OverflowResidueRH.XiLowResidualExplicitDataAt.residual_bound",
-    "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros"
+    "OverflowResidueRH.XiLowResidualExplicitDataAt.residual_bound"
    ],
    "spine": false
   },
@@ -65792,7 +65685,7 @@
    "spine": false
   },
   "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ExplicitFormula.LowHeightRegion",
    "deps": [
     "OverflowResidueRH.CloudDensityTailModelDecomposition",
     "OverflowResidueRH.lowCompactRegion",
@@ -65804,7 +65697,7 @@
    "hyps": [
     "OverflowResidueRH.CloudDensityTailModelDecomposition"
    ],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros_of_lowIBPAt",
     "OverflowResidueRH.XiLowResidualExplicitData_11_14_halfAwayFromZeros_of_lowIBP",
@@ -65813,7 +65706,6 @@
     "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros_11_14_half_of_finiteIBP",
     "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros_11_14_half_of_finiteIBP_SBound"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.canonicalMidResidual_closedFormBound": {
@@ -66585,6 +66477,22 @@
    ],
    "spine": false
   },
+  "OverflowResidueRH.derivativeSideMajorantPrimitive_tendsto_zero": {
+   "module": "RiemannHypothesis.ExplicitFormula.IntegrationByParts",
+   "deps": [
+    "OverflowResidueRH.derivativeSideMajorantPrimitive",
+    "OverflowResidueRH.log_div_sq_tendsto_zero",
+    "OverflowResidueRH.one_div_sq_tendsto_zero"
+   ],
+   "concl": null,
+   "hyps": [],
+   "migrated": true,
+   "rdeps": [
+    "OverflowResidueRH.Phase1IBP.derivativeSideMajorantConverges",
+    "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_tendsto_atTop"
+   ],
+   "spine": true
+  },
   "OverflowResidueRH.BacklundTuring.BacklundGrid2EndpointCumulativeCountEqualities140_369075049_1000000.toEndpointCountRangeMainCertificate": {
    "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
    "deps": [
@@ -66949,7 +66857,6 @@
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_tailLimitsAwayFromZeros"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
     "OverflowResidueRH.XiHighResidualFormulaDataAwayFromZeros",
     "OverflowResidueRH.XiHighResidualFormulaDataAwayFromZeros.of_complex_tendsto"
    ],
@@ -68205,7 +68112,6 @@
    ],
    "blocking_deps": [
     "OverflowResidueRH.SlabPolyIneq",
-    "OverflowResidueRH.cloudModel_neg_im_at",
     "OverflowResidueRH.cloudPlusRationalLB_le_negIm_model"
    ],
    "spine": false
@@ -77222,7 +77128,7 @@
    "spine": false
   },
   "OverflowResidueRH.ClassicalPathBAnalyticInputs.of_finiteDerivativeHadamard_packages_onXiNonzero": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.HadamardProduct.CompletedXi",
    "deps": [
     "OverflowResidueRH.HadamardFiniteExhaustion",
     "OverflowResidueRH.completedXiFunction",
@@ -77245,9 +77151,8 @@
     "OverflowResidueRH.CompletedXiHadamardFactorizationData",
     "OverflowResidueRH.CompletedXiHadamardPrefactorData"
    ],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.BacklundGoodHeightArgumentBound.of_plattTrudgian_5910961_1000000Tail_and_finite": {
@@ -78535,11 +78440,11 @@
    "rdeps": [
     "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_eq_sub",
     "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_tendsto_atTop",
-    "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_intervalIntegrable",
     "OverflowResidueRH.Phase1IBP.derivativeSidePartial_abs_le_majorant_partial",
     "OverflowResidueRH.Phase1IBP.derivative_integral_limit_abs_le_majorant_tail",
     "OverflowResidueRH.Phase1IBP.derivative_integral_tendsto_of_log_envelope",
     "OverflowResidueRH.derivativeSideMajorant_continuousOn_Icc",
+    "OverflowResidueRH.derivativeSideMajorant_intervalIntegrable",
     "OverflowResidueRH.hasDerivAt_derivativeSideMajorantPrimitive"
    ],
    "spine": true
@@ -79717,7 +79622,6 @@
    "rdeps": [],
    "blocking_deps": [
     "OverflowResidueRH.XiModelErrorGlobalControlTarget",
-    "OverflowResidueRH.closedFormErrorControlledOnFiniteBand",
     "OverflowResidueRH.xiCloudDensityModel_zeros100ceil",
     "OverflowResidueRH.xiModelError_zeros100ceil"
    ],
@@ -79883,8 +79787,6 @@
     "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_mul_kernelDeriv_intervalIntegrable",
     "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_self",
     "OverflowResidueRH.Phase1IBP.smooth_zeroDensity_kernel_ibp",
-    "OverflowResidueRH.Phase1IBP.zeroDensityRho_continuousOn_Ioi",
-    "OverflowResidueRH.Phase1IBP.zeroDensityRho_intervalIntegrable",
     "OverflowResidueRH.Phase1Measure.smoothStieltjesPartial",
     "OverflowResidueRH.Phase1Measure.smoothZeroCountingMeasure",
     "OverflowResidueRH.cert_2pi_7_real",
@@ -79926,6 +79828,7 @@
     "OverflowResidueRH.zeroDensityRho_10_ge_259_div_3586",
     "OverflowResidueRH.zeroDensityRho_abs_le_log_div_two_pi_of_ge_two_pi",
     "OverflowResidueRH.zeroDensityRho_continuousAt",
+    "OverflowResidueRH.zeroDensityRho_continuousOn_Ioi",
     "OverflowResidueRH.zeroDensityRho_ge_affine_12_13",
     "OverflowResidueRH.zeroDensityRho_ge_affine_19_32",
     "OverflowResidueRH.zeroDensityRho_ge_const_10_12",
@@ -79935,6 +79838,7 @@
     "OverflowResidueRH.zeroDensityRho_ge_const_36_48",
     "OverflowResidueRH.zeroDensityRho_ge_const_48_80",
     "OverflowResidueRH.zeroDensityRho_ge_const_80_140",
+    "OverflowResidueRH.zeroDensityRho_intervalIntegrable",
     "OverflowResidueRH.zeroDensityRho_le_T",
     "OverflowResidueRH.zeroDensityRho_le_of_tail",
     "OverflowResidueRH.zeroDensityRho_log_growth_eventually",
@@ -80054,9 +79958,7 @@
    ],
    "migrated": false,
    "rdeps": [],
-   "blocking_deps": [
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel"
-   ],
+   "blocking_deps": [],
    "spine": false
   },
   "OverflowResidueRH.BacklundTuring.ZetaFunctionalEquationZeroTransferInput.pos_im_pos_re": {
@@ -81567,7 +81469,7 @@
    "spine": false
   },
   "OverflowResidueRH.lowFirstZeroDerivativeSide_eq_partial": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ExplicitFormula.Stieltjes",
    "deps": [
     "OverflowResidueRH.OrderedFluctuationMeasureData",
     "OverflowResidueRH.lowFirstZeroDerivativeSide",
@@ -81578,11 +81480,10 @@
    "hyps": [
     "OverflowResidueRH.OrderedFluctuationMeasureData"
    ],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.lowFiniteIntegralIm_eq_derivativeSide"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.ZetaRectangle.RectangleAnalyticPrincipalPartData.fullLocalAnalyticRemainderAt.congr_simp": {
@@ -81715,7 +81616,6 @@
    ],
    "blocking_deps": [
     "OverflowResidueRH.constDensity_positiveSmoothKernel_tail_tendsto",
-    "OverflowResidueRH.positiveSmoothKernel_intervalIntegrable",
     "OverflowResidueRH.zeroDensitySmoothTailModel",
     "OverflowResidueRH.zeroDensitySmoothTailModel_neg_im_tendsto_real_integral",
     "OverflowResidueRH.zeroDensity_mul_positiveSmoothKernel_intervalIntegrable",
@@ -81725,7 +81625,7 @@
    "spine": true
   },
   "OverflowResidueRH.proved_numerics_22_15_at_140": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ZeroCounting.Backlund",
    "deps": [
     "OverflowResidueRH.LargeTScalarMarginNumerics22_15_at_140",
     "OverflowResidueRH.scalarGap22_15_at_140_nonneg",
@@ -81733,12 +81633,11 @@
    ],
    "concl": "OverflowResidueRH.LargeTScalarMarginNumerics22_15_at_140",
    "hyps": [],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.highTClosedFormBound_le_neg_model_im",
     "OverflowResidueRH.slabPolyIneq_140_200_empty_cloud"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.XiPullback.HadamardLogDerivSource": {
@@ -82228,7 +82127,7 @@
    "spine": true
   },
   "OverflowResidueRH.lowLocalPackage_of_firstZeroDirect": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ExplicitFormula.LowHeightRegion",
    "deps": [
     "OverflowResidueRH.CloudDensityTailModelDecomposition",
     "OverflowResidueRH.AntiHerglotzUHP",
@@ -82252,12 +82151,11 @@
     "OverflowResidueRH.FirstZeroDirectBandCertificate",
     "OverflowResidueRH.lowTErrorControlled"
    ],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_XiLogDerivativeFormulaData_routeABands",
     "OverflowResidueRH.lowLocalPackage_of_lowMargin"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.HasAnalyticZeroFactorization": {
@@ -82951,18 +82849,17 @@
    "spine": false
   },
   "OverflowResidueRH.cauchy_one_side_tail_integral_tendsto": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.CauchyKernel.SmoothTail",
    "deps": [
     "OverflowResidueRH.integral_cauchy_one_side_eq_arctan_sub",
     "OverflowResidueRH.tendsto_arctan_shift_atTop"
    ],
    "concl": null,
    "hyps": [],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.positiveSmoothKernel_tail_integral_tendsto"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_trueKernelTailData'": {
@@ -83772,7 +83669,7 @@
     "OverflowResidueRH.OrderedFluctuationMeasureData.toFluctuationMeasureData",
     "OverflowResidueRH.FluctuationMeasureData.Z",
     "OverflowResidueRH.pairedCauchyImKernelDeriv",
-    "OverflowResidueRH.Phase1IBP.pairedCauchyImKernelDeriv_intervalIntegrable"
+    "OverflowResidueRH.pairedCauchyImKernelDeriv_intervalIntegrable"
    ],
    "concl": null,
    "hyps": [
@@ -83784,9 +83681,7 @@
     "OverflowResidueRH.Phase1IBP.integralSumLinearity_of_orderedWindow",
     "OverflowResidueRH.discreteCountingKernelDerivTermAnyWindow_intervalIntegrable"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.Phase1IBP.pairedCauchyImKernelDeriv_intervalIntegrable"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.ZetaLogDerivPrincipalPartTheorem.at_one": {
@@ -85726,7 +85621,7 @@
    "spine": false
   },
   "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ExplicitFormula.LowHeightRegion",
    "deps": [
     "OverflowResidueRH.OrderedFluctuationMeasureData",
     "OverflowResidueRH.CloudDensityTailModelDecomposition",
@@ -85741,7 +85636,7 @@
     "OverflowResidueRH.OrderedFluctuationMeasureData",
     "OverflowResidueRH.CloudDensityTailModelDecomposition"
    ],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros.residual_le_finite_ibp",
     "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros_of_AFZ",
@@ -85758,7 +85653,6 @@
     "OverflowResidueRH.XiResidualStieltjesFormulaData",
     "OverflowResidueRH.XiResidualStieltjesFormulaData.low_finite"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.ZetaRectangle.fourStripCoordinateBoundarySumIdentity": {
@@ -86562,7 +86456,7 @@
    "hyps": [],
    "migrated": true,
    "rdeps": [
-    "OverflowResidueRH.Phase1IBP.derivativeSideMajorantPrimitive_tendsto_zero"
+    "OverflowResidueRH.derivativeSideMajorantPrimitive_tendsto_zero"
    ],
    "spine": true
   },
@@ -86762,9 +86656,7 @@
    "rdeps": [
     "OverflowResidueRH.LowExplicitArithmeticBoundNorm_11_14_half_proved"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.zeroDensityRho_10_ge_259_div_3586"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.ZetaRectangle.RectangleLogDerivRemainderIntegralVanishes": {
@@ -87810,7 +87702,6 @@
    ],
    "blocking_deps": [
     "OverflowResidueRH.PerWindowGlobalErrorControl",
-    "OverflowResidueRH.closedFormErrorControlledOnFiniteBand",
     "OverflowResidueRH.highT_errorMargin_of_highTErrorControlled",
     "OverflowResidueRH.lowT_errorMargin_zeros100ceil",
     "OverflowResidueRH.xiCloudDensityModel_zeros100ceil",
@@ -90952,8 +90843,6 @@
    ],
    "blocking_deps": [
     "OverflowResidueRH.HonestZeroDensityModelData.M",
-    "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros",
-    "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros.residual_bound",
     "OverflowResidueRH.XiLowResidualMargin",
     "OverflowResidueRH.hmodelAnti_of_honestZeroDensityModel",
     "OverflowResidueRH.honestZeroDensityModelData_twoPi",
@@ -92892,7 +92781,7 @@
     "OverflowResidueRH.derivativeSideMajorant",
     "OverflowResidueRH.derivativeSideMajorantPrimitive",
     "OverflowResidueRH.hasDerivAt_derivativeSideMajorantPrimitive",
-    "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_intervalIntegrable"
+    "OverflowResidueRH.derivativeSideMajorant_intervalIntegrable"
    ],
    "concl": null,
    "hyps": [],
@@ -92901,9 +92790,7 @@
     "OverflowResidueRH.Phase1IBP.derivativeSideMajorantConverges",
     "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_tendsto_atTop"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_intervalIntegrable"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.ZetaRectangle.zetaLogDerivPrincipalCoeff_elsewhere": {
@@ -93549,8 +93436,8 @@
    "hyps": [],
    "migrated": true,
    "rdeps": [
-    "OverflowResidueRH.Phase1IBP.pairedCauchyImKernelDeriv_intervalIntegrable",
-    "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_mul_kernelDeriv_intervalIntegrable"
+    "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_mul_kernelDeriv_intervalIntegrable",
+    "OverflowResidueRH.pairedCauchyImKernelDeriv_intervalIntegrable"
    ],
    "spine": true
   },
@@ -94701,10 +94588,7 @@
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_T0_10_startsAfterAFZ"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half",
     "OverflowResidueRH.XiCanonicalResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros",
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowIBP_11_14_halfAwayFromZeros",
     "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros_11_14_half_of_finiteIBP_SBound",
     "OverflowResidueRH.honestZeroDensityModelTwoPi",
@@ -95111,8 +94995,7 @@
    ],
    "blocking_deps": [
     "OverflowResidueRH.XiLowResidualFiniteIBPDomination",
-    "OverflowResidueRH.XiLowResidualFiniteIBPDomination.residual_le_finite_ibp",
-    "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros"
+    "OverflowResidueRH.XiLowResidualFiniteIBPDomination.residual_le_finite_ibp"
    ],
    "spine": false
   },
@@ -95970,7 +95853,6 @@
    "blocking_deps": [
     "OverflowResidueRH.LowFiniteStieltjesIBPSourceAFZ",
     "OverflowResidueRH.LowFiniteStieltjesIBPSourceAFZ.ibp",
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
    "spine": false
@@ -96546,7 +96428,7 @@
    "spine": false
   },
   "OverflowResidueRH.canonicalShellInvSqMass_le_card_mul": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.Reduction.StieltjesIdentities",
    "deps": [
     "OverflowResidueRH.canonicalShellInvSqMass",
     "OverflowResidueRH.canonicalShellCard",
@@ -96558,11 +96440,10 @@
    ],
    "concl": null,
    "hyps": [],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.canonicalShellInvSqMass_summable_of_shellCard_log_bound"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.BacklundFiniteBandCountRangeMainCertificate140_369075049_1000000.ctorIdx": {
@@ -97043,7 +96924,7 @@
    "hyps": [],
    "migrated": true,
    "rdeps": [
-    "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_intervalIntegrable"
+    "OverflowResidueRH.derivativeSideMajorant_intervalIntegrable"
    ],
    "spine": true
   },
@@ -97277,7 +97158,6 @@
     "OverflowResidueRH.ComplexTailIBPBoundData",
     "OverflowResidueRH.ComplexTailIBPBoundData.derivative_bound",
     "OverflowResidueRH.Phase1IBP.derivativeSideMajorantConverges",
-    "OverflowResidueRH.Phase1IBP.derivativeSideMajorantPrimitive_tendsto_zero",
     "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_eq_sub",
     "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_tendsto_atTop",
     "OverflowResidueRH.Phase1IBP.derivative_integral_limit_abs_le_majorant_tail",
@@ -97290,6 +97170,7 @@
     "OverflowResidueRH.actualDensityTailData_zeros100ceil",
     "OverflowResidueRH.closedFormErrorControlled_of_majorantPrimitive_bound",
     "OverflowResidueRH.complexTail_im_bound_from_realIBP",
+    "OverflowResidueRH.derivativeSideMajorantPrimitive_tendsto_zero",
     "OverflowResidueRH.hasDerivAt_derivativeSideMajorantPrimitive",
     "OverflowResidueRH.hbound_of_TrueKernelTailDataAtTop",
     "OverflowResidueRH.hbound_of_adaptiveComplexTailIBPBoundData",
@@ -103486,7 +103367,7 @@
    "spine": false
   },
   "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ExplicitFormula.LowHeightRegion",
    "deps": [
     "OverflowResidueRH.CloudDensityTailModelDecomposition",
     "OverflowResidueRH.lowCompactRegion",
@@ -103498,7 +103379,7 @@
    "hyps": [
     "OverflowResidueRH.CloudDensityTailModelDecomposition"
    ],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.XiLowFirstZeroResidualBridgeAwayFromZeros",
     "OverflowResidueRH.XiLowFirstZeroResidualBridgeAwayFromZeros.residual_low_firstZero",
@@ -103510,7 +103391,6 @@
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicitAtAwayFromZeros",
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicitAt_arithAwayFromZeros"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.ZetaRectangle.RectangleLogDerivRemainderAnalyticInput.analytic_at_singularity": {
@@ -106821,7 +106701,7 @@
    "hyps": [],
    "migrated": true,
    "rdeps": [
-    "OverflowResidueRH.Phase1IBP.cauchy_add_term_le_tail"
+    "OverflowResidueRH.cauchy_add_term_le_tail"
    ],
    "spine": true
   },
@@ -107800,9 +107680,7 @@
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowIBP_11_14_halfAwayFromZeros"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half",
     "OverflowResidueRH.XiCanonicalResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
     "OverflowResidueRH.XiLowResidualExplicitData_11_14_halfAwayFromZeros",
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicitAt_arithAwayFromZeros",
     "OverflowResidueRH.honestZeroDensityModelTwoPi"
@@ -108464,7 +108342,6 @@
     "OverflowResidueRH.FirstZeroGapIdentityOn_of_startsAfter",
     "OverflowResidueRH.LowFiniteStieltjesFormulaOnFirstZeroGapAFZ",
     "OverflowResidueRH.LowFiniteStieltjesFormulaOnFirstZeroGapAFZ.formula",
-    "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros",
     "OverflowResidueRH.honestZeroDensityModelTwoPi",
     "OverflowResidueRH.honestZeroDensityModelTwoPi_model_eq",
     "OverflowResidueRH.lowFiniteIntegralIm_eq_derivativeSide",
@@ -116945,7 +116822,6 @@
    ],
    "blocking_deps": [
     "OverflowResidueRH.LowExplicitArithmeticBoundNorm_11_14_half_proved",
-    "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half",
     "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half_of_norm"
    ],
    "spine": true
@@ -118982,7 +118858,6 @@
    "rdeps": [],
    "blocking_deps": [
     "OverflowResidueRH.XiModelErrorGlobalControlTarget",
-    "OverflowResidueRH.closedFormErrorControlledOnFiniteBand",
     "OverflowResidueRH.xiCloudDensityModel_zeros100ceil",
     "OverflowResidueRH.xiModelError_zeros100ceil"
    ],
@@ -119553,24 +119428,6 @@
     "OverflowResidueRH.BacklundTuring.backlund_exp_one_le_271828182845905_100000000000000"
    ],
    "spine": false
-  },
-  "OverflowResidueRH.Phase1IBP.pairedCauchyImKernelDeriv_intervalIntegrable": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
-   "deps": [
-    "OverflowResidueRH.pairedCauchyImKernelDeriv",
-    "OverflowResidueRH.pairedCauchyImKernelDeriv_continuous"
-   ],
-   "concl": null,
-   "hyps": [],
-   "migrated": false,
-   "rdeps": [
-    "OverflowResidueRH.Phase1IBP.indicator_kernel_deriv_term_intervalIntegrable",
-    "OverflowResidueRH.Phase1IBP.pairedCauchyImKernelDeriv_integral_eq_sub",
-    "OverflowResidueRH.Phase1IBP.pairedCauchy_indicator_Ici_integral_eq_integral_from_cut",
-    "OverflowResidueRH.Phase1IBP.smooth_zeroDensity_kernel_ibp"
-   ],
-   "blocking_deps": [],
-   "spine": true
   },
   "OverflowResidueRH.BacklundTuring.BacklundFiniteBandEndpointCountRangeMainCertificate140_370.slabs": {
    "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
@@ -123996,7 +123853,7 @@
     "OverflowResidueRH.Phase1IBP.DerivativeSideMajorantConverges",
     "OverflowResidueRH.Phase1IBP.derivativeSideMajorantConverges",
     "OverflowResidueRH.derivativeSideMajorant",
-    "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_intervalIntegrable",
+    "OverflowResidueRH.derivativeSideMajorant_intervalIntegrable",
     "OverflowResidueRH.Phase1IBP.derivative_integrand_abs_le_log_kernel_eventually",
     "OverflowResidueRH.Phase1IBP.ImproperIntervalIntegralConverges",
     "OverflowResidueRH.Phase1IBP.improperIntegralConverges_of_absMajorant",
@@ -124014,7 +123871,6 @@
     "OverflowResidueRH.Phase1IBP.DerivativeSideMajorantConverges",
     "OverflowResidueRH.Phase1IBP.ImproperIntervalIntegralConverges",
     "OverflowResidueRH.Phase1IBP.derivativeSideMajorantConverges",
-    "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_intervalIntegrable",
     "OverflowResidueRH.Phase1IBP.derivative_integral_tendsto_of_improperConverges",
     "OverflowResidueRH.Phase1IBP.derivative_integrand_abs_le_log_kernel_eventually",
     "OverflowResidueRH.Phase1IBP.improperIntegralConverges_of_absMajorant"
@@ -124909,6 +124765,22 @@
    ],
    "spine": false
   },
+  "OverflowResidueRH.zeroDensityRho_intervalIntegrable": {
+   "module": "RiemannHypothesis.ExplicitFormula.IntegrationByParts",
+   "deps": [
+    "OverflowResidueRH.zeroDensityRho",
+    "OverflowResidueRH.zeroDensityRho_continuousAt"
+   ],
+   "concl": null,
+   "hyps": [],
+   "migrated": true,
+   "rdeps": [
+    "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_hasDerivAt",
+    "OverflowResidueRH.Phase1IBP.smooth_zeroDensity_kernel_ibp",
+    "OverflowResidueRH.smoothCountingPrimitive_eq_N0_diff"
+   ],
+   "spine": true
+  },
   "OverflowResidueRH.BacklundTuring.ZetaRectangle.ZetaRectangleContourIndexData.mk.inj": {
    "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
    "deps": [
@@ -125407,7 +125279,6 @@
     "OverflowResidueRH.LowFiniteStieltjesIBPSourceAFZ",
     "OverflowResidueRH.LowFiniteStieltjesIBPSourceAFZ.ibp",
     "OverflowResidueRH.LowFiniteZeroSumStieltjesFormulaAFZ",
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
    "spine": false
@@ -125517,21 +125388,6 @@
    "rdeps": [],
    "blocking_deps": [],
    "spine": false
-  },
-  "OverflowResidueRH.Phase1IBP.cauchy_add_term_le_tail": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
-   "deps": [
-    "OverflowResidueRH.tailGap_sq_pos_of_abs_lt",
-    "OverflowResidueRH.tailGap_sq_le_add_den"
-   ],
-   "concl": null,
-   "hyps": [],
-   "migrated": false,
-   "rdeps": [
-    "OverflowResidueRH.Phase1IBP.abs_pairedCauchyImKernel_le_quadratic_tail"
-   ],
-   "blocking_deps": [],
-   "spine": true
   },
   "OverflowResidueRH.BacklundTuring.BacklundFiniteBandCheck140_370.bound": {
    "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
@@ -126041,7 +125897,6 @@
     "OverflowResidueRH.StieltjesMidHighTailEqualityAFZ",
     "OverflowResidueRH.StieltjesMidHighTailEqualityAFZ.high_eq",
     "OverflowResidueRH.XiFluctuationTailValue_exists_high_of_highLog",
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
     "OverflowResidueRH.honestZeroDensityModelTwoPi",
     "OverflowResidueRH.honestZeroDensityModelTwoPi_model_eq",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
@@ -128276,7 +128131,7 @@
     "OverflowResidueRH.smoothZeroCountingN0",
     "OverflowResidueRH.zeroDensityRho",
     "OverflowResidueRH.hasDerivAt_smoothZeroCountingN0",
-    "OverflowResidueRH.Phase1IBP.zeroDensityRho_intervalIntegrable"
+    "OverflowResidueRH.zeroDensityRho_intervalIntegrable"
    ],
    "concl": null,
    "hyps": [],
@@ -128285,9 +128140,7 @@
     "OverflowResidueRH.finiteFluctuationPrimitive_eq_N0_diff_of_startsAfter",
     "OverflowResidueRH.finiteFluctuationPrimitive_eq_concreteS_sub_concreteS_of_discreteCount"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.Phase1IBP.zeroDensityRho_intervalIntegrable"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.Phase1IBP.derivative_integrand_abs_le_log_kernel_eventually": {
@@ -129103,9 +128956,7 @@
    "rdeps": [
     "OverflowResidueRH.HonestSmoothTailRationalLB_twoPi"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.one_side_tail_lower_rational"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.ClassicalBacklundTuringPlattTailGrid2EndpointZeroGapIndexInputs.mk.sizeOf_spec": {
@@ -133970,18 +133821,17 @@
    "spine": true
   },
   "OverflowResidueRH.positiveSmoothKernel_intervalIntegrable": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.CauchyKernel.SmoothTail",
    "deps": [
     "OverflowResidueRH.positiveSmoothKernel",
     "OverflowResidueRH.positiveSmoothKernel_continuous"
    ],
    "concl": null,
    "hyps": [],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.constDensity_arctanTail_le_zeroDensitySmoothTail_neg_im"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_XiActualTailDecompositionData_lowHigh": {
@@ -134430,7 +134280,7 @@
    "deps": [
     "OverflowResidueRH.derivativeSideMajorant",
     "OverflowResidueRH.derivativeSideMajorantPrimitive",
-    "OverflowResidueRH.Phase1IBP.derivativeSideMajorantPrimitive_tendsto_zero",
+    "OverflowResidueRH.derivativeSideMajorantPrimitive_tendsto_zero",
     "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_eq_sub"
    ],
    "concl": null,
@@ -134440,7 +134290,6 @@
     "OverflowResidueRH.Phase1IBP.derivative_integral_limit_abs_le_majorant_tail"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.Phase1IBP.derivativeSideMajorantPrimitive_tendsto_zero",
     "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_eq_sub"
    ],
    "spine": true
@@ -136374,7 +136223,6 @@
    ],
    "blocking_deps": [
     "OverflowResidueRH.XiModelErrorGlobalControlTarget",
-    "OverflowResidueRH.closedFormErrorControlledOnFiniteBand",
     "OverflowResidueRH.xiModelError_zeros100ceil"
    ],
    "spine": true
@@ -136573,9 +136421,7 @@
    "migrated": false,
    "rdeps": [],
    "blocking_deps": [
-    "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half",
     "OverflowResidueRH.XiCanonicalResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
     "OverflowResidueRH.XiLowFirstZeroResidualBridgeAwayFromZeros",
     "OverflowResidueRH.XiLowResidualExplicitData_11_14_halfAwayFromZeros_of_firstZeroBridge",
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicit_11_14_halfAwayFromZeros",
@@ -139478,7 +139324,6 @@
     "OverflowResidueRH.xiPullbackAntiHerglotzTarget_of_xiModelErrorGlobalControl"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.closedFormErrorControlledOnFiniteBand",
     "OverflowResidueRH.xiCloudDensityModel_zeros100ceil",
     "OverflowResidueRH.xiModelError_zeros100ceil"
    ],
@@ -141607,7 +141452,7 @@
    "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
    "deps": [
     "OverflowResidueRH.zeroDensityRho",
-    "OverflowResidueRH.Phase1IBP.zeroDensityRho_continuousOn_Ioi",
+    "OverflowResidueRH.zeroDensityRho_continuousOn_Ioi",
     "OverflowResidueRH.continuous_pairedCauchyKernel_u_of_im_pos"
    ],
    "concl": null,
@@ -141618,9 +141463,7 @@
     "OverflowResidueRH.zeroDensitySmoothTailModel_neg_im_tendsto_real_integral",
     "OverflowResidueRH.zeroDensitySmoothTailModel_tendsto_complex"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.Phase1IBP.zeroDensityRho_continuousOn_Ioi"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.Phase1IBP.OrderedTailWindowData": {
@@ -142923,7 +142766,6 @@
     "OverflowResidueRH.lowFiniteStieltjesIBPSourceAFZ_iff_lowZeroContributionSplitAFZ"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
    "spine": true
@@ -142980,9 +142822,7 @@
    "rdeps": [
     "OverflowResidueRH.constDensity_positiveSmoothKernel_tail_tendsto"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.cauchy_one_side_tail_integral_tendsto"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.PositivePairedTailLimit.tendsto_tail": {
@@ -143552,6 +143392,20 @@
    "blocking_deps": [],
    "spine": false
   },
+  "OverflowResidueRH.cauchy_sub_term_le_tail": {
+   "module": "RiemannHypothesis.ExplicitFormula.IntegrationByParts",
+   "deps": [
+    "OverflowResidueRH.tailGap_sq_pos_of_abs_lt",
+    "OverflowResidueRH.tailGap_sq_le_sub_den"
+   ],
+   "concl": null,
+   "hyps": [],
+   "migrated": true,
+   "rdeps": [
+    "OverflowResidueRH.Phase1IBP.abs_pairedCauchyImKernel_le_quadratic_tail"
+   ],
+   "spine": true
+  },
   "OverflowResidueRH.concreteEntireXiZeroSystem": {
    "module": "RiemannHypothesis.HadamardProduct.EntireXi",
    "deps": [
@@ -143963,7 +143817,6 @@
     "OverflowResidueRH.LowFiniteStieltjesResidualSourceAFZ",
     "OverflowResidueRH.LowFiniteStieltjesResidualSourceAFZ.residual_source",
     "OverflowResidueRH.LowStieltjesResidualEqualityAFZ",
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
    "spine": false
@@ -144435,7 +144288,7 @@
    "hyps": [],
    "migrated": true,
    "rdeps": [
-    "OverflowResidueRH.Phase1IBP.derivativeSideMajorantPrimitive_tendsto_zero"
+    "OverflowResidueRH.derivativeSideMajorantPrimitive_tendsto_zero"
    ],
    "spine": true
   },
@@ -145402,9 +145255,7 @@
     "OverflowResidueRH.highT_errorMargin_of_highTErrorControlledAwayFromZeros"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.largeTScalarConditionTwentyTwoFifteenths_implies_domination",
-    "OverflowResidueRH.largeTScalarMarginConditionTwentyTwoFifteenths_of_ge_140_from_numerics",
-    "OverflowResidueRH.proved_numerics_22_15_at_140"
+    "OverflowResidueRH.largeTScalarConditionTwentyTwoFifteenths_implies_domination"
    ],
    "spine": true
   },
@@ -146691,23 +146542,6 @@
    ],
    "spine": false
   },
-  "OverflowResidueRH.Phase1IBP.zeroDensityRho_intervalIntegrable": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
-   "deps": [
-    "OverflowResidueRH.zeroDensityRho",
-    "OverflowResidueRH.zeroDensityRho_continuousAt"
-   ],
-   "concl": null,
-   "hyps": [],
-   "migrated": false,
-   "rdeps": [
-    "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_hasDerivAt",
-    "OverflowResidueRH.Phase1IBP.smooth_zeroDensity_kernel_ibp",
-    "OverflowResidueRH.smoothCountingPrimitive_eq_N0_diff"
-   ],
-   "blocking_deps": [],
-   "spine": true
-  },
   "OverflowResidueRH.discreteZeroCounting_riemann_at_zero": {
    "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
    "deps": [
@@ -147542,9 +147376,7 @@
    "rdeps": [],
    "blocking_deps": [
     "OverflowResidueRH.SlabPolyIneq",
-    "OverflowResidueRH.largeTScalarConditionTwentyTwoFifteenths_implies_domination",
-    "OverflowResidueRH.largeTScalarMarginConditionTwentyTwoFifteenths_of_ge_140_from_numerics",
-    "OverflowResidueRH.proved_numerics_22_15_at_140"
+    "OverflowResidueRH.largeTScalarConditionTwentyTwoFifteenths_implies_domination"
    ],
    "spine": false
   },
@@ -147710,7 +147542,7 @@
    "deps": [
     "OverflowResidueRH.Phase1IBP.DerivativeSideMajorantConverges",
     "OverflowResidueRH.derivativeSideMajorantPrimitive",
-    "OverflowResidueRH.Phase1IBP.derivativeSideMajorantPrimitive_tendsto_zero",
+    "OverflowResidueRH.derivativeSideMajorantPrimitive_tendsto_zero",
     "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_eq_sub"
    ],
    "concl": "OverflowResidueRH.Phase1IBP.DerivativeSideMajorantConverges",
@@ -147721,7 +147553,6 @@
    ],
    "blocking_deps": [
     "OverflowResidueRH.Phase1IBP.DerivativeSideMajorantConverges",
-    "OverflowResidueRH.Phase1IBP.derivativeSideMajorantPrimitive_tendsto_zero",
     "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_eq_sub"
    ],
    "spine": false
@@ -148011,7 +147842,6 @@
     "OverflowResidueRH.LowFiniteZeroSumStieltjesFormulaAFZ",
     "OverflowResidueRH.LowZeroContributionDecompositionAFZ",
     "OverflowResidueRH.LowZeroContributionDecompositionAFZ.decomp",
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
    "spine": false
@@ -148824,13 +148654,8 @@
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_SBoundAwayFromZeros"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros",
-    "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros.residual_le_finite_ibp",
-    "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros",
     "OverflowResidueRH.honestZeroDensityModelTwoPi",
-    "OverflowResidueRH.lowFirstZeroBoundaryTerm_abs_le",
-    "OverflowResidueRH.lowFirstZeroDerivativeSide_abs_le_majorant",
-    "OverflowResidueRH.lowFirstZeroIBP_sum_le_closedForm"
+    "OverflowResidueRH.lowFirstZeroBoundaryTerm_abs_le"
    ],
    "spine": true
   },
@@ -152020,7 +151845,6 @@
     "OverflowResidueRH.LowZeroContributionDecompositionAFZ.of_residualEquality"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
    "spine": false
@@ -153294,9 +153118,7 @@
    "rdeps": [
     "OverflowResidueRH.slabSimple_32_36_core"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.scalar_32_36_rat_cert"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_halfNonzeroLocusQuotientDerivHadamard_ceilFiberMajorant_canonicalMidHighResidual_lowPullbackResidual_turingEnvelopes": {
@@ -155072,8 +154894,7 @@
    "migrated": false,
    "rdeps": [],
    "blocking_deps": [
-    "OverflowResidueRH.LargeTScalarMarginHypothesisTwentyTwoFifteenths",
-    "OverflowResidueRH.largeTScalarMarginConditionTwentyTwoFifteenths_of_ge_140_from_numerics"
+    "OverflowResidueRH.LargeTScalarMarginHypothesisTwentyTwoFifteenths"
    ],
    "spine": false
   },
@@ -155990,10 +155811,7 @@
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_startsAfterAwayFromZeros"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half",
     "OverflowResidueRH.XiCanonicalResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros",
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_halfAwayFromZeros",
     "OverflowResidueRH.honestZeroDensityModelTwoPi",
     "OverflowResidueRH.lowFirstZeroIBPIntegrand_abs_intervalIntegrable_11_14"
@@ -156406,8 +156224,6 @@
    "blocking_deps": [
     "OverflowResidueRH.LowMarginDominatesExplicitBoundAt_twoPi_of_arithAt",
     "OverflowResidueRH.XiCanonicalResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros",
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicitAtAwayFromZeros",
     "OverflowResidueRH.honestZeroDensityModelTwoPi"
    ],
@@ -158366,7 +158182,6 @@
    ],
    "blocking_deps": [
     "OverflowResidueRH.LowStieltjesResidualEqualityAFZ",
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
    "spine": false
@@ -159011,10 +158826,7 @@
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_T0_10_Z_ge_15_AFZ_noArith"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half",
     "OverflowResidueRH.XiCanonicalResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros",
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_T0_10_startsAfterAFZ",
     "OverflowResidueRH.honestZeroDensityModelTwoPi"
    ],
@@ -162480,18 +162292,17 @@
    "spine": false
   },
   "OverflowResidueRH.one_side_tail_lower_rational": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.CauchyKernel.SmoothTail",
    "deps": [
     "OverflowResidueRH.pi_div_two_sub_arctan_shift_eq_arctan_div",
     "OverflowResidueRH.arctan_div_lower_rational"
    ],
    "concl": null,
    "hyps": [],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.paired_arctan_tail_lower_rational"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.FluctuationMeasureData.S_eq": {
@@ -163476,7 +163287,6 @@
    ],
    "blocking_deps": [
     "OverflowResidueRH.LowZeroContributionDecompositionAFZ",
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
    "spine": false
@@ -165559,7 +165369,6 @@
     "OverflowResidueRH.complexDensityTailPartial_im_eq_of_kernelImCompatible",
     "OverflowResidueRH.finiteFluctuationPrimitive_kernelDeriv_intervalIntegrable_generic",
     "OverflowResidueRH.finiteFluctuationPrimitive_trueKernel_intervalIntegrable",
-    "OverflowResidueRH.lowFirstZeroDerivativeSide_eq_partial",
     "OverflowResidueRH.pairedCauchyComplexKernelTrue_imCompatible",
     "OverflowResidueRH.wrapKernel_intervalIntegrable_of_real_derivative_integrable"
    ],
@@ -165773,7 +165582,6 @@
     "OverflowResidueRH.LowFiniteStieltjesIBPIdentityAFZ",
     "OverflowResidueRH.LowFiniteStieltjesIBPSourceAFZ",
     "OverflowResidueRH.LowFiniteStieltjesIBPSourceAFZ.ibp",
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
    "spine": true
@@ -168183,9 +167991,7 @@
     "OverflowResidueRH.LowFiniteStieltjesContributionIdentityAFZ.of_ibp",
     "OverflowResidueRH.LowFiniteStieltjesIBPIdentityAFZ.of_contributionIdentity"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.lowFiniteBoundaryTerm_im"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_gammaNoPole_avoidingNhds_offPoleFormula_entireHadamard_midHigh_lowSplit": {
@@ -170945,7 +170751,6 @@
    "migrated": false,
    "rdeps": [],
    "blocking_deps": [
-    "OverflowResidueRH.closedFormErrorControlledOnFiniteBand",
     "OverflowResidueRH.finiteBand_errorMargin_of_slabCD",
     "OverflowResidueRH.xiCloudDensityModel_zeros100ceil",
     "OverflowResidueRH.xiCloudDensityModel_zeros100ceil_modelAnti",
@@ -172613,9 +172418,7 @@
    "rdeps": [
     "OverflowResidueRH.hclosed_on_10_140_zeros100ceil_slabCD"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.cloudModel_neg_im_at"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.XiCloudDensityCoveringFamily.covers": {
@@ -174089,7 +173892,6 @@
     "OverflowResidueRH.XiLogDerivativeFormulaData",
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_XiLogDerivativeFormulaData_lowHighPackages",
     "OverflowResidueRH.highLocalPackage_of_highTErrorControlled",
-    "OverflowResidueRH.lowLocalPackage_of_firstZeroDirect",
     "OverflowResidueRH.lowMidHighCover_of_high_complement"
    ],
    "spine": false
@@ -174202,9 +174004,7 @@
     "OverflowResidueRH.XiResidualStieltjesFormulaData_of_logDerivativeModelTailDecomposition"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.XiCanonicalResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros"
+    "OverflowResidueRH.XiCanonicalResidualAsTailLimitAwayFromZeros"
    ],
    "spine": true
   },
@@ -174469,8 +174269,6 @@
    ],
    "blocking_deps": [
     "OverflowResidueRH.XiCanonicalResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros",
     "OverflowResidueRH.XiLowResidualMargin_of_explicitAtAwayFromZeros_and_marginAt",
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_tailLimitsAwayFromZeros",
     "OverflowResidueRH.honestZeroDensityModelTwoPi"
@@ -174496,7 +174294,7 @@
    "spine": false
   },
   "OverflowResidueRH.lowFiniteStieltjesResidualModel": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ExplicitFormula.Stieltjes",
    "deps": [
     "OverflowResidueRH.OrderedFluctuationMeasureData",
     "OverflowResidueRH.lowFiniteBoundaryTerm",
@@ -174506,7 +174304,7 @@
    "hyps": [
     "OverflowResidueRH.OrderedFluctuationMeasureData"
    ],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.CanonicalXiPullbackLowIBPSourceAFZ.of_completedXiSource",
     "OverflowResidueRH.LowFiniteStieltjesIBPIdentityAFZ.of_ibpSource_and_startsAfter",
@@ -174531,7 +174329,6 @@
     "OverflowResidueRH.lowFiniteStieltjesResidualModel_eq",
     "OverflowResidueRH.lowTailZeroContribution"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.BacklundFiniteBandCheck140_exp7.bound": {
@@ -174968,7 +174765,7 @@
    "spine": true
   },
   "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ExplicitFormula.HighHeightRegion",
    "deps": [
     "OverflowResidueRH.OrderedFluctuationMeasureData",
     "OverflowResidueRH.CloudDensityTailModelDecomposition",
@@ -174983,7 +174780,7 @@
     "OverflowResidueRH.OrderedFluctuationMeasureData",
     "OverflowResidueRH.CloudDensityTailModelDecomposition"
    ],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros.tendsto_high",
     "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros_of_AFZ",
@@ -175007,7 +174804,6 @@
     "OverflowResidueRH.XiResidualStieltjesFormulaData",
     "OverflowResidueRH.XiResidualStieltjesFormulaData.high_tail"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.SmoothTailRationalMarginBound.T": {
@@ -176653,11 +176449,7 @@
    "rdeps": [
     "OverflowResidueRH.XiLowResidualExplicitData_11_14_halfAwayFromZeros_of_lowIBP"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros",
-    "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros",
-    "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros.residual_low_ibp"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.BacklundFiniteBandCheck140_3690757800926_10000000000.bound": {
@@ -177080,7 +176872,7 @@
    "spine": false
   },
   "OverflowResidueRH.largeTScalarMarginConditionTwentyTwoFifteenths_of_ge_140_from_numerics": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ZeroCounting.Backlund",
    "deps": [
     "OverflowResidueRH.LargeTScalarMarginNumerics22_15_at_140",
     "OverflowResidueRH.largeTScalarMarginConditionTwentyTwoFifteenths",
@@ -177093,13 +176885,12 @@
    "hyps": [
     "OverflowResidueRH.LargeTScalarMarginNumerics22_15_at_140"
    ],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.LargeTScalarMarginHypothesisTwentyTwoFifteenths.ofNumerics140",
     "OverflowResidueRH.highTClosedFormBound_le_neg_model_im",
     "OverflowResidueRH.slabPolyIneq_140_200_empty_cloud"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.concreteS_halfLogPlusHalf_of_globalPlattTrudgian_and_grid2EndpointCountFacts369075049": {
@@ -181384,23 +181175,6 @@
    ],
    "spine": false
   },
-  "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_intervalIntegrable": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
-   "deps": [
-    "OverflowResidueRH.derivativeSideMajorant",
-    "OverflowResidueRH.derivativeSideMajorant_continuousOn_Icc"
-   ],
-   "concl": null,
-   "hyps": [],
-   "migrated": false,
-   "rdeps": [
-    "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_eq_sub",
-    "OverflowResidueRH.Phase1IBP.derivativeSidePartial_abs_le_majorant_partial",
-    "OverflowResidueRH.Phase1IBP.derivative_integral_tendsto_of_log_envelope"
-   ],
-   "blocking_deps": [],
-   "spine": true
-  },
   "OverflowResidueRH.PathBSourceFullInputBundle.of_lucOnXiNonzeroHadamard": {
    "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
    "deps": [
@@ -182656,23 +182430,6 @@
    ],
    "spine": false
   },
-  "OverflowResidueRH.Phase1IBP.zeroDensityRho_continuousOn_Ioi": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
-   "deps": [
-    "OverflowResidueRH.zeroDensityRho",
-    "OverflowResidueRH.zeroDensityRho_continuousAt"
-   ],
-   "concl": null,
-   "hyps": [],
-   "migrated": false,
-   "rdeps": [
-    "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_hasDerivAt",
-    "OverflowResidueRH.zeroDensityRho_pairedCauchyKernel_intervalIntegrable_UHP",
-    "OverflowResidueRH.zeroDensity_mul_positiveSmoothKernel_intervalIntegrable"
-   ],
-   "blocking_deps": [],
-   "spine": true
-  },
   "OverflowResidueRH.BacklundTuring.ClassicalBacklundTuringPlattAPPiExpInputs.toTheoremPackage": {
    "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
    "deps": [
@@ -183600,9 +183357,7 @@
    "rdeps": [
     "OverflowResidueRH.lowLocalPackage_of_residualLowMargin"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.lowLocalPackage_of_firstZeroDirect"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.XiRealCloudTailPackage.cloudAnti": {
@@ -185167,7 +184922,7 @@
    "deps": [
     "OverflowResidueRH.pairedCauchyImKernelDeriv",
     "OverflowResidueRH.Phase1IBP.indicator_Ici_integral_eq_integral_from_cut",
-    "OverflowResidueRH.Phase1IBP.pairedCauchyImKernelDeriv_intervalIntegrable"
+    "OverflowResidueRH.pairedCauchyImKernelDeriv_intervalIntegrable"
    ],
    "concl": null,
    "hyps": [],
@@ -185176,8 +184931,7 @@
     "OverflowResidueRH.Phase1IBP.indicatorKernelFTC_of_orderedWindow"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.Phase1IBP.indicator_Ici_integral_eq_integral_from_cut",
-    "OverflowResidueRH.Phase1IBP.pairedCauchyImKernelDeriv_intervalIntegrable"
+    "OverflowResidueRH.Phase1IBP.indicator_Ici_integral_eq_integral_from_cut"
    ],
    "spine": false
   },
@@ -188407,8 +188161,8 @@
     "OverflowResidueRH.pairedCauchyImKernelDeriv",
     "OverflowResidueRH.Phase1IBP.pairedCauchyImKernel_hasDerivAt",
     "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_hasDerivAt",
-    "OverflowResidueRH.Phase1IBP.pairedCauchyImKernelDeriv_intervalIntegrable",
-    "OverflowResidueRH.Phase1IBP.zeroDensityRho_intervalIntegrable"
+    "OverflowResidueRH.pairedCauchyImKernelDeriv_intervalIntegrable",
+    "OverflowResidueRH.zeroDensityRho_intervalIntegrable"
    ],
    "concl": null,
    "hyps": [],
@@ -188417,10 +188171,8 @@
     "OverflowResidueRH.Phase1IBP.finiteFluctuationKernelPartial_raw_ibp"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.Phase1IBP.pairedCauchyImKernelDeriv_intervalIntegrable",
     "OverflowResidueRH.Phase1IBP.pairedCauchyImKernel_hasDerivAt",
-    "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_hasDerivAt",
-    "OverflowResidueRH.Phase1IBP.zeroDensityRho_intervalIntegrable"
+    "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_hasDerivAt"
    ],
    "spine": false
   },
@@ -189429,7 +189181,6 @@
     "OverflowResidueRH.Phase1IBP.nDecompositionIntegrand_of_orderedWindow",
     "OverflowResidueRH.Phase1IBP.orderedWindowFiniteWindowKernelStieltjesIBP",
     "OverflowResidueRH.Phase1IBP.pairedCauchyImKernelDeriv_integral_eq_sub",
-    "OverflowResidueRH.Phase1IBP.pairedCauchyImKernelDeriv_intervalIntegrable",
     "OverflowResidueRH.Phase1IBP.pairedCauchyImKernel_hasDerivAt",
     "OverflowResidueRH.Phase1IBP.pairedCauchy_indicator_Ici_integral_eq_integral_from_cut",
     "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_mul_kernelDeriv_intervalIntegrable",
@@ -189459,6 +189210,7 @@
     "OverflowResidueRH.pairedCauchyComplexKernelTrue_im",
     "OverflowResidueRH.pairedCauchyComplexKernelTrue_imCompatible",
     "OverflowResidueRH.pairedCauchyImKernelDeriv_continuous",
+    "OverflowResidueRH.pairedCauchyImKernelDeriv_intervalIntegrable",
     "OverflowResidueRH.pairedComplexKernelDeriv_integrand_im",
     "OverflowResidueRH.pairedDerivWrapper_integrand_eq_ofReal_mul_I",
     "OverflowResidueRH.trueKernelAdaptiveTail_im_sub_eq_finite_real_integral",
@@ -190481,10 +190233,7 @@
    ],
    "blocking_deps": [
     "OverflowResidueRH.FirstZeroAdjustedSBound_10_14_half_of_startsAfter",
-    "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half",
     "OverflowResidueRH.XiCanonicalResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros",
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_SBoundAwayFromZeros",
     "OverflowResidueRH.honestZeroDensityModelTwoPi"
    ],
@@ -192052,6 +191801,20 @@
    ],
    "spine": false
   },
+  "OverflowResidueRH.cauchy_add_term_le_tail": {
+   "module": "RiemannHypothesis.ExplicitFormula.IntegrationByParts",
+   "deps": [
+    "OverflowResidueRH.tailGap_sq_pos_of_abs_lt",
+    "OverflowResidueRH.tailGap_sq_le_add_den"
+   ],
+   "concl": null,
+   "hyps": [],
+   "migrated": true,
+   "rdeps": [
+    "OverflowResidueRH.Phase1IBP.abs_pairedCauchyImKernel_le_quadratic_tail"
+   ],
+   "spine": true
+  },
   "OverflowResidueRH.HadamardZeroInvSqSummability": {
    "module": "RiemannHypothesis.HadamardProduct.LogDerivative",
    "deps": [],
@@ -192704,10 +192467,7 @@
    "rdeps": [],
    "blocking_deps": [
     "OverflowResidueRH.FirstZeroGapForDzero_of_startsAfter_at_root",
-    "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half",
     "OverflowResidueRH.XiCanonicalResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros",
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_noHintAwayFromZeros",
     "OverflowResidueRH.honestZeroDensityModelTwoPi"
    ],
@@ -193659,7 +193419,6 @@
     "OverflowResidueRH.LowTailStieltjesResidualFormulaAFZ.tail_formula",
     "OverflowResidueRH.LowZeroContributionSplitAFZ",
     "OverflowResidueRH.LowZeroContributionSplitAFZ.split",
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.lowTailZeroContribution",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
@@ -193670,8 +193429,8 @@
    "deps": [
     "OverflowResidueRH.pairedCauchyImKernel",
     "OverflowResidueRH.reciprocal_quadratic_sum_nonneg",
-    "OverflowResidueRH.Phase1IBP.cauchy_sub_term_le_tail",
-    "OverflowResidueRH.Phase1IBP.cauchy_add_term_le_tail"
+    "OverflowResidueRH.cauchy_sub_term_le_tail",
+    "OverflowResidueRH.cauchy_add_term_le_tail"
    ],
    "concl": null,
    "hyps": [],
@@ -193680,10 +193439,7 @@
     "OverflowResidueRH.Phase1IBP.boundary_abs_le_const_over_X_eventually",
     "OverflowResidueRH.abs_pairedCauchyImKernel_adaptive_8"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.Phase1IBP.cauchy_add_term_le_tail",
-    "OverflowResidueRH.Phase1IBP.cauchy_sub_term_le_tail"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.weightedZeroSet_zeros_unique": {
@@ -194377,7 +194133,7 @@
    "spine": false
   },
   "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros.tendsto_high": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ExplicitFormula.HighHeightRegion",
    "deps": [
     "OverflowResidueRH.OrderedFluctuationMeasureData",
     "OverflowResidueRH.CloudDensityTailModelDecomposition",
@@ -194394,12 +194150,9 @@
     "OverflowResidueRH.CloudDensityTailModelDecomposition",
     "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros"
    ],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.XiHighResidualFormulaDataAwayFromZeros.of_complex_tendsto"
-   ],
-   "blocking_deps": [
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros"
    ],
    "spine": true
   },
@@ -194534,8 +194287,6 @@
     "OverflowResidueRH.XiHighResidualFormulaData_of_tailLimitAwayFromZeros"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros.tendsto_high",
     "OverflowResidueRH.XiHighResidualFormulaDataAwayFromZeros",
     "OverflowResidueRH.trueKernelTailOfLogEnvelope",
     "OverflowResidueRH.trueKernelTailOfLogEnvelope_tendsto"
@@ -197796,8 +197547,8 @@
    "migrated": true,
    "rdeps": [
     "OverflowResidueRH.Phase1IBP.boundary_abs_le_const_over_X_eventually",
-    "OverflowResidueRH.Phase1IBP.cauchy_add_term_le_tail",
-    "OverflowResidueRH.Phase1IBP.cauchy_sub_term_le_tail"
+    "OverflowResidueRH.cauchy_add_term_le_tail",
+    "OverflowResidueRH.cauchy_sub_term_le_tail"
    ],
    "spine": true
   },
@@ -197967,9 +197718,7 @@
     "OverflowResidueRH.XiLowResidualExplicitData_11_14_halfAwayFromZeros_of_lowIBP",
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowExplicit_11_14_halfAwayFromZeros"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.XiLowResidualExplicitDataAtAwayFromZeros"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.ZetaRectangle.PrincipalKernelUnnormalizedIntegralTheorem": {
@@ -200302,7 +200051,7 @@
    "spine": true
   },
   "OverflowResidueRH.lowFirstZeroIBP_sum_le_closedForm": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ExplicitFormula.Stieltjes",
    "deps": [
     "OverflowResidueRH.OrderedFluctuationMeasureData",
     "OverflowResidueRH.lowFirstZeroBoundaryTerm",
@@ -200314,13 +200063,12 @@
    "hyps": [
     "OverflowResidueRH.OrderedFluctuationMeasureData"
    ],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros_11_14_half_of_finiteIBP",
     "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros_11_14_half_of_finiteIBP_SBound",
     "OverflowResidueRH.XiResidualLowIBPRepresentationAt_11_14_half_of_finiteIBP"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.localXiPackage_of_TrueKernelTailDataAtTop": {
@@ -200473,7 +200221,6 @@
     "OverflowResidueRH.lowCloudTailSplitAFZ_iff_zeroContributionSplit"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
    "spine": true
@@ -202304,8 +202051,8 @@
    "migrated": true,
    "rdeps": [
     "OverflowResidueRH.Phase1IBP.smoothCountingPrimitive_hasDerivAt",
-    "OverflowResidueRH.Phase1IBP.zeroDensityRho_continuousOn_Ioi",
-    "OverflowResidueRH.Phase1IBP.zeroDensityRho_intervalIntegrable"
+    "OverflowResidueRH.zeroDensityRho_continuousOn_Ioi",
+    "OverflowResidueRH.zeroDensityRho_intervalIntegrable"
    ],
    "spine": true
   },
@@ -202351,7 +202098,7 @@
    "spine": false
   },
   "OverflowResidueRH.lowFiniteBoundaryTerm_im": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ExplicitFormula.Stieltjes",
    "deps": [
     "OverflowResidueRH.OrderedFluctuationMeasureData",
     "OverflowResidueRH.lowFiniteBoundaryTerm",
@@ -202361,11 +202108,10 @@
    "hyps": [
     "OverflowResidueRH.OrderedFluctuationMeasureData"
    ],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.lowFiniteBoundary_add_kernelIntegral_im"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.entireXiToCompletedXiLogDerivBridge": {
@@ -202901,9 +202647,7 @@
     "OverflowResidueRH.localXiPackage_10_140_from_majorantBound",
     "OverflowResidueRH.localXiPackage_10_140_from_majorantBound_zeros100ceil"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.closedFormErrorControlledOnFiniteBand"
-   ],
+   "blocking_deps": [],
    "spine": false
   },
   "OverflowResidueRH.LowFiniteStieltjesIBPIdentityAFZ.of_ibpSource_and_Z_ge_15": {
@@ -207195,7 +206939,7 @@
     "OverflowResidueRH.pairedCauchyImKernelDeriv",
     "OverflowResidueRH.pairedCauchyImKernel",
     "OverflowResidueRH.Phase1IBP.pairedCauchyImKernel_hasDerivAt",
-    "OverflowResidueRH.Phase1IBP.pairedCauchyImKernelDeriv_intervalIntegrable"
+    "OverflowResidueRH.pairedCauchyImKernelDeriv_intervalIntegrable"
    ],
    "concl": null,
    "hyps": [],
@@ -207204,7 +206948,6 @@
     "OverflowResidueRH.Phase1IBP.indicatorKernelFTC_of_orderedWindow"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.Phase1IBP.pairedCauchyImKernelDeriv_intervalIntegrable",
     "OverflowResidueRH.Phase1IBP.pairedCauchyImKernel_hasDerivAt"
    ],
    "spine": false
@@ -207275,7 +207018,6 @@
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_xiStieltjesFormula"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros",
     "OverflowResidueRH.XiResidualStieltjesFormulaData"
    ],
    "spine": true
@@ -209942,8 +209684,7 @@
    ],
    "blocking_deps": [
     "OverflowResidueRH.XiHighResidualAsTailLimit",
-    "OverflowResidueRH.XiHighResidualAsTailLimit.tendsto_high",
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros"
+    "OverflowResidueRH.XiHighResidualAsTailLimit.tendsto_high"
    ],
    "spine": false
   },
@@ -210220,7 +209961,7 @@
    "spine": false
   },
   "OverflowResidueRH.scalar_32_36_rat_cert": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
+   "module": "RiemannHypothesis.ZeroCounting.Backlund",
    "deps": [
     "OverflowResidueRH.cloudK_T",
     "OverflowResidueRH.zeros100ceil",
@@ -210231,11 +209972,10 @@
    ],
    "concl": null,
    "hyps": [],
-   "migrated": false,
+   "migrated": true,
    "rdeps": [
     "OverflowResidueRH.scalar_32_36_cert"
    ],
-   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_canonicalXiPullback_midHighAFZ_lowCloudTail_turingEnvelopes": {
@@ -211778,10 +211518,7 @@
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowFiniteIBP_11_14_half_noHintAwayFromZeros"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.LowExplicitArithmeticBound_11_14_half",
     "OverflowResidueRH.XiCanonicalResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiHighResidualAsTailLimitAwayFromZeros",
-    "OverflowResidueRH.XiLowResidualFiniteIBPDominationAwayFromZeros",
     "OverflowResidueRH.XiPullbackAntiHerglotzTarget_of_twoPiModel_lowIBP_11_14_halfAwayFromZeros",
     "OverflowResidueRH.XiResidualLowIBPRepresentationAtAwayFromZeros_11_14_half_of_finiteIBP",
     "OverflowResidueRH.honestZeroDensityModelTwoPi"
@@ -212269,8 +212006,7 @@
     "OverflowResidueRH.errorMargin_of_globalErrorControl"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.PerWindowGlobalErrorControl",
-    "OverflowResidueRH.closedFormErrorControlledOnFiniteBand"
+    "OverflowResidueRH.PerWindowGlobalErrorControl"
    ],
    "spine": false
   },
@@ -213156,6 +212892,23 @@
     "OverflowResidueRH.BacklundTuring.ZetaRectangle.top"
    ],
    "spine": false
+  },
+  "OverflowResidueRH.pairedCauchyImKernelDeriv_intervalIntegrable": {
+   "module": "RiemannHypothesis.ExplicitFormula.IntegrationByParts",
+   "deps": [
+    "OverflowResidueRH.pairedCauchyImKernelDeriv",
+    "OverflowResidueRH.pairedCauchyImKernelDeriv_continuous"
+   ],
+   "concl": null,
+   "hyps": [],
+   "migrated": true,
+   "rdeps": [
+    "OverflowResidueRH.Phase1IBP.indicator_kernel_deriv_term_intervalIntegrable",
+    "OverflowResidueRH.Phase1IBP.pairedCauchyImKernelDeriv_integral_eq_sub",
+    "OverflowResidueRH.Phase1IBP.pairedCauchy_indicator_Ici_integral_eq_integral_from_cut",
+    "OverflowResidueRH.Phase1IBP.smooth_zeroDensity_kernel_ibp"
+   ],
+   "spine": true
   },
   "OverflowResidueRH.BacklundTuring.ZetaLogDerivResidueTheorem.mk.sizeOf_spec": {
    "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
@@ -214046,9 +213799,7 @@
     "OverflowResidueRH.LowMarginDominatesExplicitBoundAt_twoPi_of_arithAt",
     "OverflowResidueRH.LowMarginDominatesExplicitBound_twoPi_of_arith"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.cloudModel_neg_im_at"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.BacklundTuring.BacklundFiniteBandCountRangeMainCertificate140_3690757803_10000000.of_140_370": {
@@ -215627,8 +215378,8 @@
     "OverflowResidueRH.smoothCountingPrimitive",
     "OverflowResidueRH.zeroDensityRho",
     "OverflowResidueRH.zeroDensityRho_continuousAt",
-    "OverflowResidueRH.Phase1IBP.zeroDensityRho_intervalIntegrable",
-    "OverflowResidueRH.Phase1IBP.zeroDensityRho_continuousOn_Ioi"
+    "OverflowResidueRH.zeroDensityRho_intervalIntegrable",
+    "OverflowResidueRH.zeroDensityRho_continuousOn_Ioi"
    ],
    "concl": null,
    "hyps": [],
@@ -215638,10 +215389,7 @@
     "OverflowResidueRH.Phase1IBP.smooth_zeroDensity_kernel_ibp",
     "OverflowResidueRH.smoothCountingPrimitive_trueKernel_intervalIntegrable"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.Phase1IBP.zeroDensityRho_continuousOn_Ioi",
-    "OverflowResidueRH.Phase1IBP.zeroDensityRho_intervalIntegrable"
-   ],
+   "blocking_deps": [],
    "spine": true
   },
   "OverflowResidueRH.tailK_14_19_ge_const": {
@@ -217481,23 +217229,6 @@
    ],
    "spine": false
   },
-  "OverflowResidueRH.Phase1IBP.derivativeSideMajorantPrimitive_tendsto_zero": {
-   "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
-   "deps": [
-    "OverflowResidueRH.derivativeSideMajorantPrimitive",
-    "OverflowResidueRH.log_div_sq_tendsto_zero",
-    "OverflowResidueRH.one_div_sq_tendsto_zero"
-   ],
-   "concl": null,
-   "hyps": [],
-   "migrated": false,
-   "rdeps": [
-    "OverflowResidueRH.Phase1IBP.derivativeSideMajorantConverges",
-    "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_integral_tendsto_atTop"
-   ],
-   "blocking_deps": [],
-   "spine": true
-  },
   "OverflowResidueRH.ExpAffineHadamardResidualTailConvergenceHighAFZ.of_stieltjesEquality": {
    "module": "RiemannHypothesis.Deprecated.StrippingMonolith",
    "deps": [
@@ -218184,7 +217915,6 @@
     "OverflowResidueRH.localXiPackage_10_140_from_majorantBound_zeros100ceil"
    ],
    "blocking_deps": [
-    "OverflowResidueRH.closedFormErrorControlledOnFiniteBand",
     "OverflowResidueRH.localPackage_10_140_of_slabCD",
     "OverflowResidueRH.xiCloudDensityModel_zeros100ceil",
     "OverflowResidueRH.xiCloudDensityModel_zeros100ceil_modelAnti",
@@ -220006,7 +219736,6 @@
    ],
    "blocking_deps": [
     "OverflowResidueRH.LowFiniteStieltjesIBPSourceAFZ",
-    "OverflowResidueRH.lowFiniteStieltjesResidualModel",
     "OverflowResidueRH.zeroDensitySmoothTailModel"
    ],
    "spine": true
@@ -222093,7 +221822,7 @@
     "OverflowResidueRH.derivativeSidePartial",
     "OverflowResidueRH.derivativeSideMajorant",
     "OverflowResidueRH.intervalIntegral_abs_le_intervalIntegral_majorant",
-    "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_intervalIntegrable",
+    "OverflowResidueRH.derivativeSideMajorant_intervalIntegrable",
     "OverflowResidueRH.abs_pairedCauchyImKernelDeriv_le_adaptive_18"
    ],
    "concl": null,
@@ -222102,9 +221831,7 @@
    "rdeps": [
     "OverflowResidueRH.Phase1IBP.derivative_integral_limit_abs_le_majorant_tail"
    ],
-   "blocking_deps": [
-    "OverflowResidueRH.Phase1IBP.derivativeSideMajorant_intervalIntegrable"
-   ],
+   "blocking_deps": [],
    "spine": true
   }
  }

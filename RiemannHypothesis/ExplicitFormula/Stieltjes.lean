@@ -9,6 +9,7 @@ import RiemannHypothesis.XiDecomposition.Residual
 import RiemannHypothesis.ZeroCounting.SmoothMainTerm
 import RiemannHypothesis.CauchyKernel.Basic
 import RiemannHypothesis.CauchyKernel.FiniteCloud
+import RiemannHypothesis.CauchyKernel.SmoothTail
 import RiemannHypothesis.ExplicitFormula.IntegrationByParts
 import RiemannHypothesis.ExplicitFormula.MidHeightRegion
 
@@ -596,5 +597,236 @@ theorem finiteFluctuation_abs_le_half_on_11_14
   have hu_2pi : 2 * Real.pi ≤ u := le_trans h_2pi_lt_11 hu11
   rw [Hgap.fluct_eq_neg_N0 u hu_2pi hu14, abs_neg]
   exact abs_smoothZeroCountingN0_le_half_on_first_band_14 hu_2pi hu14
+
+/-- ⭐ **PROVED — FTC: `smoothCountingPrimitive T` is differentiable on
+`(0, ∞)` and its derivative is `zeroDensityRho`.** -/
+lemma smoothCountingPrimitive_hasDerivAt
+    {T X : ℝ} (hT : 0 < T) (hTX : T ≤ X) :
+    HasDerivAt (fun u : ℝ => smoothCountingPrimitive T u)
+      (zeroDensityRho X) X := by
+  have hX : 0 < X := lt_of_lt_of_le hT hTX
+  have hX_cont : ContinuousAt zeroDensityRho X := zeroDensityRho_continuousAt hX
+  have h_int : IntervalIntegrable zeroDensityRho MeasureTheory.volume T X :=
+    zeroDensityRho_intervalIntegrable hT hTX
+  -- StronglyMeasurableAtFilter via a continuity neighborhood: on `Ioi 0`,
+  -- `ρ` is continuous, hence AE-strongly-measurable.
+  have h_Ioi_mem : Set.Ioi (0 : ℝ) ∈ 𝓝 X := Ioi_mem_nhds hX
+  have h_smaf : StronglyMeasurableAtFilter zeroDensityRho (𝓝 X) MeasureTheory.volume :=
+    ⟨Set.Ioi 0, h_Ioi_mem,
+     zeroDensityRho_continuousOn_Ioi.aestronglyMeasurable measurableSet_Ioi⟩
+  exact intervalIntegral.integral_hasDerivAt_right h_int h_smaf hX_cont
+
+/-- ⭐ **PROVED — `smoothCountingPrimitive T0 u = N₀(u) − N₀(T0)`** for
+positive `T0 ≤ u`, via FTC and `hasDerivAt_smoothZeroCountingN0`. -/
+lemma smoothCountingPrimitive_eq_N0_diff
+    {T0 u : ℝ} (hT0 : 0 < T0) (hT0u : T0 ≤ u) :
+    smoothCountingPrimitive T0 u
+      = smoothZeroCountingN0 u - smoothZeroCountingN0 T0 := by
+  unfold smoothCountingPrimitive
+  have h_deriv : ∀ v ∈ Set.uIcc T0 u,
+      HasDerivAt smoothZeroCountingN0 (zeroDensityRho v) v := by
+    intro v hv
+    rw [Set.uIcc_of_le hT0u] at hv
+    exact hasDerivAt_smoothZeroCountingN0
+      (lt_of_lt_of_le hT0 hv.1)
+  have h_int : IntervalIntegrable zeroDensityRho MeasureTheory.volume T0 u :=
+    zeroDensityRho_intervalIntegrable hT0 hT0u
+  exact intervalIntegral.integral_eq_sub_of_hasDerivAt h_deriv h_int
+
+/-- 🌟🌟🌟 **PROVED — paired arctan-tail rational lower bound.**
+For `y > 0`, `T - |x| > 0`, `T + |x| > 0`:
+
+  `y · (T-|x|)/((T-|x|)² + y²) + y · (T+|x|)/((T+|x|)² + y²)
+     ≤ (π/2 − arctan((T-x)/y)) + (π/2 − arctan((T+x)/y))`.
+
+Each LHS term is bounded by `one_side_tail_lower_rational`; case-split
+on `0 ≤ x` aligns the arctan arguments. -/
+lemma paired_arctan_tail_lower_rational
+    {x y T : ℝ}
+    (hy : 0 < y)
+    (hminus : 0 < T - |x|)
+    (hplus : 0 < T + |x|) :
+    y * (T - |x|) / ((T - |x|) ^ 2 + y ^ 2)
+      + y * (T + |x|) / ((T + |x|) ^ 2 + y ^ 2)
+    ≤ (Real.pi / 2 - Real.arctan ((T - x) / y))
+      + (Real.pi / 2 - Real.arctan ((T + x) / y)) := by
+  have h_minus := one_side_tail_lower_rational hminus hy
+  have h_plus := one_side_tail_lower_rational hplus hy
+  by_cases hx : 0 ≤ x
+  · have habs : |x| = x := abs_of_nonneg hx
+    rw [habs] at h_minus h_plus
+    rw [habs]
+    linarith
+  · push Not at hx
+    have habs : |x| = -x := abs_of_neg hx
+    have eq1 : T - (-x : ℝ) = T + x := by ring
+    have eq2 : T + (-x : ℝ) = T - x := by ring
+    rw [habs] at h_minus h_plus
+    rw [eq1] at h_minus
+    rw [eq2] at h_plus
+    rw [habs, eq1, eq2]
+    linarith
+
+/-- 🌟🌟🌟 **PROVED — paired `positiveSmoothKernel` tail integral
+Tendsto.** Sum of two one-sided arctan-shift Tendsto results
+(§CCLXXII-C5) with `a := x` and `a := -x`. -/
+theorem positiveSmoothKernel_tail_integral_tendsto
+    (x T : ℝ) {y : ℝ} (hy : 0 < y) :
+    Tendsto
+      (fun X : ℝ => ∫ u in T..X, positiveSmoothKernel x y u)
+      Filter.atTop
+      (𝓝 ((Real.pi / 2 - Real.arctan ((T - x) / y))
+          + (Real.pi / 2 - Real.arctan ((T - (-x)) / y)))) := by
+  have hy_ne : y ≠ 0 := ne_of_gt hy
+  have h1 := cauchy_one_side_tail_integral_tendsto x T hy
+  have h2 := cauchy_one_side_tail_integral_tendsto (-x) T hy
+  have h_sum := h1.add h2
+  refine h_sum.congr' ?_
+  refine Filter.Eventually.of_forall (fun X => ?_)
+  -- ∫_T^X positiveSmoothKernel = (∫ ... a=x) + (∫ ... a=-x)
+  have hpoint : ∀ u : ℝ,
+      positiveSmoothKernel x y u
+        = y / ((u - x) ^ 2 + y ^ 2) + y / ((u - (-x)) ^ 2 + y ^ 2) :=
+    fun u => positiveSmoothKernel_eq_sum_one_sides x y u
+  have hcongr_integrand :
+      (∫ u in T..X, positiveSmoothKernel x y u)
+        = ∫ u in T..X,
+            (y / ((u - x) ^ 2 + y ^ 2) + y / ((u - (-x)) ^ 2 + y ^ 2)) :=
+    intervalIntegral.integral_congr (fun u _ => hpoint u)
+  have h_int_x := cauchy_one_side_intervalIntegrable x T X hy_ne
+  have h_int_neg_x := cauchy_one_side_intervalIntegrable (-x) T X hy_ne
+  have hsplit :
+      (∫ u in T..X,
+          (y / ((u - x) ^ 2 + y ^ 2)
+            + y / ((u - (-x)) ^ 2 + y ^ 2)))
+        = (∫ u in T..X, y / ((u - x) ^ 2 + y ^ 2))
+            + ∫ u in T..X, y / ((u - (-x)) ^ 2 + y ^ 2) :=
+    intervalIntegral.integral_add h_int_x h_int_neg_x
+  exact (hsplit.symm.trans hcongr_integrand.symm)
+
+/-- 🌟🌟🌟🌟 **PROVED — `SmoothDensityTailModelData` from `ρ ≥ 0` + UHP
+norm majorant.** End-to-end UHP-restricted constructor. Mirrors
+§CCXXXVII's `smoothDensityTailModelData_of_majorant_nonneg`. -/
+noncomputable def smoothDensityTailModelData_of_majorant_nonneg_UHP
+    (ρ : ℝ → ℝ) (T : ℝ)
+    (hρ_nonneg : ∀ u, T ≤ u → 0 ≤ ρ u)
+    (H : SmoothDensityTailMajorantDataUHP ρ T) :
+    SmoothDensityTailModelData :=
+  smoothDensityTailModelData_of_converges_UHP ρ T
+    (smoothDensityTailModelConvergesUHP_of_majorant ρ T H)
+    (smoothDensityTailFiniteAntiData_of_nonneg ρ T hρ_nonneg
+      (fun X z hTX hz => H.integrand_intervalIntegrable z X hz hTX))
+
+/-- 🌟🌟 **PROVED — `-Im` of the smooth-density finite partial as a
+real integral.** Pointwise Im identity + `Complex.imCLM.intervalIntegral_comp_comm`
+yields the positive real integrand. -/
+lemma smoothDensityTailModelPartial_neg_im_eq_real_integral
+    (ρ : ℝ → ℝ) (T X : ℝ) {z : ℂ}
+    (h_int : IntervalIntegrable
+              (fun u =>
+                (ρ u : ℂ) *
+                  ((1 : ℂ) / (z - (u : ℂ)) +
+                   (1 : ℂ) / (z + (u : ℂ))))
+              MeasureTheory.volume T X) :
+    -(smoothDensityTailModelPartial ρ T X z).im
+      = ∫ u in T..X,
+          ρ u * (z.im *
+            (1 / ((z.re - u)^2 + z.im^2)
+              + 1 / ((z.re + u)^2 + z.im^2))) := by
+  unfold smoothDensityTailModelPartial
+  rw [show (∫ u in T..X,
+              (ρ u : ℂ) *
+                ((1 : ℂ) / (z - (u : ℂ)) +
+                 (1 : ℂ) / (z + (u : ℂ)))).im
+          = Complex.imCLM (∫ u in T..X,
+              (ρ u : ℂ) *
+                ((1 : ℂ) / (z - (u : ℂ)) +
+                 (1 : ℂ) / (z + (u : ℂ)))) from rfl,
+      ← Complex.imCLM.intervalIntegral_comp_comm h_int]
+  rw [← intervalIntegral.integral_neg]
+  refine intervalIntegral.integral_congr ?_
+  intro u _
+  change -(Complex.imCLM ((ρ u : ℂ) *
+            ((1 : ℂ) / (z - (u : ℂ)) +
+             (1 : ℂ) / (z + (u : ℂ)))))
+    = ρ u * (z.im *
+      (1 / ((z.re - u)^2 + z.im^2)
+        + 1 / ((z.re + u)^2 + z.im^2)))
+  rw [Complex.imCLM_apply]
+  have hpair : (pairedCauchyKernel u z).im = pairedCauchyImKernel z.re z.im u := by
+    have h := pairedCauchyKernel_im_eq_imKernel z.re z.im u
+    rw [Complex.re_add_im z] at h
+    exact h
+  have h_im :
+      ((ρ u : ℂ) *
+        ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ)))).im
+        = ρ u * pairedCauchyImKernel z.re z.im u := by
+    change ((ρ u : ℂ) * pairedCauchyKernel u z).im
+          = ρ u * pairedCauchyImKernel z.re z.im u
+    have hmul : ((ρ u : ℂ) * pairedCauchyKernel u z).im
+            = ρ u * (pairedCauchyKernel u z).im := by
+      simp [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]
+    rw [hmul, hpair]
+  rw [h_im]
+  have hneg : -pairedCauchyImKernel z.re z.im u
+              = z.im * (1 / ((z.re - u)^2 + z.im^2)
+                        + 1 / ((z.re + u)^2 + z.im^2)) :=
+    neg_pairedCauchyImKernel_eq z.re z.im u
+  linear_combination ρ u * hneg
+
+/-- ⭐ **PROVED — `ρ · K` is interval-integrable on `[a, b] ⊂ (0, ∞)`.** -/
+lemma zeroDensity_mul_positiveSmoothKernel_intervalIntegrable
+    {x y a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hy : y ≠ 0) :
+    IntervalIntegrable
+      (fun u => zeroDensityRho u * positiveSmoothKernel x y u)
+      MeasureTheory.volume a b := by
+  refine ContinuousOn.intervalIntegrable_of_Icc hab ?_
+  refine ContinuousOn.mul ?_ ((positiveSmoothKernel_continuous hy).continuousOn)
+  exact zeroDensityRho_continuousOn_Ioi.mono
+    (fun u hu => lt_of_lt_of_le ha hu.1)
+
+/-- 🌟🌟 **PROVED — finite-window integral lower bound** factoring
+`ρ(T)` outside the integral.
+
+  `ρ(T) · ∫_T^X K(u) du ≤ ∫_T^X ρ(u) · K(u) du`
+
+for `T ≥ 2π` and `T ≤ X`, by pointwise `ρ` monotonicity (§CCLXXII-A).
+Integrability of both integrands is taken as a hypothesis here (to be
+discharged downstream by continuity). -/
+theorem zeroDensity_realIntegral_ge_constDensity_finite
+    {x y T X : ℝ}
+    (hT : 2 * Real.pi ≤ T)
+    (hTX : T ≤ X)
+    (hy : 0 < y)
+    (hKInt : IntervalIntegrable
+              (fun u => positiveSmoothKernel x y u)
+              MeasureTheory.volume T X)
+    (hRInt : IntervalIntegrable
+              (fun u => zeroDensityRho u * positiveSmoothKernel x y u)
+              MeasureTheory.volume T X) :
+    zeroDensityRho T * (∫ u in T..X, positiveSmoothKernel x y u)
+      ≤ ∫ u in T..X, zeroDensityRho u * positiveSmoothKernel x y u := by
+  -- Rewrite the constant times the integral as an integral of the
+  -- constant-scaled kernel.
+  rw [← intervalIntegral.integral_const_mul]
+  -- Now apply pointwise monotone comparison on `[T, X]`.
+  apply intervalIntegral.integral_mono_on hTX
+  · -- integrability of the LHS integrand `ρ(T) * K(u)`
+    exact hKInt.const_mul (zeroDensityRho T)
+  · -- integrability of the RHS integrand `ρ(u) * K(u)`
+    exact hRInt
+  · -- pointwise comparison: `ρ(T) * K(u) ≤ ρ(u) * K(u)` on `[T, X]`
+    intro u hu
+    have hTu : T ≤ u := hu.1
+    exact zeroDensity_kernel_lower_bound hT hTu hy
+
+/-- ⭐ **PROVED — sum's `.im` matches `lowFiniteFluctuationContribution`.** -/
+lemma lowFiniteBoundary_add_kernelIntegral_im
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ) (z : ℂ) :
+    (lowFiniteBoundaryTerm Dzero T0 z
+        + lowFiniteKernelIntegral Dzero T0 z).im
+      = lowFiniteFluctuationContribution Dzero T0 z := by
+  unfold lowFiniteFluctuationContribution lowFiniteKernelIntegral
+  rw [Complex.add_im, lowFiniteBoundaryTerm_im]
 
 end OverflowResidueRH

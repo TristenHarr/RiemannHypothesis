@@ -1,0 +1,11 @@
+open MeasureTheory Filter Topology
+-- MIGRATED → RiemannHypothesis/{HadamardProduct/EntireXi,XiDecomposition/Residual,ExplicitFormula/Stieltjes,ZeroCounting/FiniteVerification}.lean  (wave 0)
+
+/-- ⭐ **PROVED — `S(T) = 0`**. Trivial via `integral_same`. -/
+lemma smoothCountingPrimitive_self (T : ℝ) :
+    smoothCountingPrimitive T T = 0 := by
+  unfold smoothCountingPrimitive
+  exact intervalIntegral.integral_same
+
+/-- ⭐ **PROVED — FTC: `smoothCountingPrimitive T` is differentiable on
+`(0, ∞)` and its derivative is `zeroDensityRho`.** -/

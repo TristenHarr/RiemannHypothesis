@@ -1,0 +1,18 @@
+-- Chips away at `TrueKernelTailData.wrap_int`:
+-- The §CCXVI wrapper kernel `pairedCauchyComplexKernelDeriv u z` at
+-- `z = upperHalfPoint x y` factors pointwise as
+-- `pairedCauchyComplexKernelDeriv u (UHP) * (S u : ℂ)
+--      = ((S u · pairedCauchyImKernelDeriv x y u : ℝ) : ℂ) * I`.
+-- So interval integrability of the complex integrand follows from
+-- interval integrability of the real integrand (via `Integrable.ofReal`
+-- + multiplication by the constant `Complex.I`).
+--
+-- Adds:
+--   pairedDerivWrapper_integrand_eq_ofReal_mul_I        — pointwise identity
+--   intervalIntegrable_ofReal                           — local `IntervalIntegrable.ofReal`
+--   wrapKernel_intervalIntegrable_of_real_derivative_integrable
+--   wrap_int_of_finiteFluctuation                       — adaptive form
+
+/-- ⭐ **PROVED — pointwise factorization of wrapper integrand.**
+The §CCXVI wrapper kernel integrand at `upperHalfPoint x y` equals
+`((real integrand : ℝ) : ℂ) · I`. -/

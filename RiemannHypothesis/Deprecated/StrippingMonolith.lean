@@ -41455,52 +41455,6 @@ noncomputable def LargeTClosedFormDomination.of_scalarHypothesisTwoThirds
 --     (first using (T−2|x|)(T+4|x|) ≥ 0).
 --   Sum: 4y/(5T) + 2y/(3T) = 22y/(15T).
 
-/-- ⭐ **PROVED — `c = 22/15` scalar condition ⟹ closed-form domination
-at `(C, D) = (1/2, 49/20)`** for `T ≥ 140`. -/
-theorem largeTScalarConditionTwentyTwoFifteenths_implies_domination
-    {x y T : ℝ}
-    (hT140 : 140 ≤ T)
-    (hy : 0 < y)
-    (hadapt : 2 * (1 + |x| + y) ≤ T)
-    (hscalar : largeTScalarMarginConditionTwentyTwoFifteenths T) :
-    closedFormSErrorBoundCD (1 / 2 : ℝ) (49 / 20 : ℝ) y T
-      ≤ smoothTailRationalLowerBoundAbs x y T := by
-  have h_2pi_lt_140 : 2 * Real.pi < 140 := by
-    have h_pi_lt : Real.pi < 4 := Real.pi_lt_four
-    linarith
-  have hT2pi : 2 * Real.pi ≤ T := le_trans (le_of_lt h_2pi_lt_140) hT140
-  have h_pi_pos : 0 < Real.pi := Real.pi_pos
-  have hT_pos : 0 < T := by linarith
-  have hT_ne : T ≠ 0 := ne_of_gt hT_pos
-  have hT2_pos : 0 < T^2 := by positivity
-  have hy_nn : 0 ≤ y := le_of_lt hy
-  rw [closedFormSErrorBoundCD_half_4920_eq hT_ne]
-  unfold closedFormSErrorBoundHalf4920
-  have h_yT2_nn : 0 ≤ y / T^2 := div_nonneg hy_nn (le_of_lt hT2_pos)
-  have h_step2 :
-      (y / T^2) * ((17 / 2) * Real.log T + 439 / 10)
-        ≤ (y / T^2) *
-            (((22 / 15) * T / (2 * Real.pi)) *
-              Real.log (T / (2 * Real.pi))) :=
-    mul_le_mul_of_nonneg_left hscalar h_yT2_nn
-  have h_step3 :
-      (y / T^2) *
-          (((22 / 15) * T / (2 * Real.pi)) * Real.log (T / (2 * Real.pi)))
-        = (22 / 15) * zeroDensityRho T * y / T := by
-    unfold zeroDensityRho
-    have hpi_ne : (Real.pi : ℝ) ≠ 0 := ne_of_gt h_pi_pos
-    field_simp
-  rw [h_step3] at h_step2
-  have h_geom :
-      (22 / 15) * zeroDensityRho T * y / T
-        ≤ smoothTailRationalLowerBoundAbs x y T :=
-    smoothTailRationalLowerBoundAbs_ge_22_15 hT2pi hy hadapt
-  linarith
-
--- ---------------------------------------------------------------------
--- CLV-C: Hypothesis package + constructor at T0 = 140
--- ---------------------------------------------------------------------
-
 /-- **Sharpest scalar margin hypothesis (`c = 22/15` route).**
 Final-form package: the single 1-variable inequality
 `(17/2)·log T + 439/10 ≤ ((22/15)·T/(2π))·log(T/(2π))` for all
@@ -45042,14 +44996,6 @@ lemma zeroDensityRho_ge_affine_19_32
         = Real.log (T / (2 * Real.pi)) / (2 * Real.pi) by ring]
   apply div_le_div_of_nonneg_right h_log_ge (le_of_lt h_2pi_pos)
 
-/-- **Helper def**: `tailK_19_32 T = (22/15) · (logAffine/(2π)) / T`. -/
-noncomputable def tailK_19_32 (T : ℝ) : ℝ :=
-  (22 / 15 : ℝ) * (logAffine_19_32 T / (2 * Real.pi)) / T
-
-/-- **Helper def**: rational tail using `1/(2π) ≥ 7/44`. -/
-noncomputable def tailK19_rat (T : ℝ) : ℝ :=
-  (22 / 15 : ℝ) * logAffine_19_32 T * (7 / 44) / T
-
 /-- ⭐ **PROVED — `tailK19_rat T ≤ tailK_19_32 T` on `[19, 32]`.** -/
 lemma tailK19_rat_le_tailK_19_32
     {T : ℝ} (hT19 : 19 ≤ T) (_hT32 : T ≤ 32) :
@@ -47394,24 +47340,6 @@ lemma smoothCountingPrimitive_self (T : ℝ) :
   unfold smoothCountingPrimitive
   exact intervalIntegral.integral_same
 
-/-- ⭐ **PROVED — FTC: `smoothCountingPrimitive T` is differentiable on
-`(0, ∞)` and its derivative is `zeroDensityRho`.** -/
-lemma smoothCountingPrimitive_hasDerivAt
-    {T X : ℝ} (hT : 0 < T) (hTX : T ≤ X) :
-    HasDerivAt (fun u : ℝ => smoothCountingPrimitive T u)
-      (zeroDensityRho X) X := by
-  have hX : 0 < X := lt_of_lt_of_le hT hTX
-  have hX_cont : ContinuousAt zeroDensityRho X := zeroDensityRho_continuousAt hX
-  have h_int : IntervalIntegrable zeroDensityRho MeasureTheory.volume T X :=
-    zeroDensityRho_intervalIntegrable hT hTX
-  -- StronglyMeasurableAtFilter via a continuity neighborhood: on `Ioi 0`,
-  -- `ρ` is continuous, hence AE-strongly-measurable.
-  have h_Ioi_mem : Set.Ioi (0 : ℝ) ∈ 𝓝 X := Ioi_mem_nhds hX
-  have h_smaf : StronglyMeasurableAtFilter zeroDensityRho (𝓝 X) MeasureTheory.volume :=
-    ⟨Set.Ioi 0, h_Ioi_mem,
-     zeroDensityRho_continuousOn_Ioi.aestronglyMeasurable measurableSet_Ioi⟩
-  exact intervalIntegral.integral_hasDerivAt_right h_int h_smaf hX_cont
-
 /-- ⭐ **PROVED — `pairedCauchyImKernel x y` is differentiable at every `u`
 for `y > 0`, with `HasDerivAt`-form derivative `pairedCauchyImKernelDeriv`.**
 Lifts the `deriv` form (CXLV `deriv_pairedCauchyImKernel`) to the
@@ -48993,54 +48921,6 @@ lemma orderedWindow_eventually_atTop
 lemma reciprocal_quadratic_nonneg (x X y : ℝ) :
     0 ≤ 1 / ((x - X)^2 + y^2) := by positivity
 
-/-- 🌟 **PROVED — BASE KERNEL DECAY**:
-  `|pairedCauchyImKernel x y X| ≤ 2y / (X − |x|)²`   when `0 ≤ y, |x| < X`.
-
-The boundary-term inequality needed for the improper IBP limit. Pure
-algebra: distribute `-y`, take abs, bound each Cauchy term by
-`y/(X−|x|)²`, sum, factor `2`. -/
-theorem abs_pairedCauchyImKernel_le_quadratic_tail
-    (x y X : ℝ) (hy : 0 ≤ y) (hX : |x| < X) :
-    |pairedCauchyImKernel x y X|
-      ≤ 2 * y / (X - |x|)^2 := by
-  unfold pairedCauchyImKernel
-  -- Rewrite `-y * sum` as `-(y · sum)`, then `|−·| = |·|`.
-  have h_neg_form :
-      -y * (1 / ((x - X)^2 + y^2) + 1 / ((x + X)^2 + y^2))
-      = -(y * (1 / ((x - X)^2 + y^2) + 1 / ((x + X)^2 + y^2))) := by ring
-  rw [h_neg_form, abs_neg]
-  -- The non-negated product is non-negative.
-  have h_sum_nn : 0 ≤ 1 / ((x - X)^2 + y^2) + 1 / ((x + X)^2 + y^2) :=
-    reciprocal_quadratic_sum_nonneg x X y
-  have h_prod_nn : 0 ≤ y * (1 / ((x - X)^2 + y^2) + 1 / ((x + X)^2 + y^2)) :=
-    mul_nonneg hy h_sum_nn
-  rw [abs_of_nonneg h_prod_nn]
-  -- Distribute `y · sum = y/A + y/B`.
-  have h_distrib :
-      y * (1 / ((x - X)^2 + y^2) + 1 / ((x + X)^2 + y^2))
-      = y / ((x - X)^2 + y^2) + y / ((x + X)^2 + y^2) := by
-    rw [mul_add, mul_one_div, mul_one_div]
-  rw [h_distrib]
-  have h_sub := cauchy_sub_term_le_tail x y X hy hX
-  have h_add := cauchy_add_term_le_tail x y X hy hX
-  have h_double : y / (X - |x|)^2 + y / (X - |x|)^2
-                = 2 * y / (X - |x|)^2 := by ring
-  linarith
-
--- =====================================================================
--- §CCI. Boundary term decay → 0 (crude asymptotics + squeeze)
--- =====================================================================
--- Goal:
---   `Tendsto (fun X => k(X) · S(X)) atTop (𝓝 0)`
--- under the log-envelope hypothesis `|S X| ≤ C·log X + D` eventually.
---
--- Strategy (intentionally crude, to dodge the sharp asymptotic):
---   1. `(X − |x|)² ≥ X²/4` eventually (when `2|x| ≤ X`).
---   2. `log X ≤ X` eventually.
---   3. `C·log X + D ≤ (C + |D| + 1)·X` eventually.
---   4. `|k(X) · S X| ≤ (8y(C+|D|+1))/X` eventually.
---   5. Squeeze with `const/X → 0`.
-
 /-- ⭐ **PROVED — `|x| < X` eventually.** -/
 lemma eventually_abs_lt_atTop (x : ℝ) :
     ∀ᶠ X : ℝ in Filter.atTop, |x| < X :=
@@ -49258,20 +49138,6 @@ def DerivativeSideConvergesUnderLogEnvelope
 --   `M(u)  := (C · log u + D) · 18y/u³`     (the majorant)
 --   `P(u)  := −9y · (C · log u + D + C/2) / u²`   (a primitive)
 -- with `P'(u) = M(u)` for `u > 0`, and `P(X) → 0` as `X → ∞`.
-
-/-- 🌟 **PROVED — FTC for the majorant**:
-  `∫_T^X M(u) du = P(X) − P(T)`. -/
-lemma derivativeSideMajorant_integral_eq_sub
-    (y C D T X : ℝ) (hT : 0 < T) (hTX : T ≤ X) :
-    (∫ u in T..X, derivativeSideMajorant y C D u)
-      = derivativeSideMajorantPrimitive y C D X
-        - derivativeSideMajorantPrimitive y C D T := by
-  apply intervalIntegral.integral_eq_sub_of_hasDerivAt
-  · intro u hu
-    rw [Set.uIcc_of_le hTX] at hu
-    have hu_pos : 0 < u := lt_of_lt_of_le hT hu.1
-    exact hasDerivAt_derivativeSideMajorantPrimitive y C D u hu_pos
-  · exact derivativeSideMajorant_intervalIntegrable y C D T X hT hTX
 
 /-- 🌟🌟🌟 **PROVED — `DerivativeSideMajorantConverges`** for any `x`,
   `y`, `T > 0`, `C, D`. The limit is `−P(T)`. Combines FTC + primitive
@@ -49845,34 +49711,6 @@ theorem derivativeSideMajorant_integral_tendsto_atTop
   filter_upwards [Filter.eventually_ge_atTop T] with X hTX
   symm
   exact derivativeSideMajorant_integral_eq_sub y C D T X hT hTX
-
-/-- 🌟 **PROVED — finite-window absolute bound** for the derivative-side
-partial integral. Requires:
-* `T` already inside the adaptive regime (`2(1+|x|+y) ≤ T`);
-* log envelope on `S` on `[T, ∞)`. -/
-lemma derivativeSidePartial_abs_le_majorant_partial
-    {S : ℝ → ℝ} (C D x y T X : ℝ)
-    (hy : 0 < y) (hT : 0 < T) (_hC : 0 ≤ C) (_hD : 0 ≤ D)
-    (hreg : 2 * (1 + |x| + y) ≤ T)
-    (hS_T : ∀ u, T ≤ u → |S u| ≤ C * Real.log u + D)
-    (hInt : IntervalIntegrable
-      (fun u => S u * pairedCauchyImKernelDeriv x y u)
-      MeasureTheory.volume T X)
-    (hTX : T ≤ X) :
-    |derivativeSidePartial S x y T X|
-      ≤ ∫ u in T..X, derivativeSideMajorant y C D u := by
-  unfold derivativeSidePartial
-  apply intervalIntegral_abs_le_intervalIntegral_majorant hTX hInt
-    (derivativeSideMajorant_intervalIntegrable y C D T X hT hTX)
-  intro u hu
-  unfold derivativeSideMajorant
-  rw [abs_mul]
-  have hSu : |S u| ≤ C * Real.log u + D := hS_T u hu.1
-  have hreg_u : 2 * (1 + |x| + y) ≤ u := le_trans hreg hu.1
-  have hk : |pairedCauchyImKernelDeriv x y u| ≤ 18 * y / u^3 :=
-    abs_pairedCauchyImKernelDeriv_le_adaptive_18 hy.le hreg_u le_rfl
-  have henv_nn : 0 ≤ C * Real.log u + D := le_trans (abs_nonneg _) hSu
-  exact mul_le_mul hSu hk (abs_nonneg _) henv_nn
 
 /-- 🌟🌟🌟 **PROVED — EXPLICIT `|J|` BOUND from the majorant primitive.**
 
@@ -52181,7 +52019,7 @@ lemma smoothCountingPrimitive_trueKernel_intervalIntegrable
       (Set.Icc T X) := by
     intro u hu
     have hT0_le_u : T0 ≤ u := le_trans hT0_le_T hu.1
-    have h_deriv := Phase1IBP.smoothCountingPrimitive_hasDerivAt hT0_pos hT0_le_u
+    have h_deriv := smoothCountingPrimitive_hasDerivAt hT0_pos hT0_le_u
     have h_real_cont : ContinuousAt
         (fun v => smoothCountingPrimitive T0 v) u :=
       h_deriv.differentiableAt.continuousAt
@@ -52335,14 +52173,6 @@ lemma norm_pairedCauchyComplexKernelTrue_le_eight_div_sq_eventually
 --   log_div_id_atTop_tendsto_zero             — `log x / x → 0`
 --   trueKernelLogMajorantPrimitive_tendsto_zero
 --   trueKernelLogMajorantConverges            — improper convergence
-
-/-- ⭐ **PROVED — majorant is `IntervalIntegrable`** on `[T, X]`. -/
-lemma trueKernelLogMajorant_intervalIntegrable
-    (C D T X : ℝ) (hT : 0 < T) (hTX : T ≤ X) :
-    IntervalIntegrable (fun u => trueKernelLogMajorant C D u)
-      MeasureTheory.volume T X :=
-  ContinuousOn.intervalIntegrable_of_Icc hTX
-    (trueKernelLogMajorant_continuousOn_Icc C D T X hT hTX)
 
 /-- 🌟 **PROVED — FTC for the majorant**:
   `∫_T^X M(u) du = P(X) − P(T)`. -/
@@ -53383,19 +53213,6 @@ noncomputable def smoothDensityTailMajorantData_of_logGrowth
 -- Adds:
 --   zeroDensityRho_abs_le_log_div_two_pi_of_ge_two_pi
 --   zeroDensityRho_log_growth_eventually
-
-/-- 🌟🌟🌟🌟 **PROVED — `SmoothDensityTailModelData` from `ρ ≥ 0` + UHP
-norm majorant.** End-to-end UHP-restricted constructor. Mirrors
-§CCXXXVII's `smoothDensityTailModelData_of_majorant_nonneg`. -/
-noncomputable def smoothDensityTailModelData_of_majorant_nonneg_UHP
-    (ρ : ℝ → ℝ) (T : ℝ)
-    (hρ_nonneg : ∀ u, T ≤ u → 0 ≤ ρ u)
-    (H : SmoothDensityTailMajorantDataUHP ρ T) :
-    SmoothDensityTailModelData :=
-  smoothDensityTailModelData_of_converges_UHP ρ T
-    (smoothDensityTailModelConvergesUHP_of_majorant ρ T H)
-    (smoothDensityTailFiniteAntiData_of_nonneg ρ T hρ_nonneg
-      (fun X z hTX hz => H.integrand_intervalIntegrable z X hz hTX))
 
 /-- 🌟🌟🌟🌟 **PROVED — UHP `SmoothDensityTailMajorantDataUHP` from log
 growth.** Sibling of §CCXXXVIII restricted to UHP `z`. -/
@@ -57067,76 +56884,6 @@ theorem XiPullbackAntiHerglotzTarget_of_honestZeroDensity
 --   neg_pairedCauchyImKernel_eq                            — pointwise identity
 --   smoothDensityTailModelPartial_neg_im_eq_real_integral  — -Im(partial) as real integral
 
-/-- 🌟🌟 **PROVED — `-Im` of the smooth-density finite partial as a
-real integral.** Pointwise Im identity + `Complex.imCLM.intervalIntegral_comp_comm`
-yields the positive real integrand. -/
-lemma smoothDensityTailModelPartial_neg_im_eq_real_integral
-    (ρ : ℝ → ℝ) (T X : ℝ) {z : ℂ}
-    (h_int : IntervalIntegrable
-              (fun u =>
-                (ρ u : ℂ) *
-                  ((1 : ℂ) / (z - (u : ℂ)) +
-                   (1 : ℂ) / (z + (u : ℂ))))
-              MeasureTheory.volume T X) :
-    -(smoothDensityTailModelPartial ρ T X z).im
-      = ∫ u in T..X,
-          ρ u * (z.im *
-            (1 / ((z.re - u)^2 + z.im^2)
-              + 1 / ((z.re + u)^2 + z.im^2))) := by
-  unfold smoothDensityTailModelPartial
-  rw [show (∫ u in T..X,
-              (ρ u : ℂ) *
-                ((1 : ℂ) / (z - (u : ℂ)) +
-                 (1 : ℂ) / (z + (u : ℂ)))).im
-          = Complex.imCLM (∫ u in T..X,
-              (ρ u : ℂ) *
-                ((1 : ℂ) / (z - (u : ℂ)) +
-                 (1 : ℂ) / (z + (u : ℂ)))) from rfl,
-      ← Complex.imCLM.intervalIntegral_comp_comm h_int]
-  rw [← intervalIntegral.integral_neg]
-  refine intervalIntegral.integral_congr ?_
-  intro u _
-  change -(Complex.imCLM ((ρ u : ℂ) *
-            ((1 : ℂ) / (z - (u : ℂ)) +
-             (1 : ℂ) / (z + (u : ℂ)))))
-    = ρ u * (z.im *
-      (1 / ((z.re - u)^2 + z.im^2)
-        + 1 / ((z.re + u)^2 + z.im^2)))
-  rw [Complex.imCLM_apply]
-  have hpair : (pairedCauchyKernel u z).im = pairedCauchyImKernel z.re z.im u := by
-    have h := pairedCauchyKernel_im_eq_imKernel z.re z.im u
-    rw [Complex.re_add_im z] at h
-    exact h
-  have h_im :
-      ((ρ u : ℂ) *
-        ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ)))).im
-        = ρ u * pairedCauchyImKernel z.re z.im u := by
-    change ((ρ u : ℂ) * pairedCauchyKernel u z).im
-          = ρ u * pairedCauchyImKernel z.re z.im u
-    have hmul : ((ρ u : ℂ) * pairedCauchyKernel u z).im
-            = ρ u * (pairedCauchyKernel u z).im := by
-      simp [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]
-    rw [hmul, hpair]
-  rw [h_im]
-  have hneg : -pairedCauchyImKernel z.re z.im u
-              = z.im * (1 / ((z.re - u)^2 + z.im^2)
-                        + 1 / ((z.re + u)^2 + z.im^2)) :=
-    neg_pairedCauchyImKernel_eq z.re z.im u
-  linear_combination ρ u * hneg
-
--- =====================================================================
--- §CCLXXI. Real-integral limit form of the smooth tail's `-Im`
--- =====================================================================
--- Bridges §CCLXX's finite-partial identity to the improper limit. The
--- end goal is the named target the CLV agent will attack:
---
---   `-Im(zeroDensitySmoothTailModel Tsmooth z)
---      = lim_{X→∞} ∫_{Tsmooth}^X ρ(u) · y · paired-pos-kernel(z, u) du`.
---
--- Adds:
---   zeroDensitySmoothTailModel_tendsto_complex                 — complex Tendsto witness
---   zeroDensitySmoothTailModel_neg_im_tendsto_real_integral    — real Tendsto bridge
-
 /-- 🌟🌟 **PROVED — complex Tendsto witness for the honest smooth tail.**
 The finite complex partials `smoothDensityTailModelPartial zeroDensityRho Tsmooth X z`
 converge to `zeroDensitySmoothTailModel Tsmooth hTsmooth_ge z` as
@@ -57219,92 +56966,6 @@ theorem zeroDensitySmoothTailModel_neg_im_tendsto_real_integral
 --   zeroDensityRho_le_of_tail
 --   zeroDensity_kernel_lower_bound
 
-/-- 🌟🌟 **PROVED — finite-window integral lower bound** factoring
-`ρ(T)` outside the integral.
-
-  `ρ(T) · ∫_T^X K(u) du ≤ ∫_T^X ρ(u) · K(u) du`
-
-for `T ≥ 2π` and `T ≤ X`, by pointwise `ρ` monotonicity (§CCLXXII-A).
-Integrability of both integrands is taken as a hypothesis here (to be
-discharged downstream by continuity). -/
-theorem zeroDensity_realIntegral_ge_constDensity_finite
-    {x y T X : ℝ}
-    (hT : 2 * Real.pi ≤ T)
-    (hTX : T ≤ X)
-    (hy : 0 < y)
-    (hKInt : IntervalIntegrable
-              (fun u => positiveSmoothKernel x y u)
-              MeasureTheory.volume T X)
-    (hRInt : IntervalIntegrable
-              (fun u => zeroDensityRho u * positiveSmoothKernel x y u)
-              MeasureTheory.volume T X) :
-    zeroDensityRho T * (∫ u in T..X, positiveSmoothKernel x y u)
-      ≤ ∫ u in T..X, zeroDensityRho u * positiveSmoothKernel x y u := by
-  -- Rewrite the constant times the integral as an integral of the
-  -- constant-scaled kernel.
-  rw [← intervalIntegral.integral_const_mul]
-  -- Now apply pointwise monotone comparison on `[T, X]`.
-  apply intervalIntegral.integral_mono_on hTX
-  · -- integrability of the LHS integrand `ρ(T) * K(u)`
-    exact hKInt.const_mul (zeroDensityRho T)
-  · -- integrability of the RHS integrand `ρ(u) * K(u)`
-    exact hRInt
-  · -- pointwise comparison: `ρ(T) * K(u) ≤ ρ(u) * K(u)` on `[T, X]`
-    intro u hu
-    have hTu : T ≤ u := hu.1
-    exact zeroDensity_kernel_lower_bound hT hTu hy
-
--- =====================================================================
--- §CCLXXII-C. One-sided Cauchy kernel — arctan primitive + tail Tendsto
--- =====================================================================
--- Foundational arctan / integral facts for ONE side of the paired
--- Cauchy kernel `y / ((u - a)² + y²)`. The two-sided (paired) bound
--- in §CCLXXII-D will follow by adding the `+a` and `-a` instances.
---
--- Adds:
---   arctan_shift_deriv_algebra                              — algebra cleanup
---   hasDerivAt_arctan_shift_div                             — chain rule
---   integral_cauchy_one_side_eq_arctan_sub                  — FTC formula
---   tendsto_arctan_shift_atTop                              — atTop limit of shift
---   cauchy_one_side_tail_integral_tendsto                   — tail Tendsto
-
-/-- 🌟🌟🌟 **PROVED — paired `positiveSmoothKernel` tail integral
-Tendsto.** Sum of two one-sided arctan-shift Tendsto results
-(§CCLXXII-C5) with `a := x` and `a := -x`. -/
-theorem positiveSmoothKernel_tail_integral_tendsto
-    (x T : ℝ) {y : ℝ} (hy : 0 < y) :
-    Tendsto
-      (fun X : ℝ => ∫ u in T..X, positiveSmoothKernel x y u)
-      Filter.atTop
-      (𝓝 ((Real.pi / 2 - Real.arctan ((T - x) / y))
-          + (Real.pi / 2 - Real.arctan ((T - (-x)) / y)))) := by
-  have hy_ne : y ≠ 0 := ne_of_gt hy
-  have h1 := cauchy_one_side_tail_integral_tendsto x T hy
-  have h2 := cauchy_one_side_tail_integral_tendsto (-x) T hy
-  have h_sum := h1.add h2
-  refine h_sum.congr' ?_
-  refine Filter.Eventually.of_forall (fun X => ?_)
-  -- ∫_T^X positiveSmoothKernel = (∫ ... a=x) + (∫ ... a=-x)
-  have hpoint : ∀ u : ℝ,
-      positiveSmoothKernel x y u
-        = y / ((u - x) ^ 2 + y ^ 2) + y / ((u - (-x)) ^ 2 + y ^ 2) :=
-    fun u => positiveSmoothKernel_eq_sum_one_sides x y u
-  have hcongr_integrand :
-      (∫ u in T..X, positiveSmoothKernel x y u)
-        = ∫ u in T..X,
-            (y / ((u - x) ^ 2 + y ^ 2) + y / ((u - (-x)) ^ 2 + y ^ 2)) :=
-    intervalIntegral.integral_congr (fun u _ => hpoint u)
-  have h_int_x := cauchy_one_side_intervalIntegrable x T X hy_ne
-  have h_int_neg_x := cauchy_one_side_intervalIntegrable (-x) T X hy_ne
-  have hsplit :
-      (∫ u in T..X,
-          (y / ((u - x) ^ 2 + y ^ 2)
-            + y / ((u - (-x)) ^ 2 + y ^ 2)))
-        = (∫ u in T..X, y / ((u - x) ^ 2 + y ^ 2))
-            + ∫ u in T..X, y / ((u - (-x)) ^ 2 + y ^ 2) :=
-    intervalIntegral.integral_add h_int_x h_int_neg_x
-  exact (hsplit.symm.trans hcongr_integrand.symm)
-
 /-- 🌟🌟 **PROVED — paired kernel tail integral times constant `ρ(T)`
 Tendsto.** Direct `Tendsto.mul` with the constant `ρ(T)`. -/
 theorem constDensity_positiveSmoothKernel_tail_tendsto
@@ -57332,66 +56993,6 @@ theorem constDensity_positiveSmoothKernel_tail_tendsto
 --   hasDerivAt_arctan_minus_div_one_add_sq    — derivative of f(t)
 --   div_one_add_sq_le_arctan                  — rational lower bound on `arctan`
 --   arctan_div_lower_rational                 — `y·A/(A²+y²) ≤ arctan(y/A)` form
-
-/-- 🌟🌟🌟 **PROVED — paired arctan-tail rational lower bound.**
-For `y > 0`, `T - |x| > 0`, `T + |x| > 0`:
-
-  `y · (T-|x|)/((T-|x|)² + y²) + y · (T+|x|)/((T+|x|)² + y²)
-     ≤ (π/2 − arctan((T-x)/y)) + (π/2 − arctan((T+x)/y))`.
-
-Each LHS term is bounded by `one_side_tail_lower_rational`; case-split
-on `0 ≤ x` aligns the arctan arguments. -/
-lemma paired_arctan_tail_lower_rational
-    {x y T : ℝ}
-    (hy : 0 < y)
-    (hminus : 0 < T - |x|)
-    (hplus : 0 < T + |x|) :
-    y * (T - |x|) / ((T - |x|) ^ 2 + y ^ 2)
-      + y * (T + |x|) / ((T + |x|) ^ 2 + y ^ 2)
-    ≤ (Real.pi / 2 - Real.arctan ((T - x) / y))
-      + (Real.pi / 2 - Real.arctan ((T + x) / y)) := by
-  have h_minus := one_side_tail_lower_rational hminus hy
-  have h_plus := one_side_tail_lower_rational hplus hy
-  by_cases hx : 0 ≤ x
-  · have habs : |x| = x := abs_of_nonneg hx
-    rw [habs] at h_minus h_plus
-    rw [habs]
-    linarith
-  · push Not at hx
-    have habs : |x| = -x := abs_of_neg hx
-    have eq1 : T - (-x : ℝ) = T + x := by ring
-    have eq2 : T + (-x : ℝ) = T - x := by ring
-    rw [habs] at h_minus h_plus
-    rw [eq1] at h_minus
-    rw [eq2] at h_plus
-    rw [habs, eq1, eq2]
-    linarith
-
--- =====================================================================
--- §CCLXXII-F3. Final composition: `HonestSmoothTailRationalLB` at `2π`
--- =====================================================================
--- Combines all CLV pieces into the honest tail lower bound at the
--- canonical basepoint `Tsmooth := 2π`.
---
--- Adds:
---   positiveSmoothKernel_continuous
---   positiveSmoothKernel_intervalIntegrable
---   zeroDensity_mul_positiveSmoothKernel_nonneg
---   zeroDensity_mul_positiveSmoothKernel_intervalIntegrable
---   zeroDensity_realIntegral_mono_lower_limit
---   constDensity_arctanTail_le_zeroDensitySmoothTail_neg_im
---   HonestSmoothTailRationalLB_twoPi
-
-/-- ⭐ **PROVED — `ρ · K` is interval-integrable on `[a, b] ⊂ (0, ∞)`.** -/
-lemma zeroDensity_mul_positiveSmoothKernel_intervalIntegrable
-    {x y a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hy : y ≠ 0) :
-    IntervalIntegrable
-      (fun u => zeroDensityRho u * positiveSmoothKernel x y u)
-      MeasureTheory.volume a b := by
-  refine ContinuousOn.intervalIntegrable_of_Icc hab ?_
-  refine ContinuousOn.mul ?_ ((positiveSmoothKernel_continuous hy).continuousOn)
-  exact zeroDensityRho_continuousOn_Ioi.mono
-    (fun u hu => lt_of_lt_of_le ha hu.1)
 
 /-- 🌟🌟 **PROVED — `∫_T^X` dominated by `∫_{2π}^X` for nonneg integrand.**
 Via interval additivity `∫_{2π}^X = ∫_{2π}^T + ∫_T^X` plus
@@ -58579,7 +58180,7 @@ lemma abs_pairedCauchyImKernel_adaptive_8
   have hT_pos : 0 < T := by linarith
   have h_x_lt_T : |x| < T := by linarith
   have h_kbnd : |pairedCauchyImKernel x y T| ≤ 2 * y / (T - |x|) ^ 2 :=
-    Phase1IBP.abs_pairedCauchyImKernel_le_quadratic_tail x y T hy h_x_lt_T
+    abs_pairedCauchyImKernel_le_quadratic_tail x y T hy h_x_lt_T
   have h_T_minus_x_ge : T / 2 ≤ T - |x| := by linarith
   have h_T_minus_x_nn : (0 : ℝ) ≤ T / 2 := by linarith
   have h_T_minus_x_pos : 0 < T - |x| := by linarith
@@ -59831,23 +59432,6 @@ theorem lowResidualMargin_zero_branch_guard_test
   errorMargin_at_XiPullback_zero_of_decomp
     hmodelAnti hdecomp hz hzero
 -- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
-
-/-- ⭐ **PROVED — `smoothCountingPrimitive T0 u = N₀(u) − N₀(T0)`** for
-positive `T0 ≤ u`, via FTC and `hasDerivAt_smoothZeroCountingN0`. -/
-lemma smoothCountingPrimitive_eq_N0_diff
-    {T0 u : ℝ} (hT0 : 0 < T0) (hT0u : T0 ≤ u) :
-    smoothCountingPrimitive T0 u
-      = smoothZeroCountingN0 u - smoothZeroCountingN0 T0 := by
-  unfold smoothCountingPrimitive
-  have h_deriv : ∀ v ∈ Set.uIcc T0 u,
-      HasDerivAt smoothZeroCountingN0 (zeroDensityRho v) v := by
-    intro v hv
-    rw [Set.uIcc_of_le hT0u] at hv
-    exact hasDerivAt_smoothZeroCountingN0
-      (lt_of_lt_of_le hT0 hv.1)
-  have h_int : IntervalIntegrable zeroDensityRho MeasureTheory.volume T0 u :=
-    zeroDensityRho_intervalIntegrable hT0 hT0u
-  exact intervalIntegral.integral_eq_sub_of_hasDerivAt h_deriv h_int
 
 /-- ⭐ **PROVED — finite fluctuation equals the actual `concreteS`
 increment once the discrete primitive is certified as the actual
@@ -63833,15 +63417,6 @@ theorem ClassicalPathBStieltjesInputsAFZ.of_mid_high_lowContribution
 -- Lifts the real boundary term and complex integral into named
 -- complex-valued helpers whose `.im` recovers `lowFiniteFluctuationContribution`.
 
-/-- ⭐ **PROVED — sum's `.im` matches `lowFiniteFluctuationContribution`.** -/
-lemma lowFiniteBoundary_add_kernelIntegral_im
-    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ) (z : ℂ) :
-    (lowFiniteBoundaryTerm Dzero T0 z
-        + lowFiniteKernelIntegral Dzero T0 z).im
-      = lowFiniteFluctuationContribution Dzero T0 z := by
-  unfold lowFiniteFluctuationContribution lowFiniteKernelIntegral
-  rw [Complex.add_im, lowFiniteBoundaryTerm_im]
-
 /-- 📦 **`LowFiniteStieltjesIBPIdentityAFZ`** — bare IBP form of the
 low Stieltjes contribution identity, using the complex boundary +
 kernel integral helpers. -/
@@ -65776,22 +65351,6 @@ theorem entireRiemannXi_nonzeroLocus_isPreconnected :
     IsPreconnected {s : ℂ | entireRiemannXi s ≠ 0} :=
   entireRiemannXi_nonzeroLocus_isPathConnected.isConnected.isPreconnected
 
-/-- 🌟🌟🌟 **PROVED — canonical entire-ξ zero distribution from
-inverse-square summability alone.**
-
-The finite-in-bounded-disks/properness half is now internal, supplied by
-`entireXiCanonicalZeroNormProper`; the only remaining zero-distribution
-content is the true inverse-square summability of the canonical nonzero
-ξ zeros. -/
-theorem EntireXiZeroInvSqDistribution.of_canonical_invSqSummable
-    (hinv :
-      Summable fun i : EntireXiNonzeroZeroIndex =>
-        (‖concreteEntireXiZeroSystem.zeroLoc i‖ ^ 2)⁻¹) :
-    EntireXiZeroInvSqDistribution concreteEntireXiZeroSystem :=
-  EntireXiZeroInvSqDistribution.of_canonical_invSqSummable_normProper
-    hinv
-    entireXiCanonicalZeroNormProper
-
 /-! ### §CCCLXXXVI-A — canonical ξ inverse-square summability from finite norm fibers -/
 
 /-- 🌟🌟🌟 **PROVED — the same norm-ceiling majorant directly supplies the
@@ -66013,28 +65572,6 @@ theorem entireRiemannXi_eq_expAffineHadamardProduct_on_preconnected_of_quotient_
   rw [div_eq_iff (hden_ne s hs)] at hq
   simpa using hq
 -- MIGRATED → wave 1 (HadamardProduct/{CompletedXi,EntireXi}, ExplicitFormula/Stieltjes, XiDecomposition/Residual, ZeroCounting/SmoothMainTerm)
-
-/-- 🌟🌟🌟 **PROVED — quotient-form Hadamard data with the zero-factor
-side discharged.** A quotient proof now only needs product nonvanishing
-off the indexed zero set and the off-zero quotient identity. -/
-theorem EntireXiHadamardFactorization.of_offZeroQuotient
-    {ι : Type} {HZ : ConcreteEntireXiZeroSystem ι}
-    {prefactor : ℂ → ℂ}
-    (hprod_ne :
-      ∀ s : ℂ,
-        (∀ i : ι, s ≠ HZ.zeroLoc i) →
-          infiniteHadamardProduct HZ.zeroLoc s ≠ 0)
-    (hquot :
-      ∀ s : ℂ,
-        (∀ i : ι, s ≠ HZ.zeroLoc i) →
-          entireRiemannXi s / infiniteHadamardProduct HZ.zeroLoc s
-            = prefactor s) :
-    EntireXiHadamardFactorization HZ prefactor :=
-  EntireXiHadamardFactorization.of_quotientFactorization
-    { product_vanishes_at_zeroLoc :=
-        infiniteHadamardProduct_eq_zero_at_zeroLoc HZ.zeroLoc_ne_zero
-      product_nonzero_off_zeroLoc := hprod_ne
-      quotient_eq_prefactor := hquot }
 
 /-- 🌟🌟🌟🌟 **PROVED — quotient-form Hadamard factorization with product
 nonvanishing discharged from inverse-square zero distribution.** The
