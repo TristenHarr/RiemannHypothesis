@@ -131,4 +131,46 @@ theorem canonicalShellInvSqMass_le_card_mul (n : ℕ) (hn : 2 ≤ n) :
             * (((n - 1 : ℕ) : ℝ) ^ 2)⁻¹ := by
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
+/-- 🌟🌟🌟 **PROVED — a logarithmic shell-count bound yields canonical
+inverse-square shell-mass summability.**
+
+If each annular shell `Nat.ceil ‖ρ‖ = n` (for `n ≥ 2`) contains at most
+`C·log n + C₀` canonical nonzero ξ zeros, then the total inverse-square shell
+mass `canonicalShellInvSqMass` is summable.  This is precisely the
+Riemann–von Mangoldt `N(T+1) - N(T) = O(log T)` annular count, recast as the
+A1 Hadamard summability input.  The finitely many low shells `n < 2` are
+absorbed by the `summable_nat_add_iff` shift. -/
+theorem canonicalShellInvSqMass_summable_of_shellCard_log_bound
+    (C C₀ : ℝ)
+    (hcount : ∀ n : ℕ, 2 ≤ n →
+      (canonicalShellCard n : ℝ) ≤ C * Real.log n + C₀) :
+    Summable canonicalShellInvSqMass := by
+  refine (summable_nat_add_iff 2).mp ?_
+  have hb : Summable (fun n : ℕ => (((n - 1 : ℕ) : ℝ) ^ 2)⁻¹) := by
+    have hp : Summable (fun n : ℕ => ((n : ℝ) ^ 2)⁻¹) :=
+      Real.summable_nat_pow_inv.mpr (by norm_num)
+    refine (summable_nat_add_iff 1).mp (hp.congr ?_)
+    intro n
+    norm_num
+  have hbig :
+      Summable (fun n : ℕ =>
+        C * (Real.log n * (((n - 1 : ℕ) : ℝ) ^ 2)⁻¹) +
+          C₀ * ((((n - 1 : ℕ) : ℝ) ^ 2)⁻¹)) :=
+    (summable_log_natCast_mul_pred_sq_inv.mul_left C).add (hb.mul_left C₀)
+  have hbig2 := (summable_nat_add_iff 2).mpr hbig
+  refine Summable.of_nonneg_of_le (fun n => canonicalShellInvSqMass_nonneg _) ?_ hbig2
+  intro n
+  have hn2 : 2 ≤ n + 2 := by omega
+  have hmassle := canonicalShellInvSqMass_le_card_mul (n + 2) hn2
+  have hcard := hcount (n + 2) hn2
+  have hinv_nonneg : (0 : ℝ) ≤ (((n + 2 - 1 : ℕ) : ℝ) ^ 2)⁻¹ := by positivity
+  calc
+    canonicalShellInvSqMass (n + 2)
+        ≤ (canonicalShellCard (n + 2) : ℝ) * (((n + 2 - 1 : ℕ) : ℝ) ^ 2)⁻¹ := hmassle
+    _ ≤ (C * Real.log (↑(n + 2)) + C₀) * (((n + 2 - 1 : ℕ) : ℝ) ^ 2)⁻¹ :=
+        mul_le_mul_of_nonneg_right hcard hinv_nonneg
+    _ = C * (Real.log (↑(n + 2)) * (((n + 2 - 1 : ℕ) : ℝ) ^ 2)⁻¹) +
+          C₀ * ((((n + 2 - 1 : ℕ) : ℝ) ^ 2)⁻¹) := by ring
+
+
 end OverflowResidueRH

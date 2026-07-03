@@ -134,4 +134,15 @@ theorem expAffineHadamardPullbackFiniteContribution_eq_prefactor_plus_finiteRegu
     finiteHadamardRegularizedSum
   rw [Finset.mul_sum]
 
+/-- 🌟🌟🌟 **PROVED — compact and expanded exp-affine Hadamard pullback
+contributions agree pointwise.** -/
+theorem expAffineHadamardPullbackZeroContribution_eq_expanded
+    {ι : Type} (zeroLoc : ι → ℂ) (b z : ℂ) :
+    expAffineHadamardPullbackZeroContribution zeroLoc b z
+      =
+    expAffineHadamardPullbackZeroContributionExpanded zeroLoc b z := by
+  rw [expAffineHadamardPullbackZeroContribution_eq_prefactor_plus_tsum]
+  rfl
+
+
 end OverflowResidueRH

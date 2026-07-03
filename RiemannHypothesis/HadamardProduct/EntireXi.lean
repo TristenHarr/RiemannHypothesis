@@ -708,4 +708,30 @@ theorem EntireXiHadamardFactorization.of_offZeroQuotient
       product_nonzero_off_zeroLoc := hprod_ne
       quotient_eq_prefactor := hquot }
 
+/-- 🌟🌟🌟 **PROVED — the same norm-ceiling majorant directly supplies the
+canonical entire-ξ inverse-square zero-distribution package.** -/
+theorem EntireXiZeroInvSqDistribution.of_canonical_ceilFiberMajorant
+    (H : EntireXiCanonicalZeroCeilFiberInvSqMajorant) :
+    EntireXiZeroInvSqDistribution concreteEntireXiZeroSystem :=
+  EntireXiZeroInvSqDistribution.of_canonical_invSqSummable
+    (entireXiCanonical_invSqSummable_of_ceilFiberMajorant H)
+
+/-- 🌟🌟🌟🌟 **PROVED — quotient-form Hadamard factorization with product
+nonvanishing discharged from inverse-square zero distribution.** The
+only remaining factorization input is the off-zero quotient identity. -/
+theorem EntireXiHadamardFactorization.of_offZeroQuotient_invSq
+    {ι : Type} {HZ : ConcreteEntireXiZeroSystem ι}
+    {prefactor : ℂ → ℂ}
+    (Hdist : EntireXiZeroInvSqDistribution HZ)
+    (hquot :
+      ∀ s : ℂ,
+        (∀ i : ι, s ≠ HZ.zeroLoc i) →
+          entireRiemannXi s / infiniteHadamardProduct HZ.zeroLoc s
+            = prefactor s) :
+    EntireXiHadamardFactorization HZ prefactor :=
+  EntireXiHadamardFactorization.of_offZeroQuotient
+    (fun _s hs => Hdist.infiniteProduct_ne_zero hs)
+    hquot
+
+
 end OverflowResidueRH

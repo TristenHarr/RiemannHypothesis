@@ -6,39 +6,42 @@ Authors: Tristen Harr
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import RiemannHypothesis.ExplicitFormula.MidHeightRegion
 import RiemannHypothesis.ExplicitFormula.Stieltjes
+import RiemannHypothesis.Reduction.StieltjesIdentities
+import RiemannHypothesis.XiDecomposition.ErrorBounds
 
 /-!
 # Reduction.TuringBounds
 
-The Backlund/Turing envelope side of the reduction: the mid-band and high-band
-log-envelope bounds on the finite fluctuation primitive that the Backlund/Turing
-estimates discharge.
-
-## Main declarations
-
-* `TuringEnvelopeInputs` — the Backlund/Turing envelope bundle.
+`TuringBoundHypotheses` and the Backlund–Turing zero-counting bound interfaces feeding the
+final reduction. Currently a stub: the precise bound bundles are still being ported from
+the monolith.
 -/
+
+open Filter Topology
 
 namespace OverflowResidueRH
 
-/-- 📦 **`TuringEnvelopeInputs`** — the Backlund/Turing envelope side
-of the reduction. This is intentionally the only bundle left for the parallel
-Backlund/Turing agent to inhabit. -/
-structure TuringEnvelopeInputs
-    (Dzero : OrderedFluctuationMeasureData) : Prop where
-  turing_envelope :
-    ∀ {z : ℂ} {T u : ℝ},
-      10 ≤ T → T ≤ 140 → 0 < z.im →
-      2 * (1 + |z.re| + z.im) ≤ T →
-      T ≤ u →
-      |finiteFluctuationPrimitive Dzero 10 u|
-        ≤ (slabCD T).1 * Real.log u + (slabCD T).2
-  high_log_envelope :
-    ∀ {z : ℂ} {T u : ℝ},
-      140 ≤ T → 0 < z.im →
-      2 * (1 + |z.re| + z.im) ≤ T →
-      T ≤ u →
-      |finiteFluctuationPrimitive Dzero 10 u|
-        ≤ (1 / 2 : ℝ) * Real.log u + (49 / 20 : ℝ)
+/-- 📦 **Guarded mid tail-limit.** Same as `XiCanonicalResidualAsTailLimit`
+but the Tendsto target identity is only asserted at `z` with
+`XiPullback z ≠ 0`. At totalized zeros the identity has no chance of
+holding (the LHS integral is continuous in `z`, the RHS is the forced
+value `−M.model(ρ)`), so this guard is what makes the hypothesis
+genuinely weaker than RH. -/
+structure XiCanonicalResidualAsTailLimitAwayFromZeros
+    (Dzero : OrderedFluctuationMeasureData) (T0 : ℝ)
+    (M : CloudDensityTailModelDecomposition) : Prop where
+  tendsto_canonical :
+    ∀ {z : ℂ},
+      0 < z.im →
+      (∃ T : ℝ, 10 ≤ T ∧ T ≤ 140 ∧
+        2 * (1 + |z.re| + z.im) ≤ T) →
+      XiPullback z ≠ 0 →
+      Tendsto
+        (fun X : ℝ =>
+          complexDensityTailPartial pairedCauchyComplexKernelTrue
+            (fun u => finiteFluctuationPrimitive Dzero T0 u)
+            (canonicalAdaptiveT z) X z)
+        Filter.atTop
+        (𝓝 (xiResidualError M z))
 
 end OverflowResidueRH

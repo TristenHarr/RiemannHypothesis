@@ -228,4 +228,203 @@ theorem largeTScalarConditionTwentyTwoFifteenths_implies_domination
     smoothTailRationalLowerBoundAbs_ge_22_15 hT2pi hy hadapt
   linarith
 
+/-- 📦 **`ComplexTailImaginaryPartMatchesRealIBP`** — the kernel-specific
+obligation: the complex tail partial's imaginary part agrees eventually
+with the real IBP derivative-side partial. -/
+structure ComplexTailImaginaryPartMatchesRealIBP
+    (kernel : ℝ → ℂ → ℂ) (S : ℝ → ℝ) (x y T : ℝ) : Prop where
+  finite_im_eq :
+    ∀ᶠ X in Filter.atTop,
+      (complexDensityTailPartial kernel S T X (upperHalfPoint x y)).im
+        = derivativeSidePartial S x y T X
+
+/-- **`ComplexKernelImCompatible kernel₁ kernel₂`** — pointwise
+imaginary-part equality on UHP coordinates: the two complex kernels
+agree on the imaginary axis where the bridge cares. -/
+structure ComplexKernelImCompatible (kernel₁ kernel₂ : ℝ → ℂ → ℂ) : Prop where
+  im_eq : ∀ (u x y : ℝ),
+    (kernel₁ u (upperHalfPoint x y)).im
+      = (kernel₂ u (upperHalfPoint x y)).im
+
+/-- ⭐ **PROVED — pointwise Im of the wrapper kernel at `upperHalfPoint`.** -/
+lemma pairedCauchyComplexKernelDeriv_im (u x y : ℝ) :
+    (pairedCauchyComplexKernelDeriv u (upperHalfPoint x y)).im
+      = pairedCauchyImKernelDeriv x y u := by
+  unfold pairedCauchyComplexKernelDeriv
+  have h1 : (upperHalfPoint x y).re = x := by simp [upperHalfPoint]
+  have h2 : (upperHalfPoint x y).im = y := by simp [upperHalfPoint]
+  rw [h1, h2]
+  simp
+
+/-- 🌟🌟 **PROVED — finite-X Im identity for the complex partial.**
+For the wrapper kernel, the imaginary part of the complex partial
+integral equals the real `derivativeSidePartial`:
+
+  `Im (∫ u in T..X, kernel u (UHP) · (S u : ℂ))
+      = ∫ u in T..X, S u · pairedCauchyImKernelDeriv x y u`.
+
+Proof skeleton:
+1. Pointwise: integrand = `((S u · realKernel : ℝ) : ℂ) · I`.
+2. Pull `I` out via `intervalIntegral.integral_mul_const`.
+3. Pull `ofReal` out via `intervalIntegral.integral_ofReal`.
+4. `(((r : ℝ) : ℂ) · I).im = r` closes by `simp`. -/
+lemma complexDensityTailPartial_im_eq_derivativeSidePartial
+    (S : ℝ → ℝ) (x y T X : ℝ) :
+    (complexDensityTailPartial
+        pairedCauchyComplexKernelDeriv S T X (upperHalfPoint x y)).im
+      = derivativeSidePartial S x y T X := by
+  unfold complexDensityTailPartial derivativeSidePartial
+  -- Step 1: pointwise simplification of integrand
+  have hpoint : ∀ u : ℝ,
+      pairedCauchyComplexKernelDeriv u (upperHalfPoint x y) * (S u : ℂ)
+        = ((S u * pairedCauchyImKernelDeriv x y u : ℝ) : ℂ)
+          * Complex.I := by
+    intro u
+    unfold pairedCauchyComplexKernelDeriv
+    have h1 : (upperHalfPoint x y).re = x := by simp [upperHalfPoint]
+    have h2 : (upperHalfPoint x y).im = y := by simp [upperHalfPoint]
+    rw [h1, h2]
+    push_cast
+    ring
+  -- Step 2: rewrite the interval integral via pointwise equality
+  have hint :
+      (∫ u in T..X,
+          pairedCauchyComplexKernelDeriv u (upperHalfPoint x y) * (S u : ℂ))
+        = ∫ u in T..X,
+            ((S u * pairedCauchyImKernelDeriv x y u : ℝ) : ℂ)
+              * Complex.I :=
+    intervalIntegral.integral_congr (fun u _ => hpoint u)
+  rw [hint]
+  -- Step 3: pull `I` out via `integral_mul_const`
+  rw [intervalIntegral.integral_mul_const]
+  -- Step 4: pull `ofReal` out via `integral_ofReal`
+  rw [intervalIntegral.integral_ofReal]
+  -- Step 5: `(((r : ℝ) : ℂ) · I).im = r`
+  simp
+
+/-- 🌟🌟 **PROVED — continuity of the true complex kernel in `u`.**
+At fixed `z = upperHalfPoint x y` with `y ≠ 0`, the map
+`u ↦ pairedCauchyComplexKernelTrue u z` is continuous on `ℝ`. The
+denominators `(z ± u)²` never vanish (Im is `y ≠ 0`), so division is
+well-defined and continuous. -/
+lemma continuous_pairedCauchyComplexKernelTrue_u
+    (x y : ℝ) (hy : y ≠ 0) :
+    Continuous fun u : ℝ =>
+      pairedCauchyComplexKernelTrue u (upperHalfPoint x y) := by
+  unfold pairedCauchyComplexKernelTrue
+  refine Continuous.sub ?_ ?_
+  · apply Continuous.div₀ continuous_const
+    · exact (continuous_const.sub Complex.continuous_ofReal).pow 2
+    · intro u
+      exact pow_ne_zero 2 (upperHalfPoint_sub_real_ne_zero x y u hy)
+  · apply Continuous.div₀ continuous_const
+    · exact (continuous_const.add Complex.continuous_ofReal).pow 2
+    · intro u
+      exact pow_ne_zero 2 (upperHalfPoint_add_real_ne_zero x y u hy)
+
+/-- ⭐ **PROVED — pointwise factorization of wrapper integrand.**
+The §CCXVI wrapper kernel integrand at `upperHalfPoint x y` equals
+`((real integrand : ℝ) : ℂ) · I`. -/
+lemma pairedDerivWrapper_integrand_eq_ofReal_mul_I
+    (S : ℝ → ℝ) (x y u : ℝ) :
+    pairedCauchyComplexKernelDeriv u (upperHalfPoint x y) * (S u : ℂ)
+      = ((S u * pairedCauchyImKernelDeriv x y u : ℝ) : ℂ) * Complex.I := by
+  unfold pairedCauchyComplexKernelDeriv
+  have h1 : (upperHalfPoint x y).re = x := by simp [upperHalfPoint]
+  have h2 : (upperHalfPoint x y).im = y := by simp [upperHalfPoint]
+  rw [h1, h2]
+  push_cast
+  ring
+
+/-- 🌟🌟 **PROVED — true-kernel `8/u²` bound for `u ≥ 2|x|`.**
+Triangle inequality on `1/(z-u)² - 1/(z+u)²` plus the per-term `4/u²`
+bound from `norm_inv_sq_le_four_div_sq_of_norm_ge_half`. -/
+lemma norm_pairedCauchyComplexKernelTrue_le_eight_div_sq
+    (x y u : ℝ) (hu_pos : 0 < u) (hu_large : 2 * |x| ≤ u) :
+    ‖pairedCauchyComplexKernelTrue u (upperHalfPoint x y)‖
+      ≤ 8 / u^2 := by
+  unfold pairedCauchyComplexKernelTrue
+  have hsub :=
+    norm_inv_sq_le_four_div_sq_of_norm_ge_half
+      (w := upperHalfPoint x y - (u : ℂ)) hu_pos
+      (upperHalfPoint_sub_real_norm_ge_half x y u hu_large)
+  have hadd :=
+    norm_inv_sq_le_four_div_sq_of_norm_ge_half
+      (w := upperHalfPoint x y + (u : ℂ)) hu_pos
+      (upperHalfPoint_add_real_norm_ge_half x y u hu_large)
+  calc
+    ‖(1 : ℂ) / (upperHalfPoint x y - (u : ℂ))^2
+        - (1 : ℂ) / (upperHalfPoint x y + (u : ℂ))^2‖
+        ≤ ‖(1 : ℂ) / (upperHalfPoint x y - (u : ℂ))^2‖
+          + ‖(1 : ℂ) / (upperHalfPoint x y + (u : ℂ))^2‖ := norm_sub_le _ _
+    _ ≤ 4 / u^2 + 4 / u^2 := add_le_add hsub hadd
+    _ = 8 / u^2 := by ring
+
+/-- 🌟🌟 **PROVED — Im of the true kernel at UHP equals the real
+kernel derivative.** -/
+lemma pairedCauchyComplexKernelTrue_im (u x y : ℝ) (hy : y ≠ 0) :
+    (pairedCauchyComplexKernelTrue u (upperHalfPoint x y)).im
+      = pairedCauchyImKernelDeriv x y u := by
+  unfold pairedCauchyComplexKernelTrue
+  rw [Complex.sub_im]
+  have h1 : upperHalfPoint x y - (u : ℂ)
+            = ((x - u : ℝ) : ℂ) + Complex.I * ((y : ℝ) : ℂ) := by
+    unfold upperHalfPoint
+    push_cast
+    ring
+  have h2 : upperHalfPoint x y + (u : ℂ)
+            = ((x + u : ℝ) : ℂ) + Complex.I * ((y : ℝ) : ℂ) := by
+    unfold upperHalfPoint
+    push_cast
+    ring
+  rw [show ((1 : ℂ) / (upperHalfPoint x y - (u : ℂ))^2)
+        = ((upperHalfPoint x y - (u : ℂ))^2)⁻¹ from one_div _]
+  rw [show ((1 : ℂ) / (upperHalfPoint x y + (u : ℂ))^2)
+        = ((upperHalfPoint x y + (u : ℂ))^2)⁻¹ from one_div _]
+  rw [h1, h2]
+  have hd1 : (x - u)^2 + y^2 ≠ 0 := by
+    have h_pos : 0 < (x - u)^2 + y^2 := by
+      have : 0 < y^2 := by positivity
+      linarith [sq_nonneg (x - u)]
+    exact ne_of_gt h_pos
+  have hd2 : (x + u)^2 + y^2 ≠ 0 := by
+    have h_pos : 0 < (x + u)^2 + y^2 := by
+      have : 0 < y^2 := by positivity
+      linarith [sq_nonneg (x + u)]
+    exact ne_of_gt h_pos
+  rw [im_inv_sq_complex (x - u) y hd1, im_inv_sq_complex (x + u) y hd2]
+  unfold pairedCauchyImKernelDeriv
+  ring
+
+/-- 🌟 **PROVED — `ρ · paired Cauchy kernel` interval-integrable on UHP.** -/
+theorem zeroDensityRho_pairedCauchyKernel_intervalIntegrable_UHP
+    (T X : ℝ) {z : ℂ}
+    (hTpos : 0 < T) (hTX : T ≤ X) (hz : 0 < z.im) :
+    IntervalIntegrable
+      (fun u =>
+        (zeroDensityRho u : ℂ) *
+          ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ))))
+      MeasureTheory.volume T X := by
+  -- ρ continuous on Icc T X (subset of Ioi 0)
+  have hρ_real : ContinuousOn zeroDensityRho (Set.Icc T X) := by
+    apply zeroDensityRho_continuousOn_Ioi.mono
+    intro u hu
+    exact lt_of_lt_of_le hTpos hu.1
+  have hρ : ContinuousOn (fun u : ℝ => (zeroDensityRho u : ℂ))
+      (Set.Icc T X) :=
+    Complex.continuous_ofReal.comp_continuousOn hρ_real
+  -- Kernel continuous on UHP for fixed z
+  have hk : ContinuousOn
+      (fun u : ℝ =>
+        (1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ)))
+      (Set.Icc T X) :=
+    (continuous_pairedCauchyKernel_u_of_im_pos hz).continuousOn
+  have hprod : ContinuousOn
+      (fun u =>
+        (zeroDensityRho u : ℂ) *
+          ((1 : ℂ) / (z - (u : ℂ)) + (1 : ℂ) / (z + (u : ℂ))))
+      (Set.Icc T X) :=
+    hρ.mul hk
+  exact ContinuousOn.intervalIntegrable_of_Icc hTX hprod
+
 end OverflowResidueRH

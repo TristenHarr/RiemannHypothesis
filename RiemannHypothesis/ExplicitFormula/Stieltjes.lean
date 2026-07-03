@@ -829,4 +829,69 @@ lemma lowFiniteBoundary_add_kernelIntegral_im
   unfold lowFiniteFluctuationContribution lowFiniteKernelIntegral
   rw [Complex.add_im, lowFiniteBoundaryTerm_im]
 
+/-- ⭐ **PROVED — `S_smooth(u) · k'(u)` is interval-integrable** on
+`[T, X]` for `0 < T ≤ X` and `0 < y`. Both factors are continuous on
+`[T, X]`: `S_smooth` via the existing `HasDerivAt` (differentiable ⇒
+continuous), and `k'` via `pairedCauchyImKernelDeriv_continuous`. -/
+lemma smoothCountingPrimitive_mul_kernelDeriv_intervalIntegrable
+    {T X : ℝ} (hT : 0 < T) (hTX : T ≤ X) (x : ℝ) {y : ℝ} (hy : 0 < y) :
+    IntervalIntegrable
+      (fun u => smoothCountingPrimitive T u
+                  * pairedCauchyImKernelDeriv x y u)
+      MeasureTheory.volume T X := by
+  -- S_smooth is continuous on [T, X] via HasDerivAt → differentiableAt → continuousAt
+  have h_S_cont : ContinuousOn (fun u => smoothCountingPrimitive T u)
+      (Set.Icc T X) := by
+    intro u hu
+    have h_diff : DifferentiableAt ℝ (fun v => smoothCountingPrimitive T v) u :=
+      (smoothCountingPrimitive_hasDerivAt hT hu.1).differentiableAt
+    exact h_diff.continuousAt.continuousWithinAt
+  have h_k_cont : ContinuousOn (fun u => pairedCauchyImKernelDeriv x y u)
+      (Set.Icc T X) :=
+    (pairedCauchyImKernelDeriv_continuous hy x).continuousOn
+  have h_prod_cont : ContinuousOn
+      (fun u => smoothCountingPrimitive T u
+                  * pairedCauchyImKernelDeriv x y u)
+      (Set.Icc T X) :=
+    h_S_cont.mul h_k_cont
+  exact ContinuousOn.intervalIntegrable_of_Icc hTX h_prod_cont
+
+/-- 🌟 **PROVED — explicit Tendsto for the majorant integral.**
+The integral `∫_T^X M(u) du` tends to `−P(T)` as `X → ∞`. Explicit
+form (the existence-only `derivativeSideMajorantConverges` is the
+∃-wrapped version of this). -/
+theorem derivativeSideMajorant_integral_tendsto_atTop
+    (_x y T C D : ℝ) (hT : 0 < T) :
+    Tendsto (fun X => ∫ u in T..X, derivativeSideMajorant y C D u)
+      Filter.atTop (𝓝 (-derivativeSideMajorantPrimitive y C D T)) := by
+  have hprim0 := derivativeSideMajorantPrimitive_tendsto_zero y C D
+  have hconst : Tendsto (fun _ : ℝ => derivativeSideMajorantPrimitive y C D T)
+      Filter.atTop (𝓝 (derivativeSideMajorantPrimitive y C D T)) :=
+    tendsto_const_nhds
+  have hsub : Tendsto (fun X : ℝ =>
+      derivativeSideMajorantPrimitive y C D X
+        - derivativeSideMajorantPrimitive y C D T) Filter.atTop
+      (𝓝 (0 - derivativeSideMajorantPrimitive y C D T)) :=
+    hprim0.sub hconst
+  rw [show (0 - derivativeSideMajorantPrimitive y C D T
+            = -derivativeSideMajorantPrimitive y C D T) from by ring] at hsub
+  refine Filter.Tendsto.congr' ?_ hsub
+  filter_upwards [Filter.eventually_ge_atTop T] with X hTX
+  symm
+  exact derivativeSideMajorant_integral_eq_sub y C D T X hT hTX
+
+/-- ⭐ **PROVED — structural identity for `finiteFluctuationPrimitive`**
+on the first-zero gap under `DzeroStartsAfter`:
+`S(T0, u) = N₀(T0) − N₀(u)`. -/
+theorem finiteFluctuationPrimitive_eq_N0_diff_of_startsAfter
+    {Dzero : OrderedFluctuationMeasureData} {T0 γ u : ℝ}
+    (H : DzeroStartsAfter Dzero γ)
+    (hT0_pos : 0 < T0) (hT0u : T0 ≤ u) (hu : u ≤ γ) :
+    finiteFluctuationPrimitive Dzero T0 u
+      = smoothZeroCountingN0 T0 - smoothZeroCountingN0 u := by
+  unfold finiteFluctuationPrimitive
+  rw [discreteCountingPrimitive_eq_zero_of_startsAfter H hu,
+      smoothCountingPrimitive_eq_N0_diff hT0_pos hT0u]
+  ring
+
 end OverflowResidueRH
