@@ -1,0 +1,10 @@
+import RiemannHypothesis.Xi.ZetaSquareCompletedLFunctionInstance
+
+namespace OverflowResidueRH
+
+#print axioms entireCompletedZetaSquarePullbackHadamardData
+#print axioms entireCompletedZetaSquarePullback_onlyRealZeros_iff_strictAntiHerglotz
+#print axioms riemannHypothesis_iff_entireCompletedZetaSquarePullback_onlyRealZeros
+#print axioms riemannHypothesis_iff_entireCompletedZetaSquarePullback_strictAntiHerglotz
+
+end OverflowResidueRH

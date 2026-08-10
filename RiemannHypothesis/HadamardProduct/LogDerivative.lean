@@ -9,7 +9,6 @@ import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
-import RiemannHypothesis.Xi.Definitions
 import RiemannHypothesis.HadamardProduct.InfiniteProducts
 
 /-!
@@ -27,8 +26,7 @@ formula. Identity content only.
 
 ## Main declarations
 
-* `HadamardLocallyUniformProductData`, `HadamardLogDerivLimitData` — analytic-legitimacy
-  bundles for the infinite product on the AFZ region / an arbitrary region.
+* `HadamardLogDerivLimitData` — analytic-legitimacy data on an arbitrary region.
 * `HadamardFiniteExhaustion`, `HadamardFiniteDerivativeLimitData`,
   `HadamardProductLocallyUniformLimitData` — finite-truncation convergence interfaces.
 * `HadamardFiniteDerivativeLimitData.logDeriv_eq_tsum_at` — the LUC log-derivative
@@ -38,27 +36,6 @@ formula. Identity content only.
 namespace OverflowResidueRH
 
 open Filter Topology
-
-/-- 📦 **`HadamardLocallyUniformProductData`** — the analytic
-legitimacy package for the infinite genus-1 Hadamard product. -/
-structure HadamardLocallyUniformProductData
-    {ι : Type*} (zeroLoc : ι → ℂ) : Type where
-  product_multipliable :
-    ∀ s : ℂ,
-      Multipliable fun i : ι => hadamardGenus1Factor (zeroLoc i) s
-  product_differentiable_at_xi_nonzero :
-    ∀ s : ℂ,
-      completedXiFunction s ≠ 0 →
-      DifferentiableAt ℂ (infiniteHadamardProduct zeroLoc) s
-  regularized_summable_at_xi_nonzero :
-    ∀ s : ℂ,
-      completedXiFunction s ≠ 0 →
-      Summable fun i : ι => 1 / (s - zeroLoc i) + 1 / zeroLoc i
-  logDeriv_eq_tsum_at_xi_nonzero :
-    ∀ s : ℂ,
-      completedXiFunction s ≠ 0 →
-      logDerivativeResponse (infiniteHadamardProduct zeroLoc) s
-        = hadamardRegularizedLogDerivSeries zeroLoc s
 
 /-- 📦 **`HadamardLogDerivLimitData`** — the log-derivative-of-limit
 content, packaged on an arbitrary `region : Set ℂ`. The genuine analytic
@@ -77,25 +54,6 @@ structure HadamardLogDerivLimitData
     ∀ s ∈ region,
       logDerivativeResponse (infiniteHadamardProduct zeroLoc) s
         = hadamardRegularizedLogDerivSeries zeroLoc s
-
-/-- 🌟🌟🌟 **PROVED — `HadamardLocallyUniformProductData` from
-log-derivative limit data + region coverage.** -/
-noncomputable def HadamardLocallyUniformProductData.of_logDerivLimitData
-    {ι : Type*} {zeroLoc : ι → ℂ}
-    (Hprod :
-      ∀ s : ℂ,
-        Multipliable fun i : ι => hadamardGenus1Factor (zeroLoc i) s)
-    (Hlim : HadamardLogDerivLimitData zeroLoc)
-    (h_region :
-      ∀ s : ℂ, completedXiFunction s ≠ 0 → s ∈ Hlim.region) :
-    HadamardLocallyUniformProductData zeroLoc :=
-  { product_multipliable := Hprod
-    product_differentiable_at_xi_nonzero := fun s hs =>
-      Hlim.product_differentiable_at s (h_region s hs)
-    regularized_summable_at_xi_nonzero := fun s hs =>
-      Hlim.regularized_summable_at s (h_region s hs)
-    logDeriv_eq_tsum_at_xi_nonzero := fun s hs =>
-      Hlim.logDeriv_eq_tsum_at s (h_region s hs) }
 
 /-- 📦 **`HadamardFiniteExhaustion`** — finite-truncation convergence
 interface for the genus-1 Hadamard product. -/

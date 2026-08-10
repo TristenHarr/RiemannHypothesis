@@ -1,0 +1,51 @@
+/-
+Copyright (c) 2026 Tristen Harr. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Tristen Harr
+-/
+import RiemannHypothesis.Reduction.ArgumentPrincipleBacklund
+
+/-!
+# Axiom audit for the direct argument-principle/Backlund adapter
+-/
+
+namespace OverflowResidueRH
+
+#print axioms rectangleBoundaryIntegral_eq_zero_of_differentiableOn
+#print axioms twoPiI_ne_zero
+#print axioms ZetaRectangle.exists_zetaGoodHeight_between
+#print axioms ZetaRectangle.admissibleForZeta_of_wide_positive_good
+#print axioms ZetaRectangle.riemannZeta_ne_zero_of_admissible_on_boundary
+#print axioms ZetaRectangle.rectangleLogDerivIntegral_eq_mathlibBoundary
+#print axioms ZetaRectangle.isNontrivialZetaZeroInside_iff_heightSlab
+#print axioms ZetaRectangle.natCard_zetaZeroOccurrenceInHeightSlab
+#print axioms
+  ZetaRectangle.count_eq_smooth_add_rectangleArgumentTerm_of_residueIdentity
+#print axioms
+  ZetaRectangle.ZetaStandardRectangleResidueFormula.count_eq_at_good_height
+#print axioms
+  ZetaRectangle.ZetaStandardRectangleBacklundBound.count_sub_smooth_bound_at_good_height
+#print axioms
+  ZetaRectangle.ZetaStandardRectangleResidueFormula.rectangleAt_admissible
+#print axioms
+  ZetaRectangle.ArgumentPrincipleFormula.ofResidueIdentity
+#print axioms
+  ZetaRectangle.ArgumentPrincipleFormula.toResidueIdentity
+#print axioms
+  canonicalPositiveHeightOccurrenceSlabCard_eq_zetaWeightedZeroCountInHeightSlab
+#print axioms
+  ZetaRectangle.ArgumentPrincipleFormula.argumentIndex_eq_canonicalSlabCard
+#print axioms
+  ZetaRectangle.ArgumentPrincipleFormula.rectangleLogDerivIntegral_eq_canonicalSlabCard
+#print axioms
+  ZetaRiemannVonMangoldtArgumentFormula.toBacklundTuringRemainderBound
+#print axioms
+  ZetaRectangle.ZetaStandardRectangleResidueFormula.toBacklundTuringRemainderBound
+#print axioms
+  ZetaRectangle.ZetaStandardRectangleResidueFormula.toCanonicalZeroDistribution
+#print axioms
+  ZetaRiemannVonMangoldtArgumentFormula.toCanonicalZeroDistribution
+#print axioms argumentPrincipleBacklund_zeroDistribution_eq_thetaJensen
+#print axioms standardRectangleBacklund_zeroDistribution_eq_thetaJensen
+
+end OverflowResidueRH

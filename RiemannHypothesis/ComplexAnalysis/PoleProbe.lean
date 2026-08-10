@@ -150,13 +150,20 @@ structure LocalLogDerivPoleDecomposition (R : ℂ → ℂ) (ρ : ℂ) where
     ∀ ε : ℝ, 0 < ε → ε < ε0 →
       |(background (ρ - (ε : ℂ) * Complex.I)).im| ≤ K
 
-/-- **PROVED — THE TRUE ANALYTIC ENGINE.** A local pole decomposition at
-an upper pole forces a positive upper-imaginary escape. Pick
-`ε := min(ε₀/2, m/(2K))`, apply `upper_pole_escape_with_background_complex`. -/
-theorem positiveEscape_of_localLogDerivPole
+/-- **Explicit lower-probe witness.** A local logarithmic-derivative pole
+decomposition does more than give an unspecified upper-half-plane escape:
+there is a positive vertical displacement `ε`, still inside the certified
+decomposition interval, for which the point `ρ - ε I` remains in the upper
+half-plane and the response has strictly positive imaginary part.
+
+This strengthened form records the geometry used by the pole argument and is
+therefore useful for concrete counterexample/diagnostic constructions. -/
+theorem exists_lowerProbe_escape_of_localLogDerivPole
     {R : ℂ → ℂ} {ρ : ℂ}
     (D : LocalLogDerivPoleDecomposition R ρ) :
-    PositiveUpperImaginaryEscape R := by
+    ∃ ε : ℝ, 0 < ε ∧ ε < D.ε0 ∧
+      0 < (ρ - (ε : ℂ) * Complex.I).im ∧
+      0 < (R (ρ - (ε : ℂ) * Complex.I)).im := by
   have hm_real_pos : (0 : ℝ) < (D.m : ℝ) := by exact_mod_cast D.hm_pos
   have hmK_pos : 0 < (D.m : ℝ) / D.K := div_pos hm_real_pos D.hK_pos
   let ε : ℝ := min (D.ε0 / 2) ((D.m : ℝ) / D.K / 2)
@@ -170,15 +177,13 @@ theorem positiveEscape_of_localLogDerivPole
   have hε_lt_mK : ε < (D.m : ℝ) / D.K := by
     refine lt_of_le_of_lt (min_le_right _ _) ?_
     linarith
-  refine ⟨ρ - (ε : ℂ) * Complex.I, ?_, ?_⟩
-  · -- 0 < (ρ − ε·I).im = ρ.im − ε
-    have h_im : (ρ - (ε : ℂ) * Complex.I).im = ρ.im - ε := by
+  refine ⟨ε, hε_pos, hε_lt_ε0, ?_, ?_⟩
+  · have h_im : (ρ - (ε : ℂ) * Complex.I).im = ρ.im - ε := by
       simp [Complex.sub_im, Complex.mul_im, Complex.I_im, Complex.I_re,
             Complex.ofReal_re, Complex.ofReal_im]
     rw [h_im]
     linarith [D.hε0_lt]
-  · -- 0 < Im(R(ρ − ε·I))
-    rw [D.decomp_at_probe ε hε_pos hε_lt_ε0]
+  · rw [D.decomp_at_probe ε hε_pos hε_lt_ε0]
     have hsub : (ρ - (ε : ℂ) * Complex.I) - ρ = -(ε : ℂ) * Complex.I := by
       ring
     rw [hsub]
@@ -186,6 +191,17 @@ theorem positiveEscape_of_localLogDerivPole
     exact upper_pole_escape_with_background_complex
       (D.m : ℝ) ε D.K (D.background (ρ - (ε : ℂ) * Complex.I))
       hm_real_pos D.hK_pos hε_pos hε_lt_mK hB
+
+/-- **PROVED — THE TRUE ANALYTIC ENGINE.** A local pole decomposition at
+an upper pole forces a positive upper-imaginary escape. Pick
+`ε := min(ε₀/2, m/(2K))`, apply `upper_pole_escape_with_background_complex`. -/
+theorem positiveEscape_of_localLogDerivPole
+    {R : ℂ → ℂ} {ρ : ℂ}
+    (D : LocalLogDerivPoleDecomposition R ρ) :
+    PositiveUpperImaginaryEscape R := by
+  obtain ⟨ε, _hε, _hεD, hupper, hescape⟩ :=
+    exists_lowerProbe_escape_of_localLogDerivPole D
+  exact ⟨ρ - (ε : ℂ) * Complex.I, hupper, hescape⟩
 
 /-- **PROVED — complex local-pole decomposition for a simple root.**
 If `p` factors locally as `p = (X − ρ) · q` at `z` with `q(z) ≠ 0`

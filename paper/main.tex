@@ -1,0 +1,1547 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage[T1]{fontenc}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Hplus}{\{z\in\C:\operatorname{Im}z>0\}}
+\newcommand{\logder}[1]{\frac{#1'}{#1}}
+
+\title{Strict Logarithmic-Derivative Criteria for Zero Location in Lean:\\
+Polynomials, Genus-One Products, the Canonical Xi Divisor,\\
+and a Fully Formalized Xi--Lagarias Equivalence}
+\author{Tristen Harr}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We formalize in Lean 4 and Mathlib logarithmic-derivative criteria for zero
+location and carry them through the classical Riemann xi--Lagarias setting.  A
+local pole probe shows that a nontrivial entire Schwarz-symmetric function
+whose punctured logarithmic derivative has nonpositive imaginary part in the
+upper half-plane has only real zeros.  We prove exact weak and strict
+polynomial criteria and arbitrary-index sign theorems for regularized
+genus-one products, retaining repeated roots, origin multiplicity, convergence
+data, and the constant-function edge case.
+
+For Mathlib's completed zeta function we construct an unconditional
+multiplicity-bearing canonical divisor of the centered xi pullback and prove
+that its fibers are the analytic multiplicities of the corresponding
+nontrivial zeta zeros.  Two-sided decay of Mathlib's self-dual theta kernel,
+an explicit Mellin factorial bound, and Jensen's divisor inequality yield
+$N(2^n)=O((n+1)2^n)$ and hence inverse-square summability.  The resulting
+occurrence-indexed genus-one product is entire and has exactly the xi divisor.
+We complete the xi/product quotient across common zeros, construct a global
+entire logarithm, and use one-sided Nevanlinna--Poisson estimates and Cauchy
+rigidity to make that logarithm constant.  Thus xi is a nonzero constant times
+its canonical product and has the expected punctured response expansion.
+Retaining the dyadic constants also gives the explicit upper bound
+\[
+ \log\lVert\Xi(z)\rVert
+ \leq C\lVert z\rVert(\log\lVert z\rVert+1)+C_0
+\]
+outside an explicit disk; no finite-exponential-type claim is made.
+  Without symmetry the same dyadic count gives the nonzero-zero genus-one
+  product an explicit $O(r(\log r+1)^2)$ upper scale.  Exact fixed-point-free
+  negation pairing cancels the genus-one exponential terms and sharpens the
+  actual xi product to a proved $O(r\log r)$ scale.
+
+These constructions prove, with no auxiliary analytic hypothesis,
+\[
+ \texttt{RiemannHypothesis}
+ \quad\Longleftrightarrow\quad
+ \texttt{EntireXi.LagariasPositivity}.
+\]
+We also package the reusable assumptions as
+  \texttt{CompletedLFunctionHadamardData}, prove closure under products, and
+  instantiate it for xi and the completed product $\zeta(s)^2$.  A conditional
+  direct-route interface fixes the actual four-edge integral of
+  $\zeta'/\zeta$, proves safe rectangle and slab geometry, evaluates arbitrary
+  finite principal-part rectangle integrals, and gives a height-uniform bound
+  on the right edge.  The analytic zeta/principal-part decomposition and the
+  full Backlund $O(\log T)$ boundary estimate remain the two explicit,
+  uninhabited standard-rectangle inputs; the safe-height-to-all-height transfer
+  and equality of the resulting divisor with the Jensen divisor are proved.
+
+Finally, formal contradiction tests expose common shortcuts.  An off-real
+negation-and-conjugation quartet forces a nearby upper-half-plane sign violation,
+while multiplication by $e^{z^2}$ preserves the zero divisor and symmetries
+but shifts the logarithmic derivative by exactly $2z$.  Conversely, a
+nontrivial locally uniform limit of nonzero symmetric real-rooted
+polynomials inherits the weak sign and real-zero properties.  We also identify
+the strict sign exactly with the upper-half-plane companion
+inequality
+\[
+ \lVert F+iF'\rVert>\lVert F-iF'\rVert,
+\]
+yielding an RH-equivalent Hermite--Biehler-style xi criterion.  These are
+diagnostic,
+closure, and reformulation theorems, not a proof of RH: neither RH nor
+Lagarias positivity is established.
+\end{abstract}
+
+\section{Introduction}
+
+The logarithmic derivative of a holomorphic function records its zeros as
+simple pole terms weighted by multiplicity.  This elementary principle has a
+useful geometric consequence: if the imaginary part of $F'/F$ has the
+appropriate sign in a half-plane, then a zero in that half-plane would force
+a local violation of the sign.  When the zero set is invariant under complex
+conjugation, the one-sided exclusion becomes a real-zero theorem.
+
+This mechanism is related to classical Pick--Nevanlinna criteria and, in the
+case of the Riemann xi function, to Lagarias's positivity criterion
+\cite{lagarias1999,lagarias2005}.  Suzuki develops related
+Nevanlinna-theoretic formulations \cite{suzuki2023}.  We do not claim new
+complex analysis or new evidence for the Riemann hypothesis.  Our objective
+is a precise formal theorem package in which local factorization, boundedness,
+canonical-product convergence, exceptional values, and logical assumptions
+are visible and mechanically checked.
+
+The development uses Lean 4 \cite{lean4} and Mathlib
+\cite{mathlib2020}.  It builds directly on Mathlib's formalization of zeta and
+$L$-functions, including the existing formal statement of RH, described by
+Loeffler and Stoll \cite{loefflerstoll2025}.  Our focus is different: the
+local logarithmic-derivative zero-exclusion mechanism, exact polynomial and
+canonical-product instances, and the interface from the strict xi statement
+back to Mathlib's RH definition.  A bounded search of Mathlib, the Archive of
+Formal Proofs, and nearby Lean projects located no earlier public Lean
+development combining these layers; we nevertheless make no claim of absolute
+priority among proof-assistant formalizations.
+
+The formalization contributes the following core layers.
+\begin{enumerate}
+  \item A general pole-probe theorem and an entire-function real-zero
+        criterion under natural global hypotheses.
+  \item Exact weak and strict polynomial characterizations, first without
+        symmetry in terms of the closed lower half-plane and then with
+        symmetry in terms of real-rootedness.
+  \item Arbitrary-index finite and infinite zero-series sign theorems, followed
+        by strict normalized and affine-exponential genus-one product criteria
+        whose analytic limit data are derived from minimal inverse-square
+        hypotheses.
+  \item An exact correspondence between zeros of the project's entire xi
+        function and the nontrivial zeta zeros in Mathlib, yielding a theorem
+        about Mathlib's literal \texttt{RiemannHypothesis}, rather than a
+        project-specific proxy, together with an unconditional strict
+        positivity-to-RH theorem.
+  \item An unconditional multiplicity-bearing canonical divisor for the xi
+        pullback and exact equality of each pullback-zero multiplicity with
+        that of the corresponding zeta zero.
+  \item A bridge from logarithmic occurrence-shell counts to inverse-square
+        distribution, an exact width-two shell-to-height injection, and an
+        explicit multiplicity-preserving equivalence between the canonical
+        height count and Mathlib's weighted zeta-zero count.
+  \item A direct rectangle/Backlund--Turing interface with an explicit
+        four-edge $\zeta'/\zeta$ integral, proved safe-height geometry, exact
+        slab support, and separate interfaces for the residue identity and
+        the $O(\log T)$ argument estimate; count identification and endpoint
+        multiplicities are no longer assumptions.
+  \item An actual-xi Jensen bridge: a canonical-occurrence injection into the
+        analytic divisor and a checked conversion from dyadic boundary growth
+        to $N(2^n)=O((n+1)2^n)$.
+  \item A fixed-geometric-rate $b<4$ summability theorem and an explicit
+        two-sided-decay-to-factorial Mellin bound for the actual theta kernel,
+        followed by a factorial-to-dyadic conversion that discharges the xi
+        boundary-growth premise unconditionally.
+  \item Exact analytic-order matching between the canonical occurrence product
+        and the xi pullback, now instantiated with the unconditional
+        inverse-square distribution, together with its indexed
+        logarithmic-derivative formula.
+  \item Generic entire quotient completion and global entire logarithms.
+        Cauchy rigidity, Borel--Caratheodory, and Poisson averaging turn
+        separate numerator and product growth into the needed one-sided bound
+        on $\log|Q|$.  A finite head and summable tail prove the product
+        characteristic estimate.
+  \item An assumption-free exact equivalence between Mathlib's
+        \texttt{RiemannHypothesis} and strict Lagarias positivity, together
+        with factorization by a constant times the canonical product and the
+        punctured
+        logarithmic-derivative expansion from which the reverse implication
+        is derived.
+  \item Explicit one-sided $O(r\log r)$ xi growth, a count-only
+        $O(r(\log r+1)^2)$ product bound, and an exact negation-paired
+        $O(r\log r)$ product refinement, with no unsupported finite-type
+        claim.
+  \item A generic centered completed-$L$-function/Hadamard-data interface,
+        its product closure and real-zero/strict-sign capstone, and
+        unconditional xi and completed-$\zeta^2$ instances.
+  \item Concrete quartet and quadratic-exponential obstruction theorems, plus
+        closure of analyticity, Schwarz symmetry, the weak sign law, and real
+        zero location under locally uniform Laguerre--P\'olya approximation.
+  \item Jensen-polynomial identities and derivative/shift hyperbolicity
+        closure, polynomial Rolle and finite interlacing consequences, an
+        unconditional derivative-companion polynomial Hermite--Biehler
+        theorem, and exhaustive entire interlacing, Hardy $H^2$, and de Branges
+        definitions and theorem interfaces, together with the assumption-free exact predicate
+        $\mathrm{RH}\Longleftrightarrow |E^\#|<|E|$ for
+        $E=\Xi+i\Xi'$.  The deep Jensen convergence/RH-hyperbolicity input,
+        general normalized $A+iB$ and entire interlacing theorems, and Hilbert
+        realization remain explicit inputs.
+\end{enumerate}
+
+All headline declarations are included in dedicated aggregate modules and
+checked with \texttt{\#print axioms}.  They depend only on
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; no
+project axiom or admitted proof occurs in the paper boundary.
+
+\section{The sign condition and totalized division}
+
+For a function $F:\C\to\C$, write
+\[
+  L_F(z)=\frac{F'(z)}{F(z)}.
+\]
+Lean's field division is total, so $F'(z)/F(z)$ has a formal value even when
+$F(z)=0$.  The mathematical statements in this paper therefore use the
+punctured condition
+\begin{equation}\label{eq:punctured-sign}
+  \operatorname{Im}z>0\ \wedge\ F(z)\neq0
+  \quad\Longrightarrow\quad
+  \operatorname{Im}L_F(z)\leq0.
+\end{equation}
+An internal predicate, \texttt{AntiHerglotzUHP}, records the same inequality
+for the totalized response.  A proved conversion lemma shows the two forms
+are equivalent because the totalized quotient is zero at a zero of $F$.
+The predicate is only a sign condition: analyticity is supplied separately,
+so we do not identify it by itself with the full analytic Herglotz class.
+The development also defines
+\texttt{StrictAntiHerglotzUHP}, replacing $\leq0$ by $<0$.  Strictness is
+not cosmetic: it excludes constant functions and is the form occurring in
+Lagarias's xi criterion.
+
+\section{Local pole exclusion}
+
+Let $\rho$ be a zero of a function analytic near $\rho$, and suppose the germ
+is not identically zero.  Mathlib's isolated-zero API yields a positive
+integer $m$, an analytic function $g$, and a neighborhood of $\rho$ on which
+\begin{equation}\label{eq:local-factor}
+  F(z)=(z-\rho)^m g(z),\qquad g(\rho)\neq0.
+\end{equation}
+Differentiating and cancelling away from $\rho$ gives
+\begin{equation}\label{eq:local-logder}
+  L_F(z)=\frac{m}{z-\rho}+\frac{g'(z)}{g(z)}.
+\end{equation}
+Continuity bounds the imaginary part of the background term $g'/g$ on a
+short vertical segment.  If $\operatorname{Im}\rho>0$, evaluate at
+$z=\rho-i\varepsilon$, with $0<\varepsilon<\operatorname{Im}\rho$.  The
+point remains in the upper half-plane and
+\[
+  \operatorname{Im}\frac{m}{-i\varepsilon}=\frac{m}{\varepsilon}.
+\]
+For sufficiently small $\varepsilon$ this positive principal part dominates
+the bounded background, contradicting \eqref{eq:punctured-sign}.
+
+\begin{theorem}[Upper-half-plane zero exclusion]\label{thm:entire-exclusion}
+Let $F:\C\to\C$ be analytic on all of $\C$ and nonzero at some point.  If
+\eqref{eq:punctured-sign} holds, then $F$ has no zero in $\Hplus$.
+\end{theorem}
+
+The global nontriviality assumption is used through the identity theorem: an
+entire function which is locally zero near any point would be zero everywhere.
+Thus the local nondegeneracy premise required for \eqref{eq:local-factor} is
+derived, rather than exposed in the public theorem.
+
+\begin{theorem}[Real-zero criterion]\label{thm:entire-real}
+Under the assumptions of Theorem~\ref{thm:entire-exclusion}, suppose also
+that
+\[
+  F(\overline z)=\overline{F(z)}\qquad(z\in\C).
+\]
+Then every zero of $F$ is real.
+\end{theorem}
+
+Indeed, the first theorem rules out upper zeros.  A lower zero would produce
+an upper zero after conjugation.
+
+\section{The exact polynomial theorem}
+
+The one-sided theorem has a sharper finite-dimensional converse.  If
+$p\in\C[X]$ is nonzero, Mathlib's splitting theorem gives, away from the
+roots,
+\begin{equation}\label{eq:poly-cloud}
+  \frac{p'(z)}{p(z)}=\sum_{\rho\in\operatorname{roots}(p)}
+    \frac{1}{z-\rho},
+\end{equation}
+with multiplicities.  For $z=x+iy$ and $\rho=a+ib$,
+\[
+  \operatorname{Im}\frac{1}{z-\rho}
+    =-\frac{y-b}{|z-\rho|^2}.
+\]
+Thus a root satisfying $\operatorname{Im}\rho\leq0$ contributes a
+nonpositive quantity whenever $\operatorname{Im}z>0$.
+
+\begin{theorem}[Polynomial half-plane characterization]
+For every nonzero $p\in\C[X]$, the following are equivalent.
+\begin{enumerate}
+  \item $\operatorname{Im}(p'(z)/p(z))\leq0$ whenever
+        $\operatorname{Im}z>0$ and $p(z)\neq0$.
+  \item Every root $\rho$ of $p$ satisfies $\operatorname{Im}\rho\leq0$.
+\end{enumerate}
+\end{theorem}
+
+The forward implication is the local pole-exclusion argument.  The reverse
+implication sums the finite inequalities in \eqref{eq:poly-cloud}.  No
+conjugation symmetry is used.
+
+Because every residue contribution is in fact strictly negative, the
+formalization also proves the following exact refinement.
+
+\begin{theorem}[Strict polynomial characterization]
+For every nonzero $p\in\C[X]$, the condition
+\[
+  \operatorname{Im}\frac{p'(z)}{p(z)}<0
+  \qquad(\operatorname{Im}z>0)
+\]
+is equivalent to $\deg p>0$ and every root of $p$ lying in the closed lower
+half-plane.
+\end{theorem}
+
+The positive-degree condition is necessary and is present in the Lean type:
+the logarithmic derivative of a nonzero constant polynomial is identically
+zero.  This edge case is also locked by a regression theorem.
+
+\begin{theorem}[Schwarz-symmetric polynomial characterization]
+If, in addition,
+$p(\overline z)=\overline{p(z)}$ for every $z$, then the sign condition is
+equivalent to every root of $p$ being real.  In the strict form, the exact
+right-hand side is positive degree together with real-rootedness.
+\end{theorem}
+
+The symmetry assumption is necessary for the real-rooted conclusion.  The
+polynomial $p(z)=z+i$ satisfies the sign condition, but its root is $-i$.
+Conversely, $p(z)=z-i$ fails the sign condition because it has an upper root.
+
+\section{Normalized genus-one products}
+
+Let $(x_n)_{n\geq0}$ be a sequence of nonzero real numbers.  Put
+\[
+  E_1(w)=(1-w)e^w,
+  \qquad
+  P(z)=\prod_{n=0}^{\infty}E_1(z/x_n).
+\]
+The public Lean data contains only nonzero zero locations and summability of
+$|x_n|^{-2}$.  A new lemma derives eventual escape of $|x_n|$ from every
+fixed bound: summability forces $|x_n|^{-2}\to0$ along the cofinite filter,
+and nonvanishing converts this to $|x_n|\to\infty$.  From these minimal data
+the development constructs the standard \texttt{Finset.range} exhaustion and
+proves locally uniform convergence on the full plane.
+
+It then proves differentiability of the limit and passage of the finite
+logarithmic derivatives to the series
+\begin{equation}\label{eq:hadamard-logder}
+  \frac{P'(z)}{P(z)}
+    =\sum_{n=0}^{\infty}
+      \left(\frac{1}{z-x_n}+\frac{1}{x_n}\right)
+\end{equation}
+away from the indexed zeros.  The regularizing term $1/x_n$ is real.  Every
+residue has strictly negative imaginary part in $\Hplus$.  Strict inequalities
+do not in general survive a limit, so the Lean proof keeps the zeroth residue
+as a fixed negative upper bound for every nonempty partial sum.  That uniform
+bound passes to the limit and retains strictness.
+
+The sign argument itself does not require a sequential product.  For an
+arbitrary index type $I$, the formalization takes the directed limit over
+finite subsets of $I$. Every finite regularized sum has nonpositive imaginary
+part. If $I$ is nonempty, choose one index $i_0$; all sufficiently large
+finite subsets contain $i_0$, and its residue supplies the same fixed strict
+upper bound. Thus the regularized series is strictly negative without assuming
+that the divisor is infinite or choosing an artificial enumeration by
+$\mathbb N$. The subsequent product-convergence theorem remains stated for
+the natural-number specialization.
+
+\begin{theorem}[Strict genus-one real-zero sign theorem]
+Under the nonzero and inverse-square-summability hypotheses above, the
+normalized canonical product $P$ satisfies
+\[
+  \operatorname{Im}\frac{P'(z)}{P(z)}<0
+  \qquad(\operatorname{Im}z>0).
+\]
+Eventual escape, the logarithmic-derivative identity
+\eqref{eq:hadamard-logder}, locally uniform convergence, and the derivative
+limit are conclusions of the formal development, not input assumptions.
+\end{theorem}
+
+The formalization then treats the classical affine prefactor
+\[
+  G(z)=C e^{a+bz}P(z),\qquad C\neq0.
+\]
+Its logarithmic derivative is $b+P'/P$.  Rather than assume
+$\operatorname{Im}b=0$, the formalization proves it from Schwarz reflection:
+the normalized product has logarithmic derivative zero at the origin, so the
+full response there is $b$ and must be real.  More generally, put
+\[
+  G_m(z)=z^m C e^{a+bz}P(z),\qquad m\in\mathbb N.
+\]
+Away from the origin its additional response is $m/z$, whose imaginary part
+is nonpositive in $\Hplus$.  Schwarz reflection of $G_m$ still forces the
+slope to be real: cancel $z^m$ off the origin and fill the puncture by
+continuity.
+
+\begin{theorem}[Exact affine genus-one criterion with origin multiplicity]
+For this theorem, allow $(x_n)_{n\geq0}$ to be complex and define $P$ and $G_m$
+by the same formulas.  Assume $C\neq0$, every $x_n$ is nonzero,
+$\sum_n |x_n|^{-2}<\infty$, and $G_m$ satisfies Schwarz reflection.  Then
+\[
+  \operatorname{Im}\frac{G_m'(z)}{G_m(z)}<0
+  \quad(z\in\Hplus)
+\]
+if and only if every zero of $G_m$ is real.  No independent real-slope or
+central-nonvanishing hypothesis occurs.
+\end{theorem}
+
+The restriction to an affine exponential is essential.  An arbitrary entire
+function with the same zeros may have a prefactor such as $e^{z^2}$, whose
+logarithmic derivative $2z$ has positive imaginary part in the upper
+half-plane.  The result is therefore not presented as a characterization of
+arbitrary real entire functions or of the full Laguerre--Polya class.
+
+\section{Exact bridge to Mathlib's Riemann hypothesis}
+
+The project defines an entire function using Mathlib's pole-subtracted
+completed zeta function:
+\[
+  \xi_{\mathrm{ent}}(s)
+    =\frac12 s(s-1)\Lambda_0(s)+\frac12.
+\]
+Away from the Gamma-pole pullbacks and from $s=1$, this agrees with the
+textbook expression
+\[
+  \frac12s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s).
+\]
+Formal equality at regular points alone is insufficient for a zero-set
+theorem because Lean's Gamma and division operations have totalized values at
+exceptional inputs.  The bridge proves the exceptions explicitly.
+
+Thus $\xi_{\mathrm{ent}}$ is the entire continuation of the classical Riemann
+xi function in its standard normalization, not merely an analogous function
+with a convenient zero set.
+
+At $s=0$ and $s=1$, $\xi_{\mathrm{ent}}(s)=1/2$.  If
+$s=-2(n+1)$ is a trivial zeta zero, the functional equation moves the xi
+value to $1-s=2n+3$, where $\operatorname{Re}(1-s)>1$; zeta and all other
+factors are nonzero there.  Hence trivial zeta zeros are not zeros of the
+entire xi function.
+
+Define
+\[
+  \operatorname{NTZero}(s)\iff
+  \zeta(s)=0\ \wedge\
+  s\neq-2(n+1)\text{ for every }n\in\mathbb{N}\ \wedge\ s\neq1.
+\]
+
+\begin{theorem}[Exact zero correspondence]\label{thm:xi-zeta}
+For every $s\in\C$,
+\[
+  \xi_{\mathrm{ent}}(s)=0
+  \quad\Longleftrightarrow\quad
+  \operatorname{NTZero}(s).
+\]
+\end{theorem}
+
+This predicate matches the hypotheses appearing in Mathlib's definition
+\texttt{RiemannHypothesis}.  Consequently the formalization obtains the exact
+equivalences
+\begin{align*}
+  \texttt{RiemannHypothesis}
+  &\Longleftrightarrow
+    \forall s,\ \xi_{\mathrm{ent}}(s)=0
+      \Longrightarrow \operatorname{Re}s=\tfrac12,\\
+  &\Longleftrightarrow
+    \forall z,\ \Xi(z)=0\Longrightarrow\operatorname{Im}z=0,
+\end{align*}
+where $\Xi(z)=\xi_{\mathrm{ent}}(1/2+iz)$.  The reverse pullback uses
+$z=-i(s-1/2)$ and is proved explicitly.
+
+We formalize Lagarias's strict right-half-plane predicate in punctured form:
+\begin{equation}\label{eq:lagarias}
+  \operatorname{Re}s>\tfrac12
+  \Longrightarrow
+  \xi_{\mathrm{ent}}(s)\neq0
+  \quad\text{and}\quad
+  \operatorname{Re}\frac{\xi_{\mathrm{ent}}'(s)}
+                           {\xi_{\mathrm{ent}}(s)}>0.
+\end{equation}
+The explicit nonvanishing clause avoids any dependence of the public
+statement on totalized division.  It is nevertheless proved equivalent to
+the shorter strict-positivity statement, because a zero denominator would
+make the totalized quotient zero.
+
+Differentiating the already formalized functional equation gives
+\[
+  \xi_{\mathrm{ent}}'(1-s)=-\xi_{\mathrm{ent}}'(s).
+\]
+Together with the pullback chain rule, this proves that
+\eqref{eq:lagarias} is exactly equivalent to
+\[
+  \operatorname{Im}\frac{\Xi'(z)}{\Xi(z)}<0
+  \qquad(z\in\Hplus).
+\]
+The local entire-function theorem and Theorem~\ref{thm:xi-zeta} therefore
+give the unconditional checked implication
+\[
+  \text{Lagarias positivity}\Longrightarrow
+  \texttt{RiemannHypothesis}.
+\]
+
+Before imposing any global product theorem, the formalization constructs the
+actual analytic divisor. Put
+\[
+  Z_\Xi^*=\{\rho\in\C:\Xi(\rho)=0,\ \rho\neq0\},
+  \qquad
+  m_0=\operatorname{ord}_0\Xi,
+\]
+and define the occurrence type
+\[
+  \mathcal D_\Xi=
+    \sum_{\rho\in Z_\Xi^*}\operatorname{Fin}(\operatorname{ord}_\rho\Xi).
+\]
+The second coordinate repeats each location exactly according to its analytic
+order; it does not assume simple zeros or choose a natural-number enumeration.
+
+\begin{theorem}[Canonical analytic-order divisor]
+The analytic order of $\Xi$ is finite at every point. The origin multiplicity
+$m_0$ equals its analytic order and is nonzero exactly when $\Xi(0)=0$. Every
+nonzero zero occurs in $\mathcal D_\Xi$, and the fiber above
+$\rho\in Z_\Xi^*$ has cardinality exactly $\operatorname{ord}_\rho\Xi$.
+Moreover, the occurrence locations are norm-proper and countable.
+\end{theorem}
+
+This theorem discharges the local multiplicity, exhaustion, local-finiteness,
+and countability questions unconditionally.  The local multiplicity is also
+connected exactly to Mathlib's zeta function.
+
+\begin{theorem}[Exact xi--zeta multiplicity bridge]
+If $\Xi(z)=0$, then
+\[
+  \operatorname{ord}_z\Xi
+    =\operatorname{ord}_{1/2+iz}\zeta.
+\]
+Consequently the fiber of $\mathcal D_\Xi$ over a nonzero zero $z$ has
+cardinality $\operatorname{ord}_{1/2+iz}\zeta$.
+\end{theorem}
+
+The proof first shows, at every zero $s$ of $\xi_{\mathrm{ent}}$, that the
+polynomial and gamma factors relating $\xi_{\mathrm{ent}}$ to $\zeta$ form a
+nonvanishing analytic unit.  Analytic order is therefore unchanged.  The
+affine pullback $z\mapsto1/2+iz$ also preserves analytic order, giving the
+displayed identity without a simplicity assumption.  This is the exact local
+fact needed to compare the occurrence divisor with a classical
+multiplicity-weighted zeta count.
+
+The canonical product requires the genuinely global estimate
+\begin{equation}\label{eq:canonical-invsq}
+  \sum_{i\in\mathcal D_\Xi}|\rho_i|^{-2}<\infty.
+\end{equation}
+Norm-properness then gives eventual escape automatically.  The next two
+subsections develop independent Backlund--Turing and Jensen interfaces for
+this estimate; the theta/Mellin specialization of the Jensen route proves it
+unconditionally for the actual xi divisor.
+
+Given \eqref{eq:canonical-invsq}, define the occurrence-indexed canonical
+product
+\[
+  G_\Xi(z)=z^{m_0}\prod_{i\in\mathcal D_\Xi}
+       E_1(z/\rho_i),
+  \qquad E_1(w)=(1-w)e^w.
+\]
+
+\begin{theorem}[Exact canonical-product divisor]
+Assume \eqref{eq:canonical-invsq}.  Then $G_\Xi$ is entire and
+\[
+  \operatorname{ord}_zG_\Xi=\operatorname{ord}_z\Xi
+  \qquad(z\in\C).
+\]
+At every point avoiding the occurrence locations, the logarithmic derivative
+of the infinite-product factor is
+\[
+  \frac{d}{dz}\log\!\left(\prod_{i\in\mathcal D_\Xi}
+    E_1(z/\rho_i)\right)
+  =\sum_{i\in\mathcal D_\Xi}
+     \left(\frac1{z-\rho_i}+\frac1{\rho_i}\right).
+\]
+\end{theorem}
+
+The multiplicity proof splits the index type into the finite fiber above $z$
+and its complement.  This split is carried out with the monoid-safe infinite
+product theorem: cancellation in a multiplicative group would be invalid over
+$\C$, where a factor can be zero.  The finite fiber contributes exactly its
+cardinality, the complement is nonzero at $z$, and the origin monomial handles
+$z=0$ separately.  Thus product-divisor matching is no longer an independent
+xi-specific hypothesis.
+
+\subsection{A multiplicity-aware Backlund--Turing route}
+
+For $n\in\mathbb N$, let
+\[
+  A_n=\{i\in\mathcal D_\Xi:\lceil|\rho_i|\rceil=n\},
+  \qquad c_n=\#A_n,
+  \qquad M_n=\sum_{i\in A_n}|\rho_i|^{-2}.
+\]
+Norm-properness makes every $A_n$ finite.  If $n\geq2$ and $i\in A_n$,
+then $n-1<|\rho_i|$, and hence
+\begin{equation}\label{eq:shell-mass-bound}
+  0\leq M_n\leq \frac{c_n}{(n-1)^2}.
+\end{equation}
+
+\begin{theorem}[Occurrence-shell bound implies canonical distribution]
+\label{thm:backlund-shell}
+Suppose that there are $n_0\geq2$ and $C,C_0\in\R$ such that
+\[
+  c_n\leq C\log n+C_0\qquad(n\geq n_0).
+\]
+Then \eqref{eq:canonical-invsq} holds, with every zero counted according to
+its analytic multiplicity.  Equivalently, this data constructs the Lean
+package \texttt{EntireXiPullbackCanonicalZeroDistribution}.
+\end{theorem}
+
+Indeed, \eqref{eq:shell-mass-bound} is dominated by a constant linear
+combination of $\log n/(n-1)^2$ and $1/(n-1)^2$; both series converge, and
+the finitely many shells below $n_0$ are harmless.  A fiberwise summation
+theorem then identifies the sum of the shell masses with the sum over
+$\mathcal D_\Xi$.  The occurrence type is essential here: a bound for the
+number of distinct zero values would not control unknown multiplicities.
+
+The reduction layer first formalizes a general quantitative adapter.  Let
+$T_0,w\in\mathbb N$, with $2\pi\leq T_0$ and $w>0$, and let $C,D\geq0$.
+Assume, for $T\geq T_0$, that
+\begin{equation}\label{eq:turing-height-data}
+  N(T)=N_0(T)+S(T),
+  \qquad |S(T)|\leq C\log T+D,
+\end{equation}
+and assume the explicit multiplicity-aware comparison
+\begin{equation}\label{eq:shell-to-slab}
+  c_n\leq 2\bigl(N(n)-N(n-w)\bigr)
+  \qquad(n\geq T_0+w).
+\end{equation}
+Using $N_0'=\rho$, monotonicity of the smooth density, and
+$\rho(n)\leq(2\pi)^{-1}\log n$, the checked adapter gives
+\[
+  c_n\leq
+  2\left(\frac{w}{2\pi}+2C\right)\log n+4D.
+\]
+Thus \eqref{eq:turing-height-data} and \eqref{eq:shell-to-slab} imply the
+hypothesis of Theorem~\ref{thm:backlund-shell}, and consequently the canonical
+inverse-square distribution.
+
+For the actual canonical divisor, the comparison
+\eqref{eq:shell-to-slab} is now derived.  Define the exact positive-height
+count
+\[
+  N_\Xi^+(T)=\#\{i\in\mathcal D_\Xi:
+     0<\operatorname{Re}\rho_i\leq T\}.
+\]
+Norm-properness makes this set finite for every real $T$.  Every zero $s$ of
+$\xi_{\mathrm{ent}}$ lies in $0<\operatorname{Re}s<1$, hence every pullback
+zero satisfies $|\operatorname{Im}\rho|<1/2$.  It follows that an occurrence
+in shell $n\geq2$ obeys
+$n-2<|\operatorname{Re}\rho|\leq n$.  If its real part is positive, retain
+the occurrence; otherwise apply the exact multiplicity-preserving negation
+equivalence.  Recording the choice of sign gives an injection into two copies
+of the same positive-height slab.
+
+\begin{theorem}[Exact canonical shell-to-height geometry]
+For every $n\geq2$,
+\begin{equation}\label{eq:canonical-shell-to-height}
+  c_n\leq
+  2\bigl(N_\Xi^+(n)-N_\Xi^+(n-2)\bigr).
+\end{equation}
+\end{theorem}
+
+The count-identification step is now also a theorem.  Let
+\[
+ N_\zeta(T)=
+ \sum_{\substack{\zeta(s)=0,\ 0<\operatorname{Re}s<1\\
+                   0<\operatorname{Im}s\leq T}}
+       \operatorname{ord}_s\zeta,
+\]
+where the set is Mathlib's set of nontrivial zeta zeros; finiteness follows
+from its compact intersection theorem.  The affine map
+$\rho\mapsto\tfrac12+i\rho$, together with the local order theorem, lifts to
+an equivalence of occurrence types.
+
+\begin{theorem}[Canonical count equals the weighted zeta count]
+For every real $T$,
+\[
+  N_\Xi^+(T)=N_\zeta(T).
+\]
+The equality preserves every unit of analytic multiplicity and the upper
+endpoint $\operatorname{Im}s=T$.
+\end{theorem}
+
+Consequently we define the concrete remainder
+\[
+  S_\zeta(T)=N_\zeta(T)-N_0(T)
+\]
+rather than carrying an abstract equation $N=N_0+S$.  The corresponding Lean
+structure contains only explicit tail
+constants and the estimate
+\[
+  |S_\zeta(T)|\leq C\log T+D.
+\]
+It automatically constructs the canonical height, shell, and inverse-square
+distribution packages.
+
+The direct contour front end is now formalized far enough to state its
+remaining mathematics without a placeholder count.  For
+$R=[a,b]\times[u,v]$, with the positive orientation fixed on all four edges,
+define
+\[
+ I_R=\int_{\partial R}\frac{\zeta'(s)}{\zeta(s)}\,ds
+\]
+as the sum of four explicit interval integrals.  Every positive open height
+interval contains a height avoiding the actual nontrivial zeta divisor.  If
+$a<0<1<b$, $0<u<v$, and both horizontal heights are good, the boundary
+contains neither a nontrivial zero nor the pole at $1$; moreover, interior
+nontrivial zeros are exactly those in the half-open slab $u<\operatorname{Im}s
+\leq v$.
+
+The structure \texttt{ZetaRectangle.ArgumentPrincipleFormula} then requires
+an integer $k$ together with both
+\[
+ I_R=2\pi i k
+ \qquad\text{and}\qquad
+ k=N_\zeta(v)-N_\zeta(u).
+\]
+The first equality refers to the fixed integral above, so the interface cannot
+be inhabited merely by defining $k$ to be the desired count.  From such a
+rectangle formula Lean proves
+\[
+ I_R=2\pi i\bigl(N_\Xi^+(v)-N_\Xi^+(u)\bigr).
+\]
+Given the two uninhabited standard-rectangle inputs---a residue formula tied
+to the fixed contour and a Backlund bound for that same four-edge term---Lean
+constructs the concrete remainder package and hence the canonical zero
+distribution.  Proof irrelevance then identifies this output with the
+unconditional theta--Mellin/Jensen output on the same fixed occurrence divisor.
+
+The finite-principal-part part of the first step is now closed: Lean proves
+the exact rectangle integral for arbitrary finite pole sums and specializes it
+to the multiplicity-bearing zeta-slab principal part.  It also proves a single
+height-independent von-Mangoldt-series bound on the right edge
+$\operatorname{Re}s=2$.  Two analytic tasks remain: prove that the actual
+$\zeta'/\zeta$ differs from the slab principal part by a holomorphic remainder
+through the enclosed zeros while handling the zeta pole and endpoints, and
+derive the complete four-edge $O(\log T)$ Backlund estimate.  Pinned Mathlib
+does not yet package the required meromorphic rectangle argument principle or
+the remaining cancellation.  The shorter Jensen route therefore remains the
+unconditional route used by the headline equivalence.
+
+\subsection{A Jensen-compatible cumulative dyadic route}
+
+Exact Backlund--Turing increments are stronger than necessary for
+\eqref{eq:canonical-invsq}.  Define the cumulative multiplicity count
+\[
+  B_n=\#\{i\in\mathcal D_\Xi:|\rho_i|\leq2^n\}.
+\]
+
+\begin{theorem}[Cumulative dyadic count implies canonical distribution]
+Suppose that for some explicit $n_0,C,C_0$, with $C,C_0\geq0$,
+\[
+  B_n\leq C(n+1)2^n+C_0\qquad(n\geq n_0).
+\]
+Then \eqref{eq:canonical-invsq} holds.
+\end{theorem}
+
+The proof assigns an occurrence to
+$\operatorname{clog}_2\lceil|\rho_i|\rceil$.  In positive bin $n$ its norm is
+strictly greater than $2^{n-1}$, while the number of indices in the bin is at
+most $B_n$.  Its inverse-square mass is therefore bounded by an explicit
+linear combination of $(n+1)2^{-n}$ and $4^{-n}$, both summable.  A generic
+finite-fiber regrouping theorem then recovers the sum over all occurrences.
+
+The Jensen handoff is now instantiated for the actual xi pullback.  We center
+at
+\[
+  c=i/2,
+  \qquad \Xi(c)=1/2,
+\]
+and use inner radius $r_n=2^n+1$ and outer radius $2r_n$.  The displacement of
+$c$ ensures that the origin-centered ball of radius $2^n$ lies in the inner
+ball.  The formal occurrence type has one index for each unit of analytic
+multiplicity, whereas Mathlib's Jensen theorem sums an analytic divisor.  We
+therefore construct an explicit injection
+\[
+ \{i\in\mathcal D_\Xi:|\rho_i|\leq2^n\}
+ \hookrightarrow
+ \sum_{z\in\operatorname{supp}D_n}\operatorname{Fin}(D_n(z)),
+\]
+and prove that the target cardinal is exactly the divisor sum.
+
+\begin{theorem}[Actual-xi boundary growth implies canonical distribution]
+Suppose $A,A_0\geq0$ and, for all sufficiently large $n$ and every
+$z\in\partial B(c,2r_n)$,
+\begin{equation}\label{eq:xi-dyadic-boundary}
+  \lVert\Xi(z)\rVert\leq
+ \exp\!\left(A(n+1)2^n+A_0\right).
+\end{equation}
+Then
+\[
+ B_n\leq \frac{A}{\log2}(n+1)2^n+\frac{A_0}{\log2}+1,
+\]
+and the canonical inverse-square distribution \eqref{eq:canonical-invsq}
+holds.
+\end{theorem}
+
+The constants come directly from Jensen: the radius ratio is $2$ and the
+center contributes $-\log|\Xi(c)|=\log2$.  No zero-count hypothesis occurs in
+this theorem.  A second checked interface assumes only
+\[
+ \log\lVert\Xi(z)\rVert\leq A b^n+A_0,
+ \qquad 0\leq b<4,
+\]
+on the same circles.  It gives a cumulative $O(b^n)$ count and a summable
+inverse-square shell majorant.  The fixed gap $b<4$ matters: a bare
+$o(4^n)$ count can still contribute shell mass comparable with $1/n$, so
+little-oh of quadratic growth alone is not a valid summability premise.
+
+\subsection{A factorial envelope from the Mellin representation}
+
+We discharge \eqref{eq:xi-dyadic-boundary} from the theta-kernel Mellin
+representation of \texttt{completedRiemannZeta}\ensuremath{_0}.  First we isolate its
+quantitative core in a generic lemma.  Let $f:\R\to\C$ satisfy, for
+$x\geq1$ and $0<x\leq1$,
+\[
+ \lVert f(x)\rVert\leq A e^{-px},
+ \qquad
+ \lVert f(x)\rVert\leq A x^{-k}e^{-p/x},
+ \qquad p>0.
+\]
+If $m\in\mathbb N$ dominates the two real powers contributed by a Mellin
+parameter $s$, the formalized estimate is
+\begin{equation}\label{eq:mellin-factorial}
+ \left\lVert\int_0^\infty x^{s-1}f(x)\,dx\right\rVert
+ \leq 2A\,p^{-(m+1)}m!.
+\end{equation}
+The upper tail is dominated by the gamma integral
+$\int_0^\infty x^m e^{-px}dx=p^{-(m+1)}m!$.  For the lower tail, the
+substitution $x\mapsto x^{-1}$ produces exactly the same integral.  Both the
+integrability statements and the equality of the inverted integral are
+machine checked.
+
+For the concrete kernel
+\[
+ f_\theta=(\texttt{hurwitzEvenFEPair }0).\texttt{f\_modif},
+\]
+we prove $f_\theta(x)=\theta(x)-1$ for $x>1$, $f_\theta(1)=0$, and the exact
+self-dual identity
+\[
+ f_\theta(1/x)=x^{1/2}f_\theta(x).
+\]
+Mathlib's eventual exponential estimate is extended to every $x\geq1$ by
+taking a maximum of the exponentially weighted kernel on the omitted compact
+interval.  Inversion gives
+$|f_\theta(x)|\leq A x^{-1/2}e^{-p/x}$ on $(0,1]$, so the concrete
+\texttt{MellinTwoSidedExponentialDecay} structure and its factorial corollary
+are unconditional.
+
+For a point $z$ on the $n$th Jensen circle, $n\geq1$, the formal geometry
+gives $|z|\leq N=4\cdot2^n$.  Applying the Mellin estimate with this natural
+index bounds the completed zeta factor by $A B^{N+1}N!$.  The quadratic xi
+prefactor is absorbed by shifting to $J=N+2$, and a separate elementary
+theorem proves, for explicit nonnegative $C,B$ and fixed $K$,
+\[
+  C B^{J+1}J!
+  \leq \exp\!\left(A(C,B,K)(n+1)2^n\right)
+  \quad\text{whenever }J\leq K2^n+K.
+\]
+This produces an inhabitant of
+\texttt{EntireXiPullbackDyadicBoundaryGrowthData} for the actual xi pullback.
+Composing with the Jensen theorem gives the unconditional declaration
+\begin{center}
+{\footnotesize
+\texttt{entireXiPullbackCanonicalZeroDistributionFromTheta}:\\
+\texttt{EntireXiPullbackCanonicalZeroDistribution}.}
+\end{center}
+Thus the count, local finiteness, and inverse-square summability side of the
+canonical product no longer appears among the hypotheses of the final
+criterion.
+
+\subsection{Quotient completion and growth rigidity}
+
+Zero counting addresses only \eqref{eq:canonical-invsq}; it cannot determine
+an entire function from its divisor.  The formalization now isolates the
+generic analytic handoff needed after a canonical product has been built.
+
+\begin{theorem}[Entire quotient completion]
+Let $f,g:\C\to\C$ be entire.  Suppose
+\[
+  \operatorname{ord}_z f=\operatorname{ord}_z g
+  \quad\text{and}\quad
+  \operatorname{ord}_z f<\infty
+  \qquad(z\in\C).
+\]
+There is a canonical completion $Q$ of the totalized quotient $f/g$ such that
+$Q$ is entire and nowhere zero, and $Q(z)=f(z)/g(z)$ whenever $g(z)\neq0$.
+Moreover there is an entire $h$ with $e^{h(z)}=Q(z)$ for every $z$.
+\end{theorem}
+
+At a common zero, Lean's pointwise quotient has the artificial value zero.
+The construction replaces those values by the meromorphic normal form; equal
+finite analytic orders make its order zero everywhere.  The global logarithm
+does not select pointwise branches of $\log$.  Instead it takes a primitive of
+$Q'/Q$, normalized at the origin, and proves by differentiation that
+$e^h/Q$ is constant.
+
+The growth step is also formalized independently of xi.
+
+\begin{theorem}[Moving-center Cauchy rigidity]
+If an entire function $u$ satisfies $\lVert u(z)\rVert=o(\lVert z\rVert)$,
+then $u$ is constant.  If it satisfies
+$\lVert u(z)\rVert=o(\lVert z\rVert^2)$, then $u$ is affine.
+\end{theorem}
+
+The proof applies the first- or second-derivative Cauchy estimate on a circle
+centered at an arbitrary point, with radius large enough that the whole circle
+lies in the asymptotic region.  Applying the preceding canonical-product
+theorem, the completed quotient $\Xi/G_\Xi$ has an entire
+logarithm $h$; a subquadratic bound on $h$ would force
+$\Xi/G_\Xi=e^{a+bz}$.
+
+We sharpen this with Borel--Caratheodory.  For an entire $h$, a one-sided
+upper estimate
+\[
+  \operatorname{Re}h(z)\leq C_\varepsilon+
+      \varepsilon|z|^2
+\]
+on a larger disk controls the full norm of $h$ on a smaller disk.  If
+$e^h=Q$, then $\operatorname{Re}h=\log|Q|$.  Hence no bound for
+$\operatorname{Im}h$, no lower bound for $Q$, and no growth estimate for
+$Q^{-1}$ is required.
+
+This handoff is instantiated for the canonical xi divisor rather than left as
+a generic recipe.  For every proof $H$ of \eqref{eq:canonical-invsq}, the
+artifact defines the completed quotient $Q_H$, proves it entire and nowhere
+zero, and fixes a global entire logarithm $h_H$ with $e^{h_H}=Q_H$.
+It also exposes a witness-oriented version: any specifically constructed
+entire logarithm may be supplied directly.  Two differentiable logarithms
+with the same exponential are proved to differ by a constant, and the artifact
+proves that constant shifts preserve subquadratic growth, so the two interfaces
+are equivalent for this purpose.
+
+\begin{theorem}[One-sided canonical quotient-growth criterion]
+Suppose \eqref{eq:canonical-invsq} holds and, for every $\varepsilon>0$,
+there is $C_\varepsilon\geq0$ such that
+\begin{equation}\label{eq:quotient-log-upper}
+  \log\lVert Q_H(z)\rVert
+    \leq C_\varepsilon+\varepsilon\lVert z\rVert^2
+  \qquad(z\in\C).
+\end{equation}
+Then $h_H(z)=a+bz$, the identity
+$\Xi=e^{a+bz}G_\Xi$ holds globally, and the canonical punctured response
+\eqref{eq:canonical-response} follows.  Consequently
+\[
+  \texttt{RiemannHypothesis}
+  \quad\Longleftrightarrow\quad
+  \text{Lagarias positivity \eqref{eq:lagarias}}.
+\]
+\end{theorem}
+
+Thus the quotient, its removable values, its nonvanishing, its logarithm, the
+affine reduction, and the passage to the response criterion are checked.  The
+inverse-square distribution is supplied unconditionally by the theta/Jensen
+construction above.  An at-infinity version of
+\eqref{eq:quotient-log-upper} is also checked: continuity of the fixed entire
+logarithm absorbs the omitted compact disk.  Ordinary finite exponential type
+for $Q_H$ is more than sufficient.
+
+We also avoid estimating the quotient pointwise.  Write $m(r,f)$ and $T(r,f)$
+for Nevanlinna proximity and characteristic.  The formal First Main Theorem
+gives the required reciprocal-denominator control up to a fixed constant.
+The Lean log-norm predicate is deliberately one-sided: for every
+$\varepsilon>0$ the following upper estimates hold outside sufficiently large
+disks,
+\[
+ \log|\Xi(z)|\leq\varepsilon|z|^2
+ \quad\text{and}\quad
+ T(r,G_\Xi)\leq\varepsilon r^2.
+\]
+The corresponding one-sided subquadratic estimate follows for $m(r,Q_H)$.
+Poisson's formula for the real part of the entire
+logarithm $h_H$ on the circle of radius $2|z|$ upgrades this average estimate
+to \eqref{eq:quotient-log-upper}; the formal proof bounds the Poisson kernel
+between $0$ and $3$.  This is the point at which Nevanlinna theory materially
+improves the interface: common zeros and very small denominator values do not
+create a pointwise lower-bound obligation.
+
+Here Lean uses the totalized real logarithm, so $\log 0=0$.  This convention is
+harmless for these upper estimates at zeros, and no lower estimate is inferred
+from it.
+
+The first displayed estimate is not retained as a hypothesis.  Given a point
+$z$, we choose a dyadic Jensen disk containing it and apply maximum modulus to
+the already-proved boundary envelope.  After division by $|z|^2$, the terms
+$(n+1)/2^n$ and $4^{-n}$ tend to zero.  This proves the unconditional Lean
+declaration
+\[
+ \texttt{entireXiPullback\_hasSubquadraticLogNormGrowthAtInfinity}.
+\]
+
+The same maximum-modulus argument is retained quantitatively rather than
+discarded into little-oh notation.  If the dyadic boundary data have constants
+$A,A_0$ and begin at level $n_0$, set
+\[
+ C=A\left(\frac1{\log2}+1\right),\qquad R=2^{n_0}.
+\]
+Then the checked declaration
+\texttt{entireXiPullback\_orderOneLogNormUpperGrowthData} gives, for
+$\lVert z\rVert\geq R$,
+\begin{equation}\label{eq:xi-order-one-upper}
+ \log\lVert\Xi(z)\rVert
+ \leq C\lVert z\rVert(\log\lVert z\rVert+1)+A_0.
+\end{equation}
+This is the standard order-at-most-one logarithmic scale.  Since the extra
+$\log r$ has not been removed, the theorem deliberately does not assert
+finite exponential type or a sharp indicator.
+
+The second estimate is also derived from the canonical distribution rather
+than assumed.  For any finite set $F\subset\mathcal D_\Xi$, the formalized
+factor bounds give
+\[
+ \left\lVert\prod_i E_1(z/\rho_i)\right\rVert
+ \leq
+ \exp\!\left(
+   \sum_{i\in F}\frac{2|z|}{|\rho_i|}
+   +4|z|^2\sum_{i\notin F}|\rho_i|^{-2}
+ \right).
+\]
+Given $\varepsilon>0$, summability chooses $F$ so the tail coefficient is
+less than $\varepsilon/2$; the finite head and the origin monomial are linear
+or logarithmic in $|z|$ and are absorbed beyond a fixed radius.  Thus, outside
+a sufficiently large disk,
+\[
+ \log|G_\Xi(z)|\leq\varepsilon|z|^2.
+\]
+Because $G_\Xi$ is entire, its pole-counting term vanishes, so proximity and
+Nevanlinna characteristic agree.  This proves
+\[
+ \texttt{entireXiPullbackCanonicalProduct\_characteristic\_}
+ \texttt{subquadraticAtInfinity}.
+\]
+
+The cumulative dyadic count also yields a substantially sharper quantitative
+product theorem.  For generic count data $H$ with constants $C,C_0$ and
+threshold $n_0$, let
+\[
+ A_{\rm low}=
+ \sum_{\operatorname{bin}(\rho)<\max(1,n_0)}|\rho|^{-1}.
+\]
+This is a finite exact sum; the cumulative count cannot bound it uniformly
+because a low zero may lie arbitrarily close to the origin.  For
+$K\geq\max(1,n_0)$ and $\lVert z\rVert\leq2^K$, Lean proves
+\begin{equation}\label{eq:product-log-square}
+ \log\left\lVert\prod_iE_1(z/\rho_i)\right\rVert
+ \leq(2A_{\rm low}+20C+14C_0)\lVert z\rVert(K+1)^2.
+\end{equation}
+The exact tail estimate underneath this bound is
+\[
+ \sum_{\operatorname{bin}(\rho)>K}|\rho|^{-2}
+ \leq4C(K+3)2^{-K}+\frac43C_0\,4^{-K}.
+\]
+No symmetry cancellation is used.  Choosing a least enclosing dyadic radius
+shows the order-one logarithmic-square scale $O(r(\log r+1)^2)$, again without
+finite exponential type.  The unconditional xi count data instantiate the
+reusable dyadic product-growth package.  The exact declaration is listed in
+the architecture section below.  This statement concerns the product over
+nonzero occurrences, while the separately
+represented finite origin monomial is handled by the earlier full-product
+growth theorem.
+
+Negation of occurrences reindexes the genus-one product, and the origin
+multiplicity is even.  Hence $G_\Xi$, $Q_H$, and the normalized logarithm
+$h_H$ are even.  Once rigidity gives $h_H(z)=a+bz$, evenness forces $b=0$.
+The artifact therefore proves the stronger conclusion
+\[
+  \Xi(z)=c\,G_\Xi(z),\qquad c\neq0,
+\]
+unconditionally.
+
+Combining these constructions gives the headline capstone.
+
+\begin{theorem}[Unconditional strict xi--Lagarias equivalence]
+\[
+  \texttt{RiemannHypothesis}
+  \Longleftrightarrow
+  \text{Lagarias positivity \eqref{eq:lagarias}}.
+\]
+\end{theorem}
+
+The theorem has no argument: the formalization constructs the divisor,
+growth data, factorization, and response expansion internally.  It remains an
+equivalence, not a proof of either side.
+
+The need for a growth hypothesis is real.  The functions $F$ and
+$e^{z^2}F$ have the same zeros with the same multiplicities and preserve
+evenness and Schwarz reflection when $F$ has them.  Away from the zeros, Lean
+proves the exact response drift
+\[
+ L_{e^{z^2}F}(z)=2z+L_F(z).
+\]
+In particular, $L_{e^{z^2}}(i)=2i$, giving a concrete positive
+upper-half-plane escape although $e^{z^2}$ is zero-free, even, and Schwarz
+symmetric.  The extra logarithm $z^2$ is not $o(|z|^2)$ and its derivative is
+not $o(|z|)$; the library also proves directly that $e^{z^2}$ fails the
+subquadratic log-norm condition.  Thus neither symmetry nor the zero divisor
+alone can remove the growth step.
+The counterexample explains why the actual xi and product growth theorems
+above are essential rather than formal consequences of matched divisors.
+
+\subsection{Symmetry traps and a Laguerre--P\'olya closure layer}
+
+The local pole theorem can be turned into a concrete contradiction probe.
+For $\rho\in\Hplus$, form the orbit polynomial
+\[
+ p_\rho(z)=(z-\rho)(z-\overline\rho)(z+\rho)(z+\overline\rho).
+\]
+It is nonzero, even, and Schwarz symmetric, and it retains multiplicity if
+some orbit points coincide.  The formal theorem constructs an
+$\varepsilon$ with $0<\varepsilon<\operatorname{Im}\rho$ such that
+$z_\varepsilon=\rho-i\varepsilon$ remains in $\Hplus$, is not a root, and
+\[
+ \operatorname{Im}\frac{p_\rho'(z_\varepsilon)}
+                          {p_\rho(z_\varepsilon)}>0.
+\]
+Thus an off-real symmetric quartet does not merely contradict the global sign
+abstractly: it forces a witnessed violation arbitrarily near an upper zero.
+Applied to xi, however, this is a falsification theorem, not an independent
+contradiction.  Showing that no such witness exists for xi is exactly the
+anti-Herglotz condition already equivalent to RH.
+
+For a positive closure result, \texttt{LaguerrePolyaApproximationData} records
+a sequence of nonzero Schwarz-symmetric polynomials, every one real-rooted,
+converging locally uniformly on $\C$ to $F$.  Mathlib's locally uniform
+differentiation and logarithmic-derivative convergence give
+\[
+ \operatorname{Im}L_F(z)\leq0
+ \quad (z\in\Hplus,\ F(z)\neq0).
+\]
+Analyticity and Schwarz symmetry pass to the limit, and the local pole probe
+then proves that every zero of a nontrivial $F$ is real.  No real-zero
+conclusion or use of Hurwitz is hidden in the data structure.  This is the
+approximation direction of the classical Laguerre--P\'olya picture; the
+converse product characterization is not claimed.
+
+There is also an exact elementary bridge to the norm inequality underlying a
+Hermite--Biehler viewpoint.  For arbitrary $a,b\in\C$, including $a=0$, Lean
+proves
+\begin{equation}\label{eq:derivative-companion-hb}
+ \lVert a+ib\rVert>\lVert a-ib\rVert
+ \quad\Longleftrightarrow\quad
+ \operatorname{Im}(b/a)<0.
+\end{equation}
+When $a=0$, both strict statements are false: the norms agree and Lean's
+totalized quotient is zero.  Substituting $a=F(z)$ and $b=F'(z)$ and
+quantifying over $\Hplus$ gives the checked equivalence
+\[
+ \texttt{DerivativeCompanionHermiteBiehlerUHP}(F)
+ \quad\Longleftrightarrow\quad
+ \texttt{StrictAntiHerglotzUHP}(L_F).
+\]
+Consequently the unconditional xi capstone yields
+\[
+ \texttt{RiemannHypothesis}
+ \quad\Longleftrightarrow\quad
+ \lVert\Xi(z)+i\Xi'(z)\rVert>
+ \lVert\Xi(z)-i\Xi'(z)\rVert
+ \quad(z\in\Hplus).
+\]
+This is the exact strict Hermite--Biehler predicate for
+$E=F+iF'$: with $E^\#(z)=\overline{E(\overline z)}$, Lean proves
+$|E^\#(z)|<|E(z)|$ on $\Hplus$ exactly when the strict response sign holds.
+For xi this predicate is unconditionally equivalent to RH.
+
+The follow-up layer also defines shifted Jensen polynomials, literal
+hyperbolicity, their standard rescaling, finite and exhaustive bi-infinite
+oriented interlacing, upper-half-plane Hardy $H^2$, function-level de Branges
+membership, its boundary norm and kernel, and an explicit Hilbert-realization
+interface \cite{griffin2019,wagner2019,debranges1968,levin1964}.  It proves
+exact Jensen coefficient, degree, differentiation, shift, and rescaling
+identities; Gauss--Lucas preservation of hyperbolicity; polynomial Rolle and
+finite interlacing consequences; and, for a nonzero real polynomial $p$, the
+unconditional equivalence between real-rooted positive degree and the strict
+Hermite--Biehler inequality for $p+ip'$.  Supplied Jensen convergence and
+hyperbolicity also feed the existing Laguerre--P\'olya closure theorem.  No
+inhabitant is claimed for the classical Jensen convergence/RH-hyperbolicity
+input, the general normalized $A+iB$ or entire interlacing theorem, or the de
+Branges completion/reproducing-kernel interface.  The xi strict
+interlacing statement also retains a no-real-zero companion condition,
+because RH alone does not imply simplicity.
+
+\subsection{Canonical response and remainder interfaces}
+
+The proof of the reverse Lagarias implication needs less than a completed
+global factorization.  Define canonical logarithmic-derivative data
+$\mathcal L_\Xi$ to consist of \eqref{eq:canonical-invsq}, a coefficient
+$b\in\C$, and the punctured identity
+\begin{equation}\label{eq:canonical-response}
+  \frac{\Xi'(z)}{\Xi(z)}
+    =\frac{m_0}{z}+b+
+      \sum_{i\in\mathcal D_\Xi}
+        \left(\frac{1}{z-\rho_i}+\frac{1}{\rho_i}\right)
+\end{equation}
+away from the origin and occurrence locations. Negation preserves analytic
+order and induces an involution of $\mathcal D_\Xi$. Reindexing the series by
+this involution makes it odd; the pullback response is also odd, so the
+formalization proves $b=0$. It also proves that residue support is nonempty:
+otherwise the expansion would make the pullback constant, contradicting two
+exact unequal values. Under RH every $\rho_i$ is real. The arbitrary-index
+series theorem gives a nonpositive contribution, and the derived support
+makes the total sign strict. The reverse implication uses the unconditional
+local zero-exclusion theorem.
+
+\begin{theorem}[Conditional exact Lagarias criterion from canonical response data]
+For every $\mathcal L_\Xi$ as above,
+\[
+  \texttt{RiemannHypothesis}
+  \quad\Longleftrightarrow\quad
+  \text{Lagarias positivity \eqref{eq:lagarias}}.
+\]
+\end{theorem}
+
+The quotient-growth construction above now supplies a concrete
+$\mathcal L_\Xi$ unconditionally.  Its coefficient is proved to be zero, so
+the artifact exposes the direct punctured identity
+\[
+  \frac{\Xi'(z)}{\Xi(z)}
+    =\frac{m_0}{z}+
+      \sum_{i\in\mathcal D_\Xi}
+        \left(\frac{1}{z-\rho_i}+\frac{1}{\rho_i}\right)
+\]
+away from the canonical divisor.
+
+To expose rather than assume the constancy hidden in
+\eqref{eq:canonical-response}, define $\mathcal R_\Xi$ to consist of the
+canonical inverse-square distribution and an entire function $R$ such that,
+away from the divisor,
+\begin{equation}\label{eq:canonical-remainder}
+  R(z)=\frac{\Xi'(z)}{\Xi(z)}-
+    \left(\frac{m_0}{z}+
+      \sum_{i\in\mathcal D_\Xi}
+        \left(\frac{1}{z-\rho_i}+\frac{1}{\rho_i}\right)\right),
+\end{equation}
+together with $\lVert R(z)\rVert=o(\lVert z\rVert)$.  Moving-center Cauchy
+rigidity makes $R$ a constant $b$, so $\mathcal R_\Xi$ constructs
+$\mathcal L_\Xi$ rather than presupposing its response expansion.
+
+\begin{theorem}[Conditional exact Lagarias criterion from canonical remainder data]
+For every $\mathcal R_\Xi$ as above,
+\[
+  \texttt{RiemannHypothesis}
+  \quad\Longleftrightarrow\quad
+  \text{Lagarias positivity \eqref{eq:lagarias}}.
+\]
+\end{theorem}
+
+This remainder theorem remains a conditional alternative interface: no
+separate remainder witness is constructed.  It is no longer needed for the
+headline result because the quotient route constructs the response package
+directly.
+
+For compatibility, the artifact retains the stronger package
+$\mathcal H_\Xi$ consisting of $m\in\mathbb N$, $C,a,b\in\C$, a
+repetition-permitting Nat sequence $(\gamma_n)$ with inverse-square data, and
+the exact identity
+\[
+  \Xi(z)=z^m C e^{a+bz}\prod_{n=0}^{\infty}E_1(z/\gamma_n).
+\]
+It derives $C\neq0$, $\operatorname{Im}b=0$, the exact origin order, and
+zero-set exhaustion. A proved adapter sends every $\mathcal H_\Xi$ to the
+smaller arbitrary-index response interface, recovering the earlier
+factorization-conditional theorem as a corollary. No inhabitant of the
+remainder package or of $\mathcal H_\Xi$ is constructed.  In contrast, the
+canonical inverse-square, quotient-growth, response, and constant-
+factorization data are constructed by the theta/Jensen, product-growth, and
+Nevanlinna routes.
+
+\subsection{A generic completed L-function interface}
+
+To separate the xi proof from its reusable architecture, the development
+introduces
+\[
+ \texttt{CompletedLFunctionHadamardData}(F,\iota).
+\]
+Here $F$ is a centered entire function and $\iota$ is an arbitrary occurrence
+type.  The fields expose nontriviality, evenness, Schwarz reflection, the
+origin multiplicity, a norm-proper occurrence divisor with exact
+\texttt{analyticOrderAt} fibers, a cumulative dyadic
+$O((n+1)2^n)$ count, a punctured genus-one response expansion with real
+constant term, and nonempty residue support.  The dyadic hypothesis is
+converted generically to inverse-square summability; the resulting canonical
+product is entire, has exactly the divisor of $F$, and has subquadratic
+log-norm and Nevanlinna-characteristic growth.  Independently, the same count
+supplies the explicit nonzero-product estimate
+\eqref{eq:product-log-square} through a reusable dyadic growth package.
+
+The generic capstone is
+\[
+ \texttt{HasOnlyRealZeros}(F)
+ \quad\Longleftrightarrow\quad
+ \texttt{StrictAntiHerglotzUHP}(L_F).
+\]
+Its forward direction is the arbitrary-index residue sign theorem, with
+strictness supplied either by a nonzero origin multiplicity or by a nonempty
+occurrence type.  Its reverse direction is the local pole-exclusion theorem
+plus Schwarz reflection.  The actual centered xi function is packaged as an
+unconditional instance, yielding the same strict sign criterion through this
+generic API.
+
+The interface is closed under pointwise products.  The occurrence type is a
+disjoint sum, so common zeros acquire the sum of their analytic
+multiplicities; dyadic count and response constants add.  Squaring the xi
+instance therefore yields a fully inhabited degree-two self-dual product
+completion for $\zeta(s)^2$.  Its real-zero and strict-sign statements remain
+equivalent to RH because squaring changes multiplicity but not the zero set;
+this is a reuse test, not an arithmetically independent primitive example.
+
+This abstraction is intentionally not advertised as a theorem for an
+unspecified automorphic $L$-function.  A new instance must prove its entire
+completion, divisor multiplicities, dyadic count, and response expansion.
+Likely upstream candidates are the dyadic-count-to-inverse-square lemma,
+arbitrary-index product multiplicity, canonical-product growth estimates,
+evenness identities for derivatives and logarithmic derivatives, quotient
+completion, Poisson transfer, and Cauchy rigidity.  A future library-quality
+hierarchy should separate the current monolithic bundle into symmetry,
+divisor, growth, and expansion structures and parameterize the fixed dyadic
+base and center.
+
+\section{Formal architecture and trust}
+
+The generic paper aggregate
+\texttt{RiemannHypothesis.PaperCore} imports the entire-function,
+polynomial, genus-one, growth-rigidity, and entire-quotient results but no xi
+or experimental reduction module.
+The separate aggregate \texttt{RiemannHypothesis.PaperXiBridge} adds the exact
+xi bridge, exact zeta-multiplicity theorem, strict Lagarias statements,
+canonical divisor, canonical height geometry, and response and remainder
+criteria.  It also imports canonical-product multiplicity, the indexed product
+logarithmic-derivative identity, quotient completion, the one-sided
+Borel--Caratheodory growth transfer, the Poisson--Nevanlinna quotient route,
+the actual-xi Jensen bridge, the theta/Mellin factorial-to-dyadic conversion,
+and the actual weighted zeta-count identification.  The divisor, local
+multiplicity bridge, shell-to-height injection, count equivalence, Jensen
+occurrence-to-divisor map, xi boundary-growth inhabitant, and canonical
+inverse-square distribution are unconditional; no quantitative
+Riemann--von Mangoldt/Turing remainder bound is asserted.  The aggregate now
+also imports the explicit rectangle boundary integral and direct-route
+adapter, the order-one xi upper bound, the generic completed-$L$-function
+layer and xi instance, the symmetric-quartet probe, the quadratic-exponential
+obstruction, the Laguerre--P\'olya approximation closure theorem, and the
+derivative-companion Hermite--Biehler norm criterion.
+The generic sign theorem reaches xi through explicit response, remainder, and
+quotient-growth structures; the selected quotient structure is now inhabited
+unconditionally, while the stronger $\mathcal H_\Xi$ reaches the same response
+interface through a proved adapter.  The aggregate includes the maximum-
+modulus xi-growth theorem, the finite-head/tail canonical-product
+characteristic theorem, the Poisson--Nevanlinna completed-quotient bound, and
+the assumption-free RH--Lagarias capstone.  This boundary distinguishes the
+reusable analytic library, the proved local and number-theoretic xi facts, and
+the separate unfinished Backlund--Turing alternative.  On that alternative
+the safe geometry, fixed boundary integral, exact finite-principal-part
+residue identity, slab identification, uniform right-edge estimate, and route
+comparison are proved; the zeta/principal-part holomorphic-remainder theorem
+and full four-edge $O(\log T)$ boundary estimate remain explicit inputs.
+
+The CI command is:
+\begin{verbatim}
+lake build \
+  RiemannHypothesis \
+  RiemannHypothesis.PaperCore \
+  RiemannHypothesis.PaperCoreAxiomAudit \
+  RiemannHypothesis.PaperXiBridge \
+  RiemannHypothesis.PaperXiBridgeAxiomAudit \
+  RiemannHypothesis.PaperSignatures
+./scripts/no-bad-placeholders.sh
+\end{verbatim}
+The Lean toolchain and Mathlib are pinned to the matching stable v4.31.0
+release.  The audit files run
+\texttt{\#print axioms} on the headline capstones.  CI parses fresh audit output
+and fails unless every dependency belongs to the allowlist
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+\texttt{PaperSignatures} restates the exact headline types and checks the
+constant-polynomial strictness edge case.  A theorem-to-source map and bounded
+literature-search record are included with the artifact, and CI uploads the
+compiled manuscript.
+
+Representative checked declarations include:
+\begin{quote}\small
+\nolinkurl{differentiable_eq_affine_of_subquadraticNormGrowth}\\
+\nolinkurl{exists_differentiable_log_entireQuotientCompletion}\\
+\nolinkurl{entireXiPullbackZeroOccurrence_fiber_natCard_eq_riemannZeta_order}\\
+\nolinkurl{entireXiPullbackCanonicalProduct_analyticOrderAt}\\
+\nolinkurl{logDerivativeResponse_infiniteHadamardProduct_eq_tsum_indexed}\\
+\nolinkurl{EntireXiPullbackCanonicalExplicitQuotientLogGrowthData.}\\
+\quad\nolinkurl{toQuotientGrowthData}\\
+\nolinkurl{entireXiPullbackCanonicalShellCard_le_two_mul_heightSlabCard}\\
+\nolinkurl{canonicalPositiveHeightOccurrenceCount_eq_zetaWeightedZeroCount}\\
+\nolinkurl{entireXiPullbackZeroOccurrence_dyadicBallCard_le_divisor}\\
+\nolinkurl{MellinTwoSidedExponentialDecay.norm_mellin_le_factorial}\\
+\nolinkurl{entireXiPullbackThetaDyadicBoundaryGrowthData}\\
+\nolinkurl{entireXiPullbackCanonicalZeroDistributionFromTheta}\\
+\nolinkurl{entireXiPullback_hasSubquadraticLogNormGrowthAtInfinity}\\
+\nolinkurl{entireXiPullback_orderOneLogNormUpperGrowthData}\\
+\nolinkurl{HadamardZeroDyadicCumulativeCountData.}\\
+\quad\nolinkurl{log_norm_infiniteHadamardProduct_le_logSq}\\
+\nolinkurl{entireXiPullbackNonzeroCanonicalProductDyadicLogSqGrowthData}\\
+\nolinkurl{HasSubquadraticProximityGrowthAtInfinity.}\\
+\quad\nolinkurl{toLogNormGrowthAtInfinity}\\
+\nolinkurl{EntireXiPullbackCanonicalQuotientLogNormGrowthData.}\\
+\quad\nolinkurl{toQuotientGrowthData}\\
+\nolinkurl{infiniteHadamardProduct_hasSubquadraticLogNormGrowthAtInfinity}\\
+\nolinkurl{entireXiPullbackCanonicalProduct_characteristic_}\\
+\quad\nolinkurl{subquadraticAtInfinity}\\
+\nolinkurl{entireXiPullbackCanonicalQuotientLogNormGrowthDataUnconditional}\\
+\nolinkurl{entireXiPullback_exists_constant_factorization_unconditional}\\
+\nolinkurl{entireXiPullback_logDerivative_canonicalExpansion_unconditional}\\
+\nolinkurl{riemannHypothesis_iff_entireXi_lagariasPositivity_unconditional}\\
+\nolinkurl{ZetaRectangle.ArgumentPrincipleFormula.}\\
+\quad\nolinkurl{rectangleLogDerivIntegral_eq_canonicalSlabCard}\\
+\nolinkurl{argumentPrincipleBacklund_zeroDistribution_eq_thetaJensen}\\
+\nolinkurl{CompletedLFunctionHadamardData.}\\
+\quad\nolinkurl{onlyRealZeros_iff_strictAntiHerglotz}\\
+\nolinkurl{entireXiPullbackCompletedLFunctionHadamardData}\\
+\nolinkurl{symmetricZeroQuartet_forces_lowerProbe_signViolation}\\
+\nolinkurl{logDerivativeResponse_quadraticExponential_mul}\\
+\nolinkurl{LaguerrePolyaApproximationData.roots_real}\\
+\nolinkurl{derivativeCompanionHermiteBiehlerUHP_iff_strictAntiHerglotz}\\
+\nolinkurl{riemannHypothesis_iff_entireXiPullback_}\\
+\quad\nolinkurl{derivativeCompanionHermiteBiehler_unconditional}
+\end{quote}
+The final declaration has no explicit hypothesis argument.
+
+\subsection*{Reusable formalization lessons}
+
+Several proof-engineering choices are independent of the xi application.
+First, totalized division is useful internally but dangerous at a public
+boundary: punctured statements expose nonvanishing, while strict totalized
+inequalities can recover it because division by zero evaluates to zero.
+Second, convergence of finite sums with negative imaginary part gives only a
+closed, nonpositive limit for free.  Strictness in the infinite product is
+proved by retaining one chosen residue as a fixed negative upper bound for
+every sufficiently large finite subset. This works over any nonempty index
+type and avoids imposing zero infinitude merely to obtain a Nat index. Third,
+eventual escape should not be
+stored as redundant sequential data: for a Nat-indexed nonzero sequence it is
+derived from inverse-square summability.  Fourth, indexing distinct zeros is
+not a harmless implementation choice when simplicity is unknown. A Sigma type
+with finite analytic-order fibers records the exact divisor without assuming
+simplicity or infinitude. A finite origin factor must likewise be represented
+explicitly rather than hidden as a nonvanishing assumption.  Fifth, the
+canonical shell comparison is best implemented as an injection: negation
+sends every negative-height occurrence, with its multiplicity coordinate
+intact, into the same positive-height slab, while a sum tag remembers its
+side.  This turns a geometric estimate into a cardinal inequality without
+choosing an enumeration.  Sixth, completing a quotient by meromorphic normal
+form repairs exactly the exceptional values introduced by totalized division;
+integrating $Q'/Q$ then constructs a global entire logarithm without branch
+choices.  Seventh, moving-center Cauchy estimates and the separate remainder
+interface prevent an affine-exponential conclusion from being hidden inside
+factorization data: the entire extension and its quantitative growth are
+visible obligations.  Eighth, exact multiplicity of an infinite product over
+an arbitrary index type is best proved by separating the finite location fiber
+from its complement with a monoid-safe product split; using a group-only split
+would silently exclude the zero factors whose order is being measured.
+Ninth, growth of an infinite product is more robustly bounded through one
+full-index scalar majorant---linear on a finite head and quadratic on its
+complement---than by asking Lean to identify two definitionally complicated
+subtype products.  The scalar sum splits cleanly, and its tail is made
+arbitrarily small by summability.  Tenth, the First Main Theorem and Poisson
+averaging can replace an unavailable pointwise minimum-modulus estimate: the
+proof controls the quotient through upper characteristics of its factors.
+
+An identity with the textbook
+xi formula only at regular points does not determine the totalized exceptional
+values needed by a zero-set theorem, so $0$, $1$, and the negative even
+integers are discharged explicitly.
+
+\section{Limitations and further directions}
+
+The present artifact proves the classical strict xi--Lagarias equivalence,
+but it does not establish either equivalent proposition and therefore is not
+a claim of progress on RH.  In particular, it does not prove:
+\begin{itemize}
+  \item Lagarias positivity for xi, or the Riemann hypothesis;
+  \item the concrete estimate
+        $|N_\zeta(T)-N_0(T)|\leq C\log T+D$; the weighted count itself and its
+        equality with $N_\Xi^+$, the multiplicity-bearing slab occurrence
+        type, safe rectangle geometry, explicit four-edge integral, affine
+        boundary identification, finite-principal-part residue calculation,
+        uniform right-edge estimate, and safe-height transfer are proved, but
+        the standard-rectangle residue and Backlund input structures are not
+        inhabited;
+  \item an entire extension and sublinear bound for the alternative remainder
+        \eqref{eq:canonical-remainder}; the quotient route instead constructs
+        the canonical response and constant factorization directly;
+  \item zero infinitude and a natural-number equivalence for the canonical
+        divisor; these are needed only for the legacy Nat-indexed package;
+  \item a closed-form evaluation of the nonzero factorization constant, a
+        sharp indicator/type theorem beyond the proved $O(r\log r)$ xi upper
+        bound, or the sharp classical zero-counting asymptotic;
+  \item the converse product characterization of the full Laguerre--P\'olya
+        class, the xi Jensen convergence and RH-hyperbolicity input, the
+        general normalized $A+iB$ and entire Hermite--Biehler and interlacing
+        implications,
+        or a de Branges Hilbert completion; their exact predicates and
+        interfaces are formalized but remain uninhabited;
+  \item an arithmetically independent primitive completed-$L$ instance.  The
+        completed $\zeta^2$ product instance is constructed, but inherits
+        exactly xi's zero set with doubled multiplicity.
+\end{itemize}
+
+Natural next projects are therefore independent strengthenings rather than
+gaps in the equivalence:
+\begin{enumerate}
+  \item Extend the proved finite-principal-part rectangle identity to the
+        actual zeta logarithmic derivative by a holomorphic-remainder theorem,
+        including the zeta pole and endpoint conventions, then combine the
+        proved right-edge estimate with top/left cancellation to obtain the
+        full Backlund $O(\log T)$ bound.  This would complete a second,
+        quantitatively sharper route to the same canonical distribution.
+  \item Refine the proved $r\log r$ upper envelope to a sharp directional
+        indicator with matching lower asymptotics.  Exact negation pairing has
+        already removed the product's extra logarithm.
+  \item Inhabit the remaining Jensen convergence and RH-hyperbolicity,
+        general Hermite--Biehler and interlacing, and de Branges theorem
+        interfaces using
+        new Hardy-space and multiplier-sequence infrastructure.
+  \item Instantiate the generic completed-$L$ layer for an arithmetically
+        independent primitive self-dual completion, and abstract more of the
+        theta--Mellin, Jensen, and quotient construction needed for such
+        instances.
+  \item Move the generic dyadic divisor, arbitrary-index product
+        multiplicity, quotient, Poisson, and rigidity lemmas toward Mathlib-
+        style namespaces and asymptotic interfaces.
+\end{enumerate}
+The analytic-order divisor, exact zeta multiplicities, shell injection,
+weighted count equivalence, actual xi Jensen comparison, concrete theta
+kernel envelope, canonical product multiplicity theorem, explicit rectangle
+front end, multiplicity-bearing slab type, $O(r\log r)$ xi upper envelope,
+count-only $O(r\log^2 r)$ product bound, and negation-paired $O(r\log r)$
+product bound are formalized.  So are the indexed
+response, quotient completion, global logarithm, Borel--Caratheodory transfer,
+product characteristic estimate, Poisson bound, growth rigidity, constant
+factorization, generic completed-$L$ product closure, xi and completed-$\zeta^2$
+instances, quartet and
+quadratic-exponential traps, Laguerre--P\'olya approximation closure, the
+  Jensen/Hermite--Biehler/interlacing/de Branges interfaces, the proved
+  finite-dimensional derivative-companion results, the exact xi
+  Hermite--Biehler predicate, and strict Lagarias equivalence.  The deep
+  classical interfaces and the two direct-route analytic inputs are explicitly
+  uninhabited.
+All proved implications and capstones are axiom-audited; auditing does not
+inhabit any of those premise structures.  The classical equivalence is closed; RH itself
+remains completely open.
+
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}

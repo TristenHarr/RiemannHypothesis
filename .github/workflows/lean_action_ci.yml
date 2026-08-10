@@ -5,17 +5,68 @@ on:
   pull_request:
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
-  contents: read # Read access to repository contents
-  pages: write # Write access to GitHub Pages
-  id-token: write # Write access to ID tokens
+  contents: read
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v5
       - uses: leanprover/lean-action@v1
-      - uses: leanprover-community/docgen-action@v1
+      - name: Build the paper core
+        run: >-
+          lake build
+          RiemannHypothesis
+          RiemannHypothesis.PaperCore
+          RiemannHypothesis.PaperCoreAxiomAudit
+          RiemannHypothesis.PaperXiBridge
+          RiemannHypothesis.PaperXiBridgeAxiomAudit
+          RiemannHypothesis.PaperSignatures
+          RiemannHypothesis.GenericUpstream
+          RiemannHypothesis.GenericUpstreamAxiomAudit
+      - name: Enforce the axiom allowlist from fresh Lean output
+        shell: bash
+        run: |
+          lake env lean RiemannHypothesis/PaperCoreAxiomAudit.lean \
+            > paper-core-axioms.log 2>&1
+          lake env lean RiemannHypothesis/PaperXiBridgeAxiomAudit.lean \
+            > paper-xi-axioms.log 2>&1
+          lake env lean RiemannHypothesis/GenericUpstreamAxiomAudit.lean \
+            > generic-upstream-axioms.log 2>&1
+          cat paper-core-axioms.log
+          cat paper-xi-axioms.log
+          cat generic-upstream-axioms.log
+          python3 scripts/check_axiom_allowlist.py \
+            paper-core-axioms.log paper-xi-axioms.log \
+            generic-upstream-axioms.log
+      - name: Enforce the arithmetic-independent upstream boundary
+        run: python3 scripts/check_generic_upstream_boundary.py
+      - name: Reject proof placeholders
+        shell: bash
+        run: bash scripts/no-bad-placeholders.sh
+      - name: Install manuscript dependencies
+        run: >-
+          sudo apt-get update &&
+          sudo apt-get install -y
+          latexmk
+          texlive-latex-base
+          texlive-latex-recommended
+          texlive-fonts-recommended
+      - name: Build the manuscript
+        working-directory: paper
+        run: |
+          latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+          if grep -E \
+            'LaTeX Warning:.*undefined|There were undefined references|Citation .* undefined|Reference .* undefined|! LaTeX Error' \
+            main.log; then
+            echo 'The manuscript contains unresolved references or LaTeX errors.'
+            exit 1
+          fi
+      - name: Upload the verified manuscript
+        uses: actions/upload-artifact@v4
+        with:
+          name: logarithmic-derivative-criteria-paper
+          path: paper/main.pdf
+          if-no-files-found: error

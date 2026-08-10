@@ -81,7 +81,7 @@ structure ZeroCountingDensityTailModel where
 
 /-- **Riemann–von Mangoldt zero density** `ρ(u) := (1/(2π)) · log(u/(2π))`.
 This is the natural smooth density for the zero count `N(u)` of nontrivial
-ζ-zeros on the critical line up to height `u`. -/
+ζ-zeros in the critical strip up to height `u`. -/
 noncomputable def zeroDensityRho (u : ℝ) : ℝ :=
   (1 / (2 * Real.pi)) * Real.log (u / (2 * Real.pi))
 

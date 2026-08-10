@@ -30,21 +30,41 @@ With `N₀(u) = (u/2π)·log(u/2π) − u/2π + 7/8` and density `ρ(u) = N₀'(
 - `smoothTailRationalLowerBoundAbs` — the elementary rational lower bound for `−Im` of the density tail at probe `(x, y)` with cutoff `T`.
 - `ZeroCountingDensityTailModel`, `SmoothDensityPairedTail` — abstract density-tail model skeletons.
 
-**`FiniteVerification.lean`** — finite-band certificate data for the first-zero window (imports Mathlib trig).
+**`FiniteVerification.lean`** — finite-band certificate interfaces for the first-zero window (imports Mathlib trig).
 - `FirstZeroBandCertificate` — per-probe domination `errorBound z.im T ≤ −Im(model z)` on a band `[Tmin, Tmax] ⊆ [2π, γ₁]`.
 - `FirstZeroBandCertInputs` — the four sub-slab certificates over `[2π,7]`, `[7,8]`, `[8,9]`, `[9,10]` that assemble into one.
+- These are structures only; this file constructs no numerical certificate
+  value and proves no weighted zeta-zero count.
 
 **`Backlund.lean`** — the `c = 22/15` scalar large-`T` margin condition and the per-band constant slab certificates (imports `CauchyKernel.{FiniteCloud, SmoothTail}`, Mathlib log).
 - `largeTScalarMarginConditionTwentyTwoFifteenths`, `scalarGap22_15` — the sharper sufficient margin `(17/2)·log T + 439/10 ≤ ((22/15)·T/2π)·log(T/2π)` (crossing zero near `T ≈ 135`, hence the safe `T₀ = 140`) and its gap function.
 - `scalar_{10_12,12_13,13_14,14_19,80_140}_const_cert`, `scalar_32_36_piece{1,2}_num`, `scalar_{36_365,365_38,38_40,40_44,44_48}_const_cert` — the per-band constant scalar inequalities `(17/2)·log T + 439/10`-shaped bound `≤ 2·cloudK* + tailK*` that the slab certificates consume.
+- These scalar and numerical margins are not a definition or proof of the
+  multiplicity-weighted counting function `N(T)` and do not instantiate the
+  canonical-divisor Backlund--Turing bridge by themselves.
 
-**`Turing.lean`** — the Turing-style fluctuation envelope (imports Mathlib log).
-- `TuringStyleSBound` — bundles `S`, log coefficient `C`, constant `D`, threshold `lower`, and the bound `|S u| ≤ C·log u + D` for `u ≥ lower`; `turingStyleBoundFunction` is the envelope `B(u) = C·log u + D`.
+**`Turing.lean`** — intentionally empty migration placeholder.
+- The Turing-style envelope and its certificate hierarchy remain in the
+  deprecated monolith until they can be migrated faithfully.  This active
+  module exports no `S` bound and constructs no count package.
 
-**`ZetaZeros.lean`** — zero-height predicates for the nontrivial ζ-zeros (imports Mathlib reals).
-- `zetaWeightedZeroCountUpToHeight`, `zetaWeightedZeroCountUpToHeight_eq_zero_of_le_fourteen_First182ZeroBracketTable` — the weighted zero count up to height `T` (the spine model returns `0` on the pre-first-zero band) and the proof that it vanishes for `T ≤ 14` (first zero at `≈ 14.13`).
+**`ZetaZeros.lean`** — intentionally empty migration placeholder.
+- The multiplicity-weighted nontrivial-zeta count and first-zero table facts
+  remain tied to the deprecated certificate hierarchy.  The active module does
+  not define a fabricated zero count or prove a first-zero result.
 
 **`Fluctuation.lean`** — migration stub (not yet ported): the `S = N − N₀` fluctuation API.
+
+## Canonical-divisor handoff
+
+`RiemannHypothesis/Reduction/BacklundCanonicalDivisor.lean` consumes an
+*abstract* multiplicity-aware `N = N₀ + S` package and proves that a logarithmic
+Turing envelope plus a shell-to-height-slab comparison yields the exact
+occurrence-shell bound, hence canonical inverse-square summability.  That
+reduction is active and proved, but this directory currently supplies no
+concrete inhabitant of its height-count record.  In particular, the existing
+Backlund scalar margins and finite-certificate interfaces must not be read as
+a completed Backlund--Turing zero-count theorem.
 
 ## Architecture & imports
 

@@ -1,0 +1,22 @@
+/-
+Copyright (c) 2026 Tristen Harr. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Tristen Harr
+-/
+import RiemannHypothesis.HadamardProduct.PairedCanonicalProductGrowth
+
+namespace OverflowResidueRH
+
+#print axioms HadamardNegationPairingData.infiniteHadamardProduct_eq_paired
+#print axioms HadamardNegationPairingData.repLocBallProdBoolEquiv
+#print axioms HadamardNegationPairingData.dyadicBallCard_eq_two_mul_repLoc
+#print axioms HadamardNegationPairingData.repLocDyadicCumulativeCountDataHalved
+#print axioms norm_pairedQuadraticFactor_le_exp_dyadicShell
+#print axioms sum_dyadicPairedShellWeight_le
+#print axioms HadamardZeroDyadicCumulativeCountData.sum_pairedHighWeight_le
+#print axioms HadamardZeroDyadicCumulativeCountData.norm_pairedQuadraticProduct_le_exp_raw
+#print axioms HadamardZeroDyadicCumulativeCountData.norm_pairedQuadraticProduct_le_exp_rLogR
+#print axioms HadamardZeroDyadicCumulativeCountData.log_norm_pairedQuadraticProduct_le_rLogR
+#print axioms HadamardZeroDyadicCumulativeCountData.toPairedCanonicalProductDyadicRLogRGrowthData
+
+end OverflowResidueRH

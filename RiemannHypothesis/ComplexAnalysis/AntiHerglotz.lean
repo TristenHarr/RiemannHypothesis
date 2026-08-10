@@ -18,6 +18,7 @@ zeta, Xi, zero-counting, and all explicit-formula machinery.
 ## Main definitions
 
 * `AntiHerglotzUHP R` — `Im R z ≤ 0` for all `z` with `Im z > 0`.
+* `StrictAntiHerglotzUHP R` — the corresponding strict inequality.
 * `PositiveUpperImaginaryEscape R` — some upper-half-plane `z` has `Im R z > 0`.
 
 ## Main results
@@ -41,6 +42,18 @@ of any real-rooted residue cloud `Σ m_j / (z − r_j)` with real `r_j` and
 positive `m_j`. -/
 def AntiHerglotzUHP (R : ℂ → ℂ) : Prop :=
   ∀ z : ℂ, 0 < z.im → (R z).im ≤ 0
+
+/-- **Strict anti-Herglotz upper-half-plane sign law.** This is the
+classical strict form needed for logarithmic derivatives of nonconstant
+real-rooted products. -/
+def StrictAntiHerglotzUHP (R : ℂ → ℂ) : Prop :=
+  ∀ z : ℂ, 0 < z.im → (R z).im < 0
+
+/-- A strict anti-Herglotz function is anti-Herglotz. -/
+theorem StrictAntiHerglotzUHP.antiHerglotz
+    {R : ℂ → ℂ} (hR : StrictAntiHerglotzUHP R) :
+    AntiHerglotzUHP R :=
+  fun z hz => (hR z hz).le
 
 /-- **Positive upper imaginary escape.** Some upper-half-plane point has
 strictly positive imaginary response — the witness produced by a nonreal
@@ -88,6 +101,21 @@ theorem complex_real_root_residue_imag_nonpos
   rw [one_div, Complex.inv_im, Complex.sub_im, Complex.ofReal_im, sub_zero]
   have hns : 0 < Complex.normSq (z - (r : ℂ)) := Complex.normSq_pos.mpr hne
   exact le_of_lt (div_neg_of_neg_of_pos (by linarith) hns)
+
+/-- **Strict real residue atom.** A real pole contributes strictly negative
+imaginary part at every point of the open upper half-plane. -/
+theorem complex_real_root_residue_imag_neg
+    (z : ℂ) (r : ℝ) (hz : 0 < z.im) :
+    ((1 : ℂ) / (z - (r : ℂ))).im < 0 := by
+  have hne : z - (r : ℂ) ≠ 0 := by
+    intro h
+    rw [sub_eq_zero] at h
+    have him : z.im = ((r : ℂ)).im := congrArg Complex.im h
+    rw [Complex.ofReal_im] at him
+    linarith
+  rw [one_div, Complex.inv_im, Complex.sub_im, Complex.ofReal_im, sub_zero]
+  have hns : 0 < Complex.normSq (z - (r : ℂ)) := Complex.normSq_pos.mpr hne
+  exact div_neg_of_neg_of_pos (by linarith) hns
 
 /-- **Real residue cloud is anti-Herglotz.** For any finite list of real
 roots, the cloud `z ↦ Σ_r 1 / (z − r)` satisfies the anti-Herglotz

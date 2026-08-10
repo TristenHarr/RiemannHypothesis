@@ -1,0 +1,48 @@
+/-
+Copyright (c) 2026 Tristen Harr. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Tristen Harr
+-/
+import RiemannHypothesis.Xi.CanonicalQuotientLogNormGrowth
+
+/-!
+# Axiom audit for the maximum-modulus quotient-growth bridge
+
+These commands expose the trusted assumptions of the Borel--Caratheodory
+growth transfer and its xi-facing capstones.
+-/
+
+namespace OverflowResidueRH
+
+#print axioms hasSubquadraticNormGrowth_of_upperRealGrowth
+#print axioms
+  HasLinearExponentialNormGrowth.toSubquadraticExponentialNormGrowth
+#print axioms HasSubquadraticExponentialNormGrowth.toLogNormGrowth
+#print axioms
+  HasSubquadraticLogNormGrowth.log_hasSubquadraticNormGrowth
+#print axioms
+  HasSubquadraticLogNormGrowthAtInfinity.toGlobal_of_exp
+#print axioms
+  HasSubquadraticLogNormGrowthAtInfinity.log_hasSubquadraticNormGrowth
+#print axioms eq_exp_affine_of_subquadraticLogNormGrowth
+#print axioms eq_exp_affine_of_subquadraticLogNormGrowthAtInfinity
+#print axioms
+  EntireXiPullbackCanonicalQuotientLogNormGrowthData.toQuotientGrowthData
+#print axioms
+  EntireXiPullbackCanonicalQuotientLogNormGrowthData.exists_factorization
+#print axioms
+  riemannHypothesis_iff_entireXi_lagariasPositivity_of_canonicalQuotientLogNormGrowthData
+#print axioms
+  riemannHypothesis_iff_entireXi_lagariasPositivity_of_backlundTuring_and_quotientLogNormGrowth
+#print axioms
+  riemannHypothesis_iff_entireXi_lagariasPositivity_of_dyadicCount_and_quotientLogNormGrowth
+#print axioms
+  riemannHypothesis_iff_lagarias_of_backlundTuring_and_quotientLogGrowthAtInfinity
+#print axioms
+  riemannHypothesis_iff_lagarias_of_dyadicCount_and_quotientLogGrowthAtInfinity
+#print axioms
+  riemannHypothesis_iff_entireXi_lagariasPositivity_of_backlundTuring_and_quotientMaxGrowth
+#print axioms
+  riemannHypothesis_iff_entireXi_lagariasPositivity_of_dyadicCount_and_quotientMaxGrowth
+
+end OverflowResidueRH

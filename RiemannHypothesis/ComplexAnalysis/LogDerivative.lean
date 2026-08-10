@@ -415,8 +415,9 @@ lemma hasDerivAt_arctan_minus_div_one_add_sq (t : ℝ) :
     h_id.div h_den h_ne
   have h_sub := h_arctan.sub h_div
   convert h_sub using 1
-  field_simp
-  ring
+  all_goals first
+    | rfl
+    | (field_simp [h_ne]; ring)
 
 /-- ⭐ **PROVED — `π/2 − arctan s = arctan (1/s)` for `s > 0`.**
 Direct from Mathlib's `Real.arctan_inv_of_pos`. -/

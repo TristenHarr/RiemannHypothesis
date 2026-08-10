@@ -14,8 +14,8 @@ For declaration-level mapping and the rename map, see
 
 ## Toolchain
 
-Pinned to **Lean `v4.31.0-rc1` / Mathlib `v4.31.0-rc1`** — the latest tagged release
-candidate. We deliberately target current Mathlib (not the monolith's original
+Pinned to matching stable **Lean `v4.31.0` / Mathlib `v4.31.0`** releases. We
+deliberately target current Mathlib (not the monolith's original
 `v4.21.0-rc3`) to pick up new material, notably Jensen's formula
 (`Mathlib/Analysis/Complex/JensenFormula.lean`), which feeds the entire-function /
 Hadamard / zero-counting layers.

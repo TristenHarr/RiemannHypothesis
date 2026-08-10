@@ -1,4 +1,13 @@
-# Architecture
+# Historical architecture: exploratory reduction
+
+> [!WARNING]
+> This document records the repository's earlier monolith-refactor and
+> explicit-formula reduction plan. It is **not** the architecture or claim
+> boundary of the reviewer-facing paper artifact, and its proposed edges and
+> declaration names are not maintained as a current public API. See
+> [`paper-architecture.md`](paper-architecture.md) for the authoritative
+> dependency graph of `RiemannHypothesis.PaperCore` and
+> `RiemannHypothesis.PaperXiBridge`.
 
 Conceptual structure and import DAG for the RiemannHypothesis refactor.
 

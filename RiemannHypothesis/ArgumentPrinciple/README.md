@@ -1,44 +1,79 @@
 # `ArgumentPrinciple`
 
-*Rectangle-contour and argument-principle infrastructure for the zero-counting routes.*
+Rectangle-contour infrastructure for the optional direct zeta-zero-counting
+route.
 
-Isolates the contour machinery used by the Backlund/Turing and zero-counting routes —
-rectangle geometry, boundary integrals, residue scaffolding, and the zeta
-argument-principle zero counts. Kept separate from `ZeroCounting` because contour proofs
-can be slow and their imports broad.
+## Status
 
-**Status:** scaffolding — every file is a 3-line migration stub; no declarations ported
-yet. Target namespace: `OverflowResidueRH`.
+This directory is active Lean code, not migration scaffolding. It fixes the
+four oriented edge integrals of `ζ'/ζ`, proves their affine identification
+with Mathlib's rectangle-boundary convention, constructs safe positive
+rectangles, and connects a supplied residue identity to the independently
+defined multiplicity-weighted zeta count.
 
-## Planned scope
+The installed Mathlib version provides rectangular Cauchy--Goursat but not a
+meromorphic residue theorem or argument principle. Consequently the actual
+zeta residue identity remains the explicit, uninhabited field
 
-- rectangle geometry, sides, admissibility, and boundary definitions;
-- boundary-integral interfaces;
-- Cauchy / residue-theorem scaffolding;
-- zeta rectangle argument-principle / zero-count interfaces;
-- residue-free / singularity-removal certificate interfaces.
+```lean
+ZetaRectangle.ZetaStandardRectangleResidueFormula.residue
+```
 
-## Files (all stubs)
+The classical boundary estimate remains the separate, uninhabited field
 
-- `Rectangles.lean` — geometry and admissibility.
-- `BoundaryIntegrals.lean` — side / boundary integrals.
-- `Residues.lean` — residue-theorem scaffolding.
-- `ZetaCounts.lean` — argument-principle zero counts for zeta.
+```lean
+ZetaRectangle.ZetaStandardRectangleBacklundBound.bound
+```
 
-## Architecture & imports
+No project axiom or admitted proof supplies either field.
 
-- **May import:** `ComplexAnalysis`, `ZeroCounting.ZetaZeros`; narrow Mathlib
-  complex-analysis modules.
-- **Must not import:** `ExplicitFormula`, `XiDecomposition`, `HadamardProduct`,
-  `Reduction`.
+## Files
 
-## Public names
+- `Rectangles.lean` defines rectangle geometry, safe heights, standard
+  `[-1,2]` rectangles, admissibility, zeta regularity, and boundary
+  nonvanishing.
+- `Residues.lean` defines the exact Mathlib boundary integral, proves the
+  available Cauchy--Goursat wrapper, and states a generic
+  `RectangleResidueIdentity` proposition without claiming an inhabitant.
+- `BoundaryIntegrals.lean` defines all four parameterized edges and proves
+  their derivatives, orientations, affine substitutions, and equality with
+  Mathlib's standard boundary expression.
+- `ZetaCounts.lean` defines the positive-ordinate slab predicates/count
+  increments, the geometry-bearing zeta `ResidueIdentity`, the fixed
+  `rectangleArgumentTerm`, and the two standard-rectangle theorem packages.
 
-Avoid `autoRect`, `autoBottom`, `fixedPiExp` in public theorem names (see
-`docs/naming.md`).
+The zeta-specific residue proposition carries wide-strip, positive-bottom,
+and good-horizontal-edge conditions, so its positive-ordinate divisor mass
+cannot be reused accidentally for an unrelated rectangle.
+
+## Reviewer boundary
+
+The reviewer-facing direct-route pair is:
+
+1. `ZetaStandardRectangleResidueFormula A`, which asks for the residue
+   identity on every sufficiently large safe standard rectangle; and
+2. `ZetaStandardRectangleBacklundBound F`, which asks for `O(log T)` control
+   of that same fixed four-edge term.
+
+`ZetaRiemannVonMangoldtArgumentFormula` and
+`ZetaBacklundArgumentBound` are retained only as legacy compatibility
+interfaces. The first alone is a normalization because its argument term can
+be chosen as `Nζ-N₀`; it is not evidence that a contour theorem was proved.
+
+The safe-height-to-all-height transfer, canonical-divisor adapter, and route
+comparison are in `Reduction/ArgumentPrincipleBacklund.lean`.
+
+## Architecture and imports
+
+- May import narrow Mathlib complex-analysis modules and
+  `ZeroCounting.ZetaZeros`/`SmoothMainTerm`.
+- Does not import canonical products, quotient-growth machinery, or RH
+  criteria; those adapters live in `Reduction` and `Xi`.
 
 ## Build
 
 ```bash
-lake env lean RiemannHypothesis/ArgumentPrinciple/<File>.lean
+lake build \
+  RiemannHypothesis.Reduction.ArgumentPrincipleBacklundSignatures \
+  RiemannHypothesis.Reduction.ArgumentPrincipleBacklundAxiomAudit
 ```

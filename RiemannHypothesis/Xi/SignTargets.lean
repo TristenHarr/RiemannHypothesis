@@ -208,9 +208,8 @@ noncomputable def EntireXiPullback.antiHerglotzReflectionData
   antiHerglotz := Hsign
   conjugationSymmetry := EntireXiPullback_schwarz H
 
-/-- ⭐ **PROVED — Mathlib-grounded RH for `EntireXiPullback` from regularity
-+ the s-plane sign condition.** Every zero of the Mathlib-grounded `Ξ` is
-real, given regularity, non-triviality, and the left-half-plane sign. -/
+/-- Every zero of the Mathlib-grounded `EntireXiPullback` is real, given
+regularity, nontriviality, and the left-half-plane sign condition. -/
 theorem EntireXiPullback.zeros_real_of_regularity_and_sign
     (H : EntireRiemannXiRegularity)
     (h_nontrivial : ∃ z : ℂ, EntireXiPullback z ≠ 0)
@@ -220,9 +219,8 @@ theorem EntireXiPullback.zeros_real_of_regularity_and_sign
     (EntireXiPullback.AntiHerglotzSign_of_leftHalfPlaneLogDerivSign
       h_sign)).zeros_real
 
-/-- ⭐ **PROVED — single-mountain form: Schwarz reflection + sign ⟹ real
-zeros.** With the Schwarz hypothesis named, the only genuine open content
-is the s-plane sign condition. -/
+/-- Schwarz reflection, nontriviality, and the sign condition imply real
+zeros of the pullback. -/
 theorem EntireXiPullback.zeros_real_of_schwarz_and_sign
     (hsch : EntireXi.schwarzReflection)
     (h_nontrivial : ∃ z : ℂ, EntireXiPullback z ≠ 0)
@@ -231,7 +229,7 @@ theorem EntireXiPullback.zeros_real_of_schwarz_and_sign
   EntireXiPullback.zeros_real_of_regularity_and_sign
     (EntireRiemannXiRegularity_of_schwarz hsch) h_nontrivial h_sign
 
-/-- ⭐ **PROVED — `EntireXiPullback` is not identically zero.** Witness
+/-- `EntireXiPullback` is not identically zero. Witness
 `z = -I/2`, which sends the critical shift to `s = 1`, where
 `entireRiemannXi 1 = ½·1·0·completedRiemannZeta₀ 1 + ½ = ½ ≠ 0`. -/
 theorem EntireXiPullback_nontrivial_holds : EntireXiPullback_nontrivial := by
@@ -249,8 +247,8 @@ theorem EntireXiPullback_nontrivial_holds : EntireXiPullback_nontrivial := by
   ring_nf
   exact (by norm_num : (1 / 2 : ℂ) ≠ 0)
 
-/-- ⭐ **PROVED — entire-ξ RH from the Hurwitz FE-pair real-lifting
-hypothesis + the s-plane sign.** -/
+/-- The Hurwitz FE-pair real-lifting hypothesis and the s-plane sign imply
+real zeros of the entire-xi pullback. -/
 theorem EntireXiPullback.zeros_real_of_hurwitzReality_and_sign
     (h_real : hurwitzEvenFEPair_zero_f_modif_ofReal_target)
     (h_sign : EntireXi.leftHalfPlaneLogDerivSign) :
@@ -259,10 +257,9 @@ theorem EntireXiPullback.zeros_real_of_hurwitzReality_and_sign
     (entireRiemannXi_schwarz_of_hurwitzZero h_real)
     EntireXiPullback_nontrivial_holds h_sign
 
-/-- ⭐ **PROVED — fully unconditional Mathlib-grounded RH for
-`EntireXiPullback`, modulo only the s-plane sign condition.** Schwarz and
-non-triviality are discharged; the sole remaining open input is
-`EntireXi.leftHalfPlaneLogDerivSign`. -/
+/-- The s-plane sign condition implies real-rootedness of
+`EntireXiPullback`. Schwarz reflection and nontriviality are discharged; the
+sign condition is the sole hypothesis. -/
 theorem EntireXiPullback.zeros_real_of_sign
     (h_sign : EntireXi.leftHalfPlaneLogDerivSign) :
     ∀ ρ : ℂ, EntireXiPullback ρ = 0 → ρ.im = 0 :=

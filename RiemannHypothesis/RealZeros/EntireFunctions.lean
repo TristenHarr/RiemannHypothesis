@@ -13,20 +13,21 @@ import RiemannHypothesis.ComplexAnalysis.PoleProbe
 import RiemannHypothesis.RealZeros.Engine
 
 /-!
-# Entire-function generalization of the real-zeros engine
+# Entire-function logarithmic-derivative criteria
 
-The entire-function template, mirroring the polynomial instantiation one level
-up. The bridge from the abstract engine to any analytic `F` (e.g. an Xi
-pullback) supplying a local factorization at each upper-half-plane zero.
+This module derives the local pole decomposition from analytic zero
+factorization and proves a natural global theorem: a nontrivial entire
+function satisfying the upper-half-plane logarithmic-derivative sign has no
+upper-half-plane zeros, and Schwarz reflection then makes every zero real.
 
 ## Main results
 
-* `entire_function_roots_real_of_logDeriv_antiHerglotz_and_conjSymm` — the
-  entire-function template theorem (pole-decomposition hypothesis form).
-* `logDeriv_of_eventual_factorization` — lifts the algebraic decomposition to
-  the actual log-derivative response via `Filter.EventuallyEq.deriv_eq`.
-* `entire_function_roots_real_of_analytic_factor_antiHerglotz_and_conjSymm` —
-  the template in analytic-factorization-input form.
+* `entire_function_no_upper_zeros_of_analytic_nontrivial` — the natural
+  one-sided global theorem.
+* `entire_function_roots_real_of_analytic_nontrivial` — the Schwarz-symmetric
+  real-zero theorem.
+* `logDeriv_of_eventual_factorization` — the local logarithmic-derivative
+  decomposition derived from analytic factorization.
 -/
 
 namespace OverflowResidueRH
@@ -37,8 +38,7 @@ open Complex Filter Topology
 -- Neighborhood → probe helpers
 -- =====================================================================
 
-/-- **PROVED — eventually-in-neighborhood ⟹ eventually-on-probe.**
-Reusable helper: if `P` holds on a neighborhood of `ρ`, then `P` holds
+/-- If `P` holds on a neighborhood of `ρ`, then `P` holds
 on the entire probe segment `ρ − ε·I` for all small enough `ε`. Useful
 for both polynomial and xi-pullback discharges. -/
 theorem eventually_nhds_implies_probe_eventually
@@ -63,8 +63,7 @@ theorem eventually_nhds_implies_probe_eventually
   have hε_lt_half : ε < δ / 2 := lt_of_lt_of_le hε_lt (min_le_left _ _)
   linarith
 
-/-- **PROVED — eventually-in-neighborhood propagates to a nhd of the probe.**
-Strengthening of `eventually_nhds_implies_probe_eventually`: not only does
+/-- Strengthening of `eventually_nhds_implies_probe_eventually`: not only does
 `P` hold *at* the probe `ρ − ε·I`, it holds on an entire neighbourhood of
 it. This is the form needed when feeding the data into Mathlib lemmas of
 the shape `Filter.EventuallyEq.deriv_eq`, which require eventual equality
@@ -100,7 +99,7 @@ theorem eventually_nhds_implies_probe_eventually_nhds
     _ < δ := by linarith
 
 -- =====================================================================
--- §10. Entire-function generalization template  (CXXXIV)
+-- Entire-function generalization template
 -- =====================================================================
 
 /-- **Entire-function local pole-decomposition hypothesis.** At every
@@ -116,9 +115,8 @@ structure EntireLocalPoleDecompositionHypothesis (F : ℂ → ℂ) : Prop where
     ∀ ρ : ℂ, F ρ = 0 → 0 < ρ.im →
       Nonempty (LocalLogDerivPoleDecomposition (logDerivativeResponse F) ρ)
 
-/-- **PROVED — entire-function pole-decomposition hypothesis discharges
-the abstract `LogDerivPoleWitnessLaw`.** One-line composition with §5's
-`positiveEscape_of_localLogDerivPole`. -/
+/-- The entire-function pole-decomposition hypothesis implies the abstract
+`LogDerivPoleWitnessLaw`. -/
 theorem entireLocalPoleDecomposition_gives_poleWitness
     {F : ℂ → ℂ} (H : EntireLocalPoleDecompositionHypothesis F) :
     LogDerivPoleWitnessLaw F (logDerivativeResponse F) where
@@ -127,15 +125,14 @@ theorem entireLocalPoleDecomposition_gives_poleWitness
     obtain ⟨D⟩ := H.decomp_at_each_upper_zero ρ hzero hupper
     exact positiveEscape_of_localLogDerivPole D
 
-/-- ⭐ **PROVED — ENTIRE-FUNCTION TEMPLATE THEOREM.** For any function `F`
+/-- For any function `F`
 satisfying the entire-function local pole-decomposition hypothesis,
 anti-Herglotz log-derivative plus Schwarz symmetry ⟹ every zero of `F`
-is real. This is the entire-function analogue of the polynomial
-finite RH-equivalence.
+is real.
 
 Inhabiting `EntireLocalPoleDecompositionHypothesis F` for any analytic
 `F` reduces to the local factorization at each zero plus the bounded
-background — both standard complex analysis, handled by §8's reusable
+background — both standard complex analysis, handled by the reusable
 `continuousAt_implies_probe_bounded`. -/
 theorem entire_function_roots_real_of_logDeriv_antiHerglotz_and_conjSymm
     (F : ℂ → ℂ)
@@ -147,8 +144,7 @@ theorem entire_function_roots_real_of_logDeriv_antiHerglotz_and_conjSymm
     (entireLocalPoleDecomposition_gives_poleWitness H) hanti hsym
 
 -- =====================================================================
--- §10-bis. Local analytic factorization → pole-decomposition
---          (CXXXIV-A: entire-function analogue of §9)
+-- Local analytic factorization to pole decomposition
 -- =====================================================================
 
 /-- **Local analytic factorization data at a zero.** Records the standard
@@ -168,16 +164,16 @@ structure LocalAnalyticZeroFactorization (F : ℂ → ℂ) (ρ : ℂ) where
   hcont_background : ContinuousAt (fun z => deriv g z / g z) ρ
   hfactor : ∀ᶠ z in 𝓝 ρ, F z = (z - ρ) ^ m * g z
 
-/-- **PROVED — log-derivative of an eventual factorization.**
+/-- Logarithmic derivative of an eventual factorization.
 If `F` agrees on a neighbourhood of `z` with `(· − ρ)^m · g` (with `m ≥ 1`,
 `z ≠ ρ`, `g z ≠ 0`, `g` differentiable at `z`), then the algebraic identity
-of §5 transfers to the actual log-derivative response:
+transfers to the actual log-derivative response:
 
   `Λ[F](z)  =  m / (z − ρ)  +  g'(z) / g(z)`.
 
 Mechanism: `Filter.EventuallyEq.deriv_eq` rewrites `deriv F z` to the
 derivative of the factored form; the product/power rules compute the
-latter; §5's `complex_local_pole_decomposition_general` reduces the
+latter; `complex_local_pole_decomposition_general` reduces the
 resulting algebraic ratio. -/
 theorem logDeriv_of_eventual_factorization
     {F g : ℂ → ℂ} {ρ z : ℂ} {m : ℕ}
@@ -200,6 +196,7 @@ theorem logDeriv_of_eventual_factorization
     have h := h_sub.pow (k + 1)
     simp only [Nat.add_sub_cancel, mul_one] at h
     convert h using 2
+    all_goals rfl
   have hg : HasDerivAt g (deriv g z) z := hgdiff.hasDerivAt
   have h_prod : HasDerivAt (fun w : ℂ => (w - ρ) ^ (k + 1) * g w)
                   (((k + 1 : ℕ) : ℂ) * (z - ρ) ^ k * g z +
@@ -376,8 +373,8 @@ function on a connected open set containing the UHP. -/
 def EntireZerosNonDegenerate (F : ℂ → ℂ) : Prop :=
   ∀ ρ : ℂ, F ρ = 0 → 0 < ρ.im → AnalyticZeroNonDegenerate F ρ
 
-/-- ⭐ **PROVED — Mathlib-promise + non-degeneracy ⟹ entire-function
-zero-factorization hypothesis.** -/
+/-- Analytic factorization plus nondegeneracy gives the entire-function
+zero-factorization hypothesis. -/
 theorem entireZeroFactorization_of_analytic
     {F : ℂ → ℂ}
     (h_admits : EntireAnalyticZerosAdmitFactorization F)
@@ -386,8 +383,8 @@ theorem entireZeroFactorization_of_analytic
   factor_at_each_upper_zero ρ hzero hupper :=
     h_admits ρ (h_nondeg ρ hzero hupper) hzero
 
-/-- ⭐ **PROVED — composed bridge: analytic + non-degenerate UHP zeros
-⟹ entire-function pole-decomposition hypothesis.** -/
+/-- Analytic factorization and nondegenerate upper-half-plane zeros give the
+entire-function pole-decomposition hypothesis. -/
 theorem entireLocalPoleDecomposition_of_analytic
     {F : ℂ → ℂ}
     (h_admits : EntireAnalyticZerosAdmitFactorization F)
@@ -396,8 +393,9 @@ theorem entireLocalPoleDecomposition_of_analytic
   entireZeroFactorization_gives_EntireLocalPoleDecompositionHypothesis
     (entireZeroFactorization_of_analytic h_admits h_nondeg)
 
-/-- ⭐ **PROVED — anti-Herglotz + Schwarz + analyticity + UHP-zero
-non-degeneracy ⟹ all zeros real.** The entire-function template, with the
+/-- The sign condition, Schwarz reflection, analyticity, and
+upper-half-plane zero nondegeneracy imply that all zeros are real. The
+entire-function template has the
 pole-decomposition hypothesis discharged from the natural analytic inputs. -/
 theorem entire_function_roots_real_of_analytic_inputs
     (F : ℂ → ℂ)
@@ -419,7 +417,7 @@ theorem entire_function_roots_real_of_analytic_inputs
 -- `AnalyticAt.exists_eventuallyEq_pow_smul_nonzero_iff` supplies this
 -- directly, reducing `AnalyticZeroAdmitsFactorization` to a theorem.
 
-/-- ⭐ **PROVED — Mathlib discharge of `AnalyticZeroAdmitsFactorization`.**
+/-- Mathlib discharge of `AnalyticZeroAdmitsFactorization`.
 Given any `F : ℂ → ℂ` analytic and non-degenerate at `ρ` with `F ρ = 0`,
 Mathlib's isolated-zeros machinery extracts a positive multiplicity `m`
 and an analytic non-vanishing remainder `g`. -/
@@ -459,15 +457,15 @@ theorem analytic_zero_admits_factorization
            hcont_background := hcont_background
            hfactor := hfactor }⟩
 
-/-- ⭐ **PROVED — entire-function Mathlib discharge.** Every `F : ℂ → ℂ`
+/-- Every `F : ℂ → ℂ`
 automatically inhabits `EntireAnalyticZerosAdmitFactorization`. -/
 theorem entireAnalyticZerosAdmitFactorization_holds
     (F : ℂ → ℂ) :
     EntireAnalyticZerosAdmitFactorization F :=
   fun ρ => analytic_zero_admits_factorization F ρ
 
-/-- ⭐ **PROVED — strengthened capstone.** With the Mathlib discharge in
-hand, the `h_admits` hypothesis is automatic; the remaining open inputs
+/-- With the Mathlib factorization theorem in hand, the `h_admits` hypothesis
+is automatic; the remaining inputs
 are non-degeneracy of the UHP zeros, anti-Herglotz of `Λ[F]`, and Schwarz
 reflection. -/
 theorem entire_function_roots_real_of_analytic_nondeg
@@ -478,5 +476,70 @@ theorem entire_function_roots_real_of_analytic_nondeg
     ∀ ρ : ℂ, F ρ = 0 → ρ.im = 0 :=
   entire_function_roots_real_of_analytic_inputs F
     (entireAnalyticZerosAdmitFactorization_holds F) h_nondeg hanti hsym
+
+/-- A globally analytic function that is nonzero somewhere has no locally
+identically-zero germ. Consequently, every zero is nondegenerate in the sense
+needed by the local factorization argument.
+
+This is the natural global discharge of `EntireZerosNonDegenerate`: the
+identity theorem replaces the project-specific nondegeneracy package. -/
+theorem entireZerosNonDegenerate_of_analyticOnNhd_univ
+    {F : ℂ → ℂ}
+    (hF : AnalyticOnNhd ℂ F Set.univ)
+    (h_nontrivial : ∃ z : ℂ, F z ≠ 0) :
+    EntireZerosNonDegenerate F := by
+  intro ρ _hzero _hupper
+  refine ⟨hF ρ (Set.mem_univ ρ), ?_⟩
+  intro hlocal
+  obtain ⟨w, hw⟩ := h_nontrivial
+  apply hw
+  have hpre : IsPreconnected (Set.univ : Set ℂ) := isPreconnected_univ
+  have hF_eq_zero : F =ᶠ[𝓝 ρ] 0 := by
+    filter_upwards [hlocal] with z hz
+    simpa using hz
+  have hzero_on : Set.EqOn F 0 Set.univ :=
+    hF.eqOn_zero_of_preconnected_of_eventuallyEq_zero
+      hpre (Set.mem_univ ρ) hF_eq_zero
+  simpa using hzero_on (Set.mem_univ w)
+
+/-- A nontrivial entire function whose logarithmic derivative has
+nonpositive imaginary part away from its zeros has no zero in the open upper
+half-plane.
+
+The sign assumption is stated only where `F z ≠ 0`; this avoids relying on
+Lean's totalized value for division by zero. -/
+theorem entire_function_no_upper_zeros_of_analytic_nontrivial
+    (F : ℂ → ℂ)
+    (hF : AnalyticOnNhd ℂ F Set.univ)
+    (h_nontrivial : ∃ z : ℂ, F z ≠ 0)
+    (h_sign : ∀ z : ℂ, 0 < z.im → F z ≠ 0 →
+      (logDerivativeResponse F z).im ≤ 0) :
+    ∀ z : ℂ, 0 < z.im → F z ≠ 0 := by
+  have h_nondeg : EntireZerosNonDegenerate F :=
+    entireZerosNonDegenerate_of_analyticOnNhd_univ hF h_nontrivial
+  have h_local : EntireLocalPoleDecompositionHypothesis F :=
+    entireLocalPoleDecomposition_of_analytic
+      (entireAnalyticZerosAdmitFactorization_holds F) h_nondeg
+  exact antiHerglotz_forbids_upper_zeros
+    (entireLocalPoleDecomposition_gives_poleWitness h_local)
+    ((antiHerglotz_iff_antiHerglotz_away_from_zeros F).2 h_sign)
+
+/-- A nontrivial entire function with Schwarz reflection and a nonpositive
+upper-half-plane logarithmic-derivative sign has only real zeros.
+
+This theorem exposes only standard analytic hypotheses. Local zero
+factorization and the pole witness are discharged internally. -/
+theorem entire_function_roots_real_of_analytic_nontrivial
+    (F : ℂ → ℂ)
+    (hF : AnalyticOnNhd ℂ F Set.univ)
+    (h_nontrivial : ∃ z : ℂ, F z ≠ 0)
+    (h_sign : ∀ z : ℂ, 0 < z.im → F z ≠ 0 →
+      (logDerivativeResponse F z).im ≤ 0)
+    (h_schwarz : ∀ z : ℂ, F (star z) = star (F z)) :
+    ∀ ρ : ℂ, F ρ = 0 → ρ.im = 0 :=
+  entire_function_roots_real_of_analytic_nondeg F
+    (entireZerosNonDegenerate_of_analyticOnNhd_univ hF h_nontrivial)
+    ((antiHerglotz_iff_antiHerglotz_away_from_zeros F).2 h_sign)
+    h_schwarz
 
 end OverflowResidueRH

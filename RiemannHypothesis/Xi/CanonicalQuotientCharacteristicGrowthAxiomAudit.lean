@@ -1,0 +1,45 @@
+/-
+Copyright (c) 2026 Tristen Harr. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Tristen Harr
+-/
+import RiemannHypothesis.ComplexAnalysis.SymmetryGrowthObstruction
+import RiemannHypothesis.Xi.CanonicalQuotientCharacteristicGrowth
+import RiemannHypothesis.Xi.CanonicalQuotientThetaCharacteristicGrowth
+
+/-!
+# Axiom audit for the Nevanlinna canonical-quotient growth bridge
+-/
+
+namespace OverflowResidueRH
+
+#print axioms
+  HasSubquadraticLogNormGrowthAtInfinity.toProximityGrowthAtInfinity
+#print axioms
+  HasSubquadraticCharacteristicGrowthAtInfinity.toProximityGrowthAtInfinity
+#print axioms
+  hasSubquadraticProximityGrowthAtInfinity_of_proximity_and_characteristic
+#print axioms
+  hasSubquadraticProximityGrowthAtInfinity_of_characteristic_factors
+#print axioms
+  HasSubquadraticProximityGrowthAtInfinity.toLogNormGrowthAtInfinity
+#print axioms entireXiPullbackOriginMultiplicity_even
+#print axioms entireXiPullbackCanonicalProduct_neg
+#print axioms entireXiPullbackCanonicalQuotient_neg
+#print axioms entireXiPullbackCanonicalQuotientLog_neg
+#print axioms
+  EntireXiPullbackCanonicalQuotientLogNormGrowthData.quotientLog_eq_const
+#print axioms
+  EntireXiPullbackCanonicalQuotientLogNormGrowthData.exists_constant_factorization
+#print axioms
+  entireXiPullbackCanonicalQuotient_logNorm_subquadraticAtInfinity_of_xiLogNorm
+#print axioms
+  riemannHypothesis_iff_lagarias_of_backlundTuring_xiLogNorm_productCharacteristic
+#print axioms
+  riemannHypothesis_iff_lagarias_of_theta_xiLogNorm_productCharacteristic
+#print axioms
+  entireXiPullback_exists_constant_factorization_of_theta_growth
+#print axioms
+  quadraticExponential_not_subquadraticLogNormGrowthAtInfinity
+
+end OverflowResidueRH

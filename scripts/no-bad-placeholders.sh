@@ -2,7 +2,7 @@
 # no-bad-placeholders.sh — fail if any tracked Lean source contains a forbidden
 # placeholder: an executable `sorry`, `admit`, or a new `axiom`.
 #
-# The Legacy directory is excluded (reference-only, not part of normal builds).
+# The Deprecated directory is excluded (reference-only, not part of normal builds).
 #
 # Usage:
 #   ./scripts/no-bad-placeholders.sh
@@ -34,6 +34,6 @@ for f in "${files[@]}"; do
 done
 
 if [[ $status -eq 0 ]]; then
-  echo "OK: no forbidden placeholders in ${#files[@]} files (Legacy excluded)."
+  echo "OK: no forbidden placeholders in ${#files[@]} files (Deprecated excluded)."
 fi
 exit $status

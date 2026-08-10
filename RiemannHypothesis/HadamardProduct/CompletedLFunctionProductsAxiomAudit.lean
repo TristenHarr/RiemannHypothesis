@@ -1,0 +1,14 @@
+import RiemannHypothesis.HadamardProduct.CompletedLFunctionProducts
+
+namespace OverflowResidueRH
+
+#print axioms HadamardZeroNormProper.sum
+#print axioms hadamardZeroDyadicBallCard_completedLProductZeroLoc
+#print axioms HadamardZeroDyadicCumulativeCountData.sum
+#print axioms hadamardRegularizedLogDerivSeries_completedLProductZeroLoc
+#print axioms CompletedLFunctionHadamardData.ne_zero_of_ne_zeroLoc
+#print axioms CompletedLFunctionHadamardData.mul
+#print axioms CompletedLFunctionHadamardData.sq
+#print axioms hasOnlyRealZeros_sq_iff
+
+end OverflowResidueRH

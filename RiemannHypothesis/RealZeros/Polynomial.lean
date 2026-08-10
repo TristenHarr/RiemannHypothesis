@@ -5,6 +5,7 @@ Authors: Tristen Harr
 -/
 import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Algebra.Polynomial.RingDivision
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Topology.Algebra.Polynomial
 import RiemannHypothesis.ComplexAnalysis.AntiHerglotz
 import RiemannHypothesis.ComplexAnalysis.LogDerivative
@@ -12,20 +13,22 @@ import RiemannHypothesis.ComplexAnalysis.PoleProbe
 import RiemannHypothesis.RealZeros.Engine
 
 /-!
-# Polynomial instantiation of the real-zeros engine
+# Polynomial logarithmic-derivative criteria
 
-The polynomial sanity check: the abstract engine, discharged end-to-end for
-polynomials with no remaining hypotheses. Validates the engine without any
-Xi/zeta input.
+This module instantiates the local pole-exclusion argument for complex
+polynomials and proves the exact zero-location characterization. For every
+nonzero complex polynomial, the upper-half-plane sign condition is equivalent
+to all roots lying in the closed lower half-plane. Under Schwarz symmetry this
+specializes to an equivalence with real-rootedness.
 
 ## Main results
 
-* `polynomialPoleWitnessHypothesis_of_nonzero_polynomial` — unconditional
-  discharge of the pole-witness package via root multiplicity.
-* `polynomial_roots_real_of_logDeriv_antiHerglotz_and_conjSymm'` — the
-  hypothesis-free finite RH-equivalence for polynomials.
-* `polynomial_realLinearFactorized_antiHerglotz_iff` — the iff for a polynomial
-  with a real linear factorization.
+* `polynomial_antiHerglotz_iff_roots_closedLower` — the exact theorem without
+  a symmetry assumption.
+* `polynomial_logDeriv_sign_away_iff_roots_closedLower` — its punctured-domain
+  form.
+* `polynomial_antiHerglotz_iff_roots_real` — the Schwarz-symmetric
+  real-rooted specialization.
 -/
 
 namespace OverflowResidueRH
@@ -33,16 +36,15 @@ namespace OverflowResidueRH
 open Complex
 
 -- =====================================================================
--- §7. Polynomial instantiation  (CXXXI Layers 3–4)
+-- Polynomial instantiation
 -- =====================================================================
 
 /-- **Polynomial logDeriv response (value form):** `Λ[p](z) = p'(z) / p(z)`. -/
 noncomputable def polynomialLogDerivResponse (p : Polynomial ℂ) : ℂ → ℂ :=
   fun z => p.derivative.eval z / p.eval z
 
-/-- **PROVED — applied to the abstract engine: any polynomial supplying
-a `LocalLogDerivPoleDecomposition` at an upper root has a positive
-escape.** -/
+/-- Any polynomial supplying a `LocalLogDerivPoleDecomposition` at an upper
+root has a positive imaginary escape. -/
 theorem polynomial_local_pole_forces_escape
     (p : Polynomial ℂ) (ρ : ℂ)
     (D : LocalLogDerivPoleDecomposition (polynomialLogDerivResponse p) ρ) :
@@ -61,8 +63,8 @@ structure PolynomialPoleWitnessHypothesis (p : Polynomial ℂ) : Prop where
       Nonempty (LocalLogDerivPoleDecomposition
         (polynomialLogDerivResponse p) ρ)
 
-/-- **PROVED — polynomial log-derivative pole-witness law:** the
-hypothesis package implies the abstract `LogDerivPoleWitnessLaw`. -/
+/-- The polynomial pole-decomposition package implies the abstract
+`LogDerivPoleWitnessLaw`. -/
 theorem polynomial_logDeriv_poleWitness
     (p : Polynomial ℂ)
     (H : PolynomialPoleWitnessHypothesis p) :
@@ -74,10 +76,8 @@ theorem polynomial_logDeriv_poleWitness
     obtain ⟨D⟩ := H.decomp_at_each_upper_root ρ hroot hupper
     exact positiveEscape_of_localLogDerivPole D
 
-/-- ⭐ **PROVED — finite RH-equivalence for polynomials.** Anti-Herglotz
-of the log-derivative response + the polynomial pole-witness package +
-conjugation symmetry ⇒ all roots of `p` are real. One-line composition
-with the engine. -/
+/-- The logarithmic-derivative sign, the polynomial pole-witness package, and
+conjugation symmetry imply that all roots of `p` are real. -/
 theorem polynomial_roots_real_of_logDeriv_antiHerglotz_and_conjSymm
     (p : Polynomial ℂ)
     (H : PolynomialPoleWitnessHypothesis p)
@@ -88,11 +88,11 @@ theorem polynomial_roots_real_of_logDeriv_antiHerglotz_and_conjSymm
     (polynomial_logDeriv_poleWitness p H) hanti hsym
 
 -- =====================================================================
--- §8. Discharging the polynomial pole-witness  (CXXXII A–D)
+-- Discharging the polynomial pole-witness
 -- =====================================================================
 
-/-- **CXXXII-B — polynomial logDeriv background is continuous at any
-non-root.** `q'(z)/q(z)` is continuous at `ρ` whenever `q.eval ρ ≠ 0`. -/
+/-- The polynomial logarithmic-derivative background is continuous at any
+non-root: `q'(z)/q(z)` is continuous at `ρ` whenever `q.eval ρ ≠ 0`. -/
 theorem polynomial_logDeriv_background_continuousAt
     {q : Polynomial ℂ} {ρ : ℂ} (hqρ : q.eval ρ ≠ 0) :
     ContinuousAt (fun z => q.derivative.eval z / q.eval z) ρ := by
@@ -101,8 +101,8 @@ theorem polynomial_logDeriv_background_continuousAt
   · exact (Polynomial.continuous q).continuousAt
   · exact hqρ
 
-/-- **CXXXII-C — polynomial logDeriv background is probe-bounded.**
-One-line composition of CXXXII-A and CXXXII-B. -/
+/-- The polynomial logarithmic-derivative background is bounded on a short
+vertical probe by continuity at the base point. -/
 theorem polynomial_logDeriv_background_bounded_on_probe
     {q : Polynomial ℂ} {ρ : ℂ}
     (hqρ : q.eval ρ ≠ 0)
@@ -115,7 +115,7 @@ theorem polynomial_logDeriv_background_bounded_on_probe
   continuousAt_implies_probe_bounded
     (polynomial_logDeriv_background_continuousAt hqρ) hupper
 
-/-- **CXXXII-D — polynomial factorization at a root (Mathlib reduction).**
+/-- Polynomial factorization at a root using Mathlib's root multiplicity.
 For `p ≠ 0` with `p.eval ρ = 0`, there exist `m > 0` and `q` such that
 `p = (X − C ρ)^m · q` with `q.eval ρ ≠ 0`. Set `m := rootMultiplicity ρ p`;
 positivity via `rootMultiplicity_pos`; factorization via
@@ -150,13 +150,13 @@ theorem polynomial_factor_at_root_with_nonzero_remainder
   omega
 
 -- =====================================================================
--- §9. Value→polynomial bridge & unconditional polynomial RH  (CXXXIII)
+-- Value-to-polynomial logarithmic-derivative bridge
 -- =====================================================================
 
-/-- **PROVED — THE CXXXIII BRIDGE.** Polynomial value-form pole
-decomposition lifted to the log-derivative response: if
+/-- Polynomial value-form pole decomposition lifted to the logarithmic
+derivative response: if
 `p = (X − C ρ)^(k+1) · q` with `z ≠ ρ` and `q(z) ≠ 0`, then
-`p'(z)/p(z) = (k+1)/(z−ρ) + q'(z)/q(z)`. Reduces to §5's value-form
+`p'(z)/p(z) = (k+1)/(z−ρ) + q'(z)/q(z)`. Reduces to the value-form
 `complex_local_pole_decomposition_general` after evaluating `eval` of
 the factorization and its derivative. -/
 theorem polynomial_logDeriv_local_decomposition_of_factor
@@ -186,11 +186,11 @@ theorem polynomial_logDeriv_local_decomposition_of_factor
   exact complex_local_pole_decomposition_general z ρ (q.eval z)
           (q.derivative.eval z) k hzρ hqz
 
-/-- **PROVED — building `LocalLogDerivPoleDecomposition` from polynomial
-factorization data.** Combines:
+/-- Build `LocalLogDerivPoleDecomposition` from polynomial factorization
+data. This combines:
 
   • probe ≠ pole (`probe_ne_pole`),
-  • polynomial background continuous (§8) & nonzero on probe (this section),
+  • a polynomial background continuous and nonzero on the probe,
   • the value→polynomial bridge above. -/
 noncomputable def localLogDerivPoleDecomposition_of_polynomial_factor
     {p q : Polynomial ℂ} {ρ : ℂ} {k : ℕ}
@@ -240,16 +240,15 @@ noncomputable def localLogDerivPoleDecomposition_of_polynomial_factor
       have h := polynomial_logDeriv_local_decomposition_of_factor
         hfac hzρ hqz
       convert h using 2
+      norm_num
     background_bounded := fun ε hε_pos hε_lt => by
       have hε_lt_B : ε < ε0B :=
         lt_of_lt_of_le hε_lt (min_le_left _ _)
       exact hε0B.2.2 ε hε_pos hε_lt_B }
 
-/-- **PROVED — THE DISCHARGE.** For any nonzero polynomial `p`, the
+/-- For any nonzero polynomial `p`, the
 hypothesis package `PolynomialPoleWitnessHypothesis p` follows from
-§8's root-multiplicity factorization combined with this section's
-local pole decomposition. The abstract engine is no longer load-bearing
-on this hypothesis. -/
+root-multiplicity factorization and the local pole decomposition. -/
 theorem polynomialPoleWitnessHypothesis_of_nonzero_polynomial
     (p : Polynomial ℂ) (hp : p ≠ 0) :
     PolynomialPoleWitnessHypothesis p := by
@@ -262,10 +261,8 @@ theorem polynomialPoleWitnessHypothesis_of_nonzero_polynomial
   exact ⟨localLogDerivPoleDecomposition_of_polynomial_factor
     hupper hfac hqρ⟩
 
-/-- ⭐ **PROVED — FINITE RH-EQUIVALENCE FOR POLYNOMIALS (no hypothesis).**
-For any nonzero polynomial `p`, anti-Herglotz log-derivative response
-plus conjugation symmetry ⟹ all roots real. The hypothesis-free form of
-§7's `polynomial_roots_real_of_logDeriv_antiHerglotz_and_conjSymm`. -/
+/-- For any nonzero polynomial `p`, the logarithmic-derivative sign condition
+and conjugation symmetry imply that all roots are real. -/
 theorem polynomial_roots_real_of_logDeriv_antiHerglotz_and_conjSymm'
     (p : Polynomial ℂ) (hp : p ≠ 0)
     (hanti : AntiHerglotzUHP (polynomialLogDerivResponse p))
@@ -276,7 +273,159 @@ theorem polynomial_roots_real_of_logDeriv_antiHerglotz_and_conjSymm'
     hanti hsym
 
 -- =====================================================================
--- §9-bis. Polynomial converse from a real linear factorization
+-- Exact zero-location characterization without symmetry
+-- =====================================================================
+
+/-- A pole in the closed lower half-plane contributes a nonpositive
+imaginary part to its Cauchy kernel throughout the upper half-plane. -/
+theorem lowerHalfPlane_residue_imag_nonpos
+    (z rho : ℂ) (hz : 0 < z.im) (hrho : rho.im ≤ 0) :
+    ((1 : ℂ) / (z - rho)).im ≤ 0 := by
+  have hne : z - rho ≠ 0 := by
+    intro h
+    have him : (z - rho).im = 0 := by rw [h]; rfl
+    rw [Complex.sub_im] at him
+    linarith
+  rw [one_div, Complex.inv_im, Complex.sub_im]
+  have hnorm : 0 < Complex.normSq (z - rho) := Complex.normSq_pos.mpr hne
+  exact le_of_lt (div_neg_of_neg_of_pos (by linarith) hnorm)
+
+/-- A pole in the closed lower half-plane contributes a strictly negative
+imaginary part throughout the open upper half-plane. -/
+theorem lowerHalfPlane_residue_imag_neg
+    (z rho : ℂ) (hz : 0 < z.im) (hrho : rho.im ≤ 0) :
+    ((1 : ℂ) / (z - rho)).im < 0 := by
+  have hne : z - rho ≠ 0 := by
+    intro h
+    have him : (z - rho).im = 0 := by rw [h]; rfl
+    rw [Complex.sub_im] at him
+    linarith
+  rw [one_div, Complex.inv_im, Complex.sub_im]
+  have hnorm : 0 < Complex.normSq (z - rho) := Complex.normSq_pos.mpr hne
+  exact div_neg_of_neg_of_pos (by linarith) hnorm
+
+/-- A finite residue cloud supported in the closed lower half-plane has
+nonpositive imaginary part on the upper half-plane. -/
+theorem lowerHalfPlane_residue_cloud_antiHerglotz_multiset
+    (roots : Multiset ℂ)
+    (hroots : ∀ rho ∈ roots, rho.im ≤ 0) :
+    AntiHerglotzUHP
+      (fun z : ℂ => (roots.map fun rho : ℂ => (1 : ℂ) / (z - rho)).sum) := by
+  revert hroots
+  induction roots using Multiset.induction_on with
+  | empty =>
+      intro _ z _
+      simp
+  | @cons rho roots ih =>
+      intro hroots z hz
+      have hrho : rho.im ≤ 0 := hroots rho (by simp)
+      have htail : ∀ sigma ∈ roots, sigma.im ≤ 0 := by
+        intro sigma hsigma
+        exact hroots sigma (by simp [hsigma])
+      have hhead := lowerHalfPlane_residue_imag_nonpos z rho hz hrho
+      have hrest := ih htail z hz
+      simp only [Multiset.map_cons, Multiset.sum_cons, Complex.add_im]
+      exact add_nonpos hhead hrest
+
+/-- A nonempty finite residue cloud supported in the closed lower half-plane
+has strictly negative imaginary part on the upper half-plane. -/
+theorem lowerHalfPlane_residue_cloud_strictAntiHerglotz_multiset
+    (roots : Multiset ℂ) (hne : roots ≠ 0)
+    (hroots : ∀ rho ∈ roots, rho.im ≤ 0) :
+    StrictAntiHerglotzUHP
+      (fun z : ℂ => (roots.map fun rho : ℂ => (1 : ℂ) / (z - rho)).sum) := by
+  intro z hz
+  induction roots using Multiset.induction_on with
+  | empty => exact (hne rfl).elim
+  | @cons rho roots _ih =>
+      have hrho : rho.im ≤ 0 := hroots rho (by simp)
+      have htail : ∀ sigma ∈ roots, sigma.im ≤ 0 := by
+        intro sigma hsigma
+        exact hroots sigma (by simp [hsigma])
+      have hhead := lowerHalfPlane_residue_imag_neg z rho hz hrho
+      have hrest := lowerHalfPlane_residue_cloud_antiHerglotz_multiset
+        roots htail z hz
+      simp only [Multiset.map_cons, Multiset.sum_cons, Complex.add_im]
+      linarith
+
+/-- For a nonzero complex polynomial, the upper-half-plane sign condition on
+its logarithmic derivative is equivalent to all roots lying in the closed
+lower half-plane. No conjugation symmetry is required. -/
+theorem polynomial_antiHerglotz_iff_roots_closedLower
+    (p : Polynomial ℂ) (hp : p ≠ 0) :
+    AntiHerglotzUHP (polynomialLogDerivResponse p) ↔
+      ∀ rho : ℂ, p.eval rho = 0 → rho.im ≤ 0 := by
+  constructor
+  · intro hsign rho hroot
+    apply le_of_not_gt
+    intro hupper
+    have hnonzero := antiHerglotz_forbids_upper_zeros
+      (polynomial_logDeriv_poleWitness p
+        (polynomialPoleWitnessHypothesis_of_nonzero_polynomial p hp))
+      hsign rho hupper
+    exact hnonzero hroot
+  · intro hroots z hz
+    by_cases hpz : p.eval z = 0
+    · unfold polynomialLogDerivResponse
+      rw [hpz, div_zero, Complex.zero_im]
+    · unfold polynomialLogDerivResponse
+      rw [(IsAlgClosed.splits p).eval_derivative_div_eval_of_ne_zero hpz]
+      exact lowerHalfPlane_residue_cloud_antiHerglotz_multiset p.roots
+        (fun rho hrho => hroots rho ((Polynomial.mem_roots hp).mp hrho)) z hz
+
+/-- For a nonzero complex polynomial, strict anti-Herglotz behavior of its
+logarithmic derivative is equivalent to positive degree together with every
+root lying in the closed lower half-plane. The degree hypothesis is necessary:
+the logarithmic derivative of a nonzero constant polynomial is zero. -/
+theorem polynomial_strictAntiHerglotz_iff_roots_closedLower
+    (p : Polynomial ℂ) (hp : p ≠ 0) :
+    StrictAntiHerglotzUHP (polynomialLogDerivResponse p) ↔
+      0 < p.natDegree ∧
+        ∀ rho : ℂ, p.eval rho = 0 → rho.im ≤ 0 := by
+  constructor
+  · intro hsign
+    refine ⟨?_, (polynomial_antiHerglotz_iff_roots_closedLower p hp).mp
+      hsign.antiHerglotz⟩
+    by_contra hdegree
+    have hdegree_zero : p.natDegree = 0 := Nat.eq_zero_of_not_pos hdegree
+    have hI := hsign Complex.I (by simp)
+    rw [Polynomial.eq_C_of_natDegree_eq_zero hdegree_zero] at hI
+    simp [polynomialLogDerivResponse] at hI
+  · rintro ⟨hdegree, hroots⟩ z hz
+    have hpz : p.eval z ≠ 0 := by
+      intro hpz
+      have := hroots z hpz
+      linarith
+    unfold polynomialLogDerivResponse
+    rw [(IsAlgClosed.splits p).eval_derivative_div_eval_of_ne_zero hpz]
+    exact lowerHalfPlane_residue_cloud_strictAntiHerglotz_multiset
+      p.roots
+      ((IsAlgClosed.splits p).roots_ne_zero (Nat.ne_of_gt hdegree))
+      (fun rho hrho => hroots rho ((Polynomial.mem_roots hp).mp hrho)) z hz
+
+/-- Punctured-domain version of
+`polynomial_antiHerglotz_iff_roots_closedLower`. This is the mathematically
+natural public statement: the logarithmic derivative is only constrained
+where its denominator is nonzero. -/
+theorem polynomial_logDeriv_sign_away_iff_roots_closedLower
+    (p : Polynomial ℂ) (hp : p ≠ 0) :
+    (∀ z : ℂ, 0 < z.im → p.eval z ≠ 0 →
+        (polynomialLogDerivResponse p z).im ≤ 0) ↔
+      ∀ rho : ℂ, p.eval rho = 0 → rho.im ≤ 0 := by
+  constructor
+  · intro hsign
+    apply (polynomial_antiHerglotz_iff_roots_closedLower p hp).mp
+    intro z hz
+    by_cases hpz : p.eval z = 0
+    · unfold polynomialLogDerivResponse
+      rw [hpz, div_zero, Complex.zero_im]
+    · exact hsign z hz hpz
+  · intro hroots z hz _hpz
+    exact (polynomial_antiHerglotz_iff_roots_closedLower p hp).mpr
+      hroots z hz
+
+-- =====================================================================
+-- Polynomial converse from a real linear factorization
 -- =====================================================================
 
 /-- **Real linear factorization data for a polynomial.** Witnesses that
@@ -292,7 +441,73 @@ structure PolynomialRealLinearFactorization (p : Polynomial ℂ) where
         (roots.map fun r : ℝ =>
           Polynomial.X - Polynomial.C ((r : ℝ) : ℂ)).prod
 
-/-- **PROVED — evaluation of a real linear product.** -/
+/-- A nonzero complex polynomial all of whose roots are real admits the real
+linear factorization used by the logarithmic-derivative calculation below.
+
+This is the fundamental-theorem-of-algebra discharge that was missing from
+the previous factorized polynomial statement. -/
+noncomputable def PolynomialRealLinearFactorization.of_roots_real
+    (p : Polynomial ℂ) (hp : p ≠ 0)
+    (hreal : ∀ ρ : ℂ, p.eval ρ = 0 → ρ.im = 0) :
+    PolynomialRealLinearFactorization p := by
+  classical
+  refine
+    { c := p.leadingCoeff
+      hc := Polynomial.leadingCoeff_ne_zero.mpr hp
+      roots := p.roots.toList.map Complex.re
+      factorization := ?_ }
+  have hfac :
+      Polynomial.C p.leadingCoeff *
+          (p.roots.map fun ρ : ℂ => Polynomial.X - Polynomial.C ρ).prod = p :=
+    Polynomial.C_leadingCoeff_mul_prod_multiset_X_sub_C
+      IsAlgClosed.card_roots_eq_natDegree
+  have hmap :
+      (p.roots.toList.map fun ρ : ℂ =>
+          Polynomial.X - Polynomial.C (((ρ.re : ℝ) : ℂ))) =
+        p.roots.toList.map fun ρ : ℂ =>
+          Polynomial.X - Polynomial.C ρ := by
+    apply List.map_congr_left
+    intro ρ hρ
+    have hroot : p.eval ρ = 0 :=
+      (Polynomial.mem_roots hp).mp (Multiset.mem_toList.mp hρ)
+    have hρ_real : (((ρ.re : ℝ) : ℂ)) = ρ := by
+      apply Complex.ext
+      · simp
+      · simp [hreal ρ hroot]
+    rw [hρ_real]
+  have hcoe :
+      ((p.roots.toList.map
+          (fun ρ : ℂ => Polynomial.X - Polynomial.C ρ) :
+          List (Polynomial ℂ)) : Multiset (Polynomial ℂ)) =
+        p.roots.map fun ρ : ℂ => Polynomial.X - Polynomial.C ρ := by
+    change
+      Multiset.map (fun ρ : ℂ => Polynomial.X - Polynomial.C ρ)
+          (p.roots.toList : Multiset ℂ) =
+        Multiset.map (fun ρ : ℂ => Polynomial.X - Polynomial.C ρ) p.roots
+    rw [Multiset.coe_toList]
+  have hprod :
+      ((p.roots.toList.map Complex.re).map fun r : ℝ =>
+          Polynomial.X - Polynomial.C ((r : ℝ) : ℂ)).prod =
+        (p.roots.map fun ρ : ℂ =>
+          Polynomial.X - Polynomial.C ρ).prod := by
+    rw [List.map_map]
+    change
+      (p.roots.toList.map fun ρ : ℂ =>
+          Polynomial.X - Polynomial.C (((ρ.re : ℝ) : ℂ))).prod =
+        (p.roots.map fun ρ : ℂ =>
+          Polynomial.X - Polynomial.C ρ).prod
+    rw [hmap]
+    exact congrArg Multiset.prod hcoe
+  calc
+    p = Polynomial.C p.leadingCoeff *
+        (p.roots.map fun ρ : ℂ =>
+          Polynomial.X - Polynomial.C ρ).prod := hfac.symm
+    _ = Polynomial.C p.leadingCoeff *
+        ((p.roots.toList.map Complex.re).map fun r : ℝ =>
+          Polynomial.X - Polynomial.C ((r : ℝ) : ℂ)).prod := by
+      rw [hprod]
+
+/-- Evaluation of a real linear product. -/
 private theorem prodLinearReal_eval
     (roots : List ℝ) (z : ℂ) :
     (roots.map fun r : ℝ => Polynomial.X - Polynomial.C ((r : ℝ) : ℂ)).prod.eval z
@@ -303,7 +518,7 @@ private theorem prodLinearReal_eval
     simp [Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_X,
           Polynomial.eval_C, ih]
 
-/-- **PROVED — real linear product is nonzero at a point distinct from
+/-- A real linear product is nonzero at a point distinct from
 all roots.** -/
 private theorem prodLinearReal_eval_ne_zero
     (roots : List ℝ) {z : ℂ} (hz : ∀ r ∈ roots, z ≠ (r : ℂ)) :
@@ -320,7 +535,7 @@ private theorem prodLinearReal_eval_ne_zero
     simp only [List.map_cons, List.prod_cons]
     exact mul_ne_zero (sub_ne_zero.mpr h_head) h_rest
 
-/-- **PROVED — log-derivative of a real linear product equals the cloud
+/-- The logarithmic derivative of a real linear product equals the cloud
 sum.** Induction on the list of roots, using the product rule
   `(p · q)' = p' · q + p · q'`
 to split each factor.
@@ -385,7 +600,7 @@ theorem polynomialLogDeriv_of_linearProd_eq_cloud
       h_rest
     rw [h_rest']
 
-/-- **PROVED — log-derivative is invariant under nonzero constant
+/-- The logarithmic derivative is invariant under nonzero constant
 multiplication.** `Λ[C c · q](z) = Λ[q](z)` when `q.eval z ≠ 0` and
 `c ≠ 0`. -/
 private theorem polynomialLogDeriv_C_mul
@@ -402,7 +617,7 @@ private theorem polynomialLogDeriv_C_mul
   rw [h_eval, h_deriv]
   field_simp
 
-/-- **PROVED — real linear product evaluates to zero at any root.** -/
+/-- A real linear product evaluates to zero at any root. -/
 private theorem prodLinearReal_eval_zero_of_mem
     (roots : List ℝ) {z : ℂ} {r : ℝ}
     (hr : r ∈ roots) (hz : z = (r : ℂ)) :
@@ -417,7 +632,7 @@ private theorem prodLinearReal_eval_zero_of_mem
     · simp [hz]
     · rw [ih hr_tail]; ring
 
-/-- ⭐ **PROVED — log-derivative of a real-linearly-factorized polynomial
+/-- The logarithmic derivative of a real-linearly-factorized polynomial
 equals the real residue cloud at any non-root.** -/
 theorem polynomialLogDeriv_eq_real_residue_cloud_of_factorization
     {p : Polynomial ℂ}
@@ -450,7 +665,7 @@ theorem polynomialLogDeriv_eq_real_residue_cloud_of_factorization
   -- 3. Apply the linear-product cloud identity.
   exact polynomialLogDeriv_of_linearProd_eq_cloud F.roots z h_z_ne
 
-/-- ⭐ **PROVED — real-linearly-factorized polynomial ⟹ anti-Herglotz.**
+/-- A real-linearly-factorized polynomial satisfies the sign condition.
 The converse of `polynomial_roots_real_of_logDeriv_antiHerglotz_and_conjSymm'`
 in the factorized form. At a non-root we reduce `Λ[p]` to the real
 residue cloud and apply §2's `real_residue_cloud_antiHerglotz_list`. At
@@ -468,13 +683,70 @@ theorem polynomial_antiHerglotz_of_realLinearFactorization
   · rw [polynomialLogDeriv_eq_real_residue_cloud_of_factorization F z hpz]
     exact real_residue_cloud_antiHerglotz_list F.roots z hz
 
-/-- ⭐ **PROVED — finite-factorized polynomial iff.** Combining the §7-§9
-forward direction with the §9-bis converse: for a real-linearly-factorized
-polynomial, the anti-Herglotz target *is* equivalent to "all roots are
-real". The reverse direction goes directly through the factorization
-data `F`, not through "all roots real" — so the `∀ ρ, real` premise is
-not used to prove the implication, just to give the iff its honest shape
-against the forward theorem. -/
+/-- For a nonzero polynomial whose zero set is closed under conjugation, the
+upper-half-plane logarithmic-derivative sign condition is equivalent to every
+root being real.
+
+This is the Schwarz-symmetric specialization of
+`polynomial_antiHerglotz_iff_roots_closedLower`: symmetry rules out lower
+nonreal roots once upper nonreal roots have been excluded. -/
+theorem polynomial_antiHerglotz_iff_roots_real
+    (p : Polynomial ℂ) (hp : p ≠ 0)
+    (h_schwarz : ∀ z : ℂ, p.eval (star z) = star (p.eval z)) :
+    AntiHerglotzUHP (polynomialLogDerivResponse p) ↔
+      ∀ ρ : ℂ, p.eval ρ = 0 → ρ.im = 0 := by
+  constructor
+  · intro h_sign
+    exact polynomial_roots_real_of_logDeriv_antiHerglotz_and_conjSymm'
+      p hp h_sign h_schwarz
+  · intro h_roots
+    exact (polynomial_antiHerglotz_iff_roots_closedLower p hp).mpr
+      (fun rho hroot => (h_roots rho hroot).le)
+
+/-- Strict Schwarz-symmetric polynomial criterion. A nonzero polynomial has
+strictly anti-Herglotz logarithmic derivative on the upper half-plane exactly
+when it has positive degree and all of its roots are real. -/
+theorem polynomial_strictAntiHerglotz_iff_roots_real
+    (p : Polynomial ℂ) (hp : p ≠ 0)
+    (h_schwarz : ∀ z : ℂ, p.eval (star z) = star (p.eval z)) :
+    StrictAntiHerglotzUHP (polynomialLogDerivResponse p) ↔
+      0 < p.natDegree ∧
+        ∀ rho : ℂ, p.eval rho = 0 → rho.im = 0 := by
+  constructor
+  · intro hsign
+    exact ⟨
+      ((polynomial_strictAntiHerglotz_iff_roots_closedLower p hp).mp hsign).1,
+      (polynomial_antiHerglotz_iff_roots_real p hp h_schwarz).mp
+        hsign.antiHerglotz⟩
+  · rintro ⟨hdegree, hroots⟩
+    exact (polynomial_strictAntiHerglotz_iff_roots_closedLower p hp).mpr
+      ⟨hdegree, fun rho hroot => (hroots rho hroot).le⟩
+
+/-- Punctured-domain form of `polynomial_antiHerglotz_iff_roots_real`.
+The logarithmic-derivative inequality is requested only where `p.eval z ≠ 0`,
+so the public statement does not depend on totalized division at roots. -/
+theorem polynomial_logDeriv_sign_away_iff_roots_real
+    (p : Polynomial ℂ) (hp : p ≠ 0)
+    (h_schwarz : ∀ z : ℂ, p.eval (star z) = star (p.eval z)) :
+    (∀ z : ℂ, 0 < z.im → p.eval z ≠ 0 →
+        (polynomialLogDerivResponse p z).im ≤ 0) ↔
+      ∀ ρ : ℂ, p.eval ρ = 0 → ρ.im = 0 := by
+  constructor
+  · intro h_sign
+    apply (polynomial_antiHerglotz_iff_roots_real p hp h_schwarz).mp
+    intro z hz
+    by_cases hpz : p.eval z = 0
+    · unfold polynomialLogDerivResponse
+      rw [hpz, div_zero, Complex.zero_im]
+    · exact h_sign z hz hpz
+  · intro h_roots z hz _hpz
+    exact (polynomial_antiHerglotz_iff_roots_real p hp h_schwarz).mpr
+      h_roots z hz
+
+/-- Compatibility theorem for the older real-linear-factorization API. The
+factorization data already implies the reverse sign direction, so the
+real-root premise of that implication is redundant in this formulation.
+Prefer `polynomial_antiHerglotz_iff_roots_real` in new code. -/
 theorem polynomial_realLinearFactorized_antiHerglotz_iff
     {p : Polynomial ℂ}
     (F : PolynomialRealLinearFactorization p)

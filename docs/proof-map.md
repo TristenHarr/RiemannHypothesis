@@ -1,4 +1,12 @@
-# Proof Map
+# Historical proof map: exploratory reduction
+
+> [!WARNING]
+> This is a planning record for the older explicit-formula/Turing reduction,
+> not a map of the proved paper results. It contains proposed or unverified
+> declarations and must not be used to infer that its open hypotheses have
+> been discharged. See [`paper-theorem-map.md`](paper-theorem-map.md) for exact
+> proved declarations and [`paper-architecture.md`](paper-architecture.md) for
+> their dependency graph and conditionality boundary.
 
 Theorem-level mathematical roadmap. Companion to the import layering in
 `architecture.md` and the declaration ledger in

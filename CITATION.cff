@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite the software and the accompanying paper."
+title: "Strict Logarithmic-Derivative Criteria for Zero Location in Lean: Polynomials, Genus-One Products, the Canonical Xi Divisor, and a Fully Formalized Xi--Lagarias Equivalence"
+type: software
+authors:
+  - family-names: Harr
+    given-names: Tristen
+version: 0.1.0
+repository-code: "https://github.com/TristenHarr/RiemannHypothesis"
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - Mathlib
+  - complex analysis
+  - logarithmic derivative
+  - strict anti-Herglotz function
+  - Hadamard product
+  - genus-one canonical product
+  - canonical divisor
+  - theta Mellin transform
+  - Jensen formula
+  - Nevanlinna theory
+  - argument principle
+  - Backlund--Turing method
+  - Laguerre--Polya class
+  - Hermite--Biehler functions
+  - completed L-functions
+  - Lagarias criterion
+  - Riemann xi function
+  - formalized mathematics
